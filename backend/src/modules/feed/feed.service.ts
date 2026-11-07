@@ -1,6 +1,5 @@
 ﻿import { prisma } from '../../config/database.js';
 import { HashtagService } from '../../shared/hashtag.service.js';
-import { ContentLockService } from '../contentLock/contentLock.service.js';
 import { Prisma } from '@prisma/client';
 import crypto from 'crypto';
 
@@ -41,33 +40,10 @@ export class FeedService {
         liked.forEach((l: any) => likedIds.add(l.post_id));
       }
 
-      // Check access for locked content
-      const accessChecks = await Promise.all(
-        items.map(async (p: any) => {
-          const isLocked = p.is_locked;
-          const requiredTier = p.required_tier;
-          const unlockAmountRc = p.unlock_amount_kr;
-          
-          if (!isLocked) return { id: p.id, hasAccess: true };
-          if (!userId) return { id: p.id, hasAccess: false, requiresSubscription: !!requiredTier, requiresUnlock: !!unlockAmountRc };
-          
-          const access = await ContentLockService.checkAccess(
-            userId,
-            p.id,
-            'POST',
-            p.user_id,
-            isLocked,
-            requiredTier,
-            unlockAmountRc ? Number(unlockAmountKr) : undefined
-          );
-          return { id: p.id, ...access };
-        })
-      );
-      const accessMap = new Map(accessChecks.map(a => [a.id, a]));
+      // All content is freely accessible (content lock feature removed)
 
       return {
         items: items.map((p: any) => {
-          const access = accessMap.get(p.id) || { hasAccess: true, requiresSubscription: false, requiresUnlock: false };
           return {
             id: p.id,
             creator: {
@@ -78,14 +54,8 @@ export class FeedService {
               isVerified: p.user.is_verified,
               accountType: p.user.account_type
             },
-            imageUrls: access.hasAccess ? p.image_urls : [],
+            imageUrls: p.image_urls,
             caption: p.caption,
-            isLocked: p.is_locked,
-            requiredTier: p.required_tier,
-            unlockAmountKr: p.unlock_amount_kr ? Number(p.unlock_amount_kr) : undefined,
-            hasAccess: access.hasAccess,
-            requiresSubscription: (access as any).requiresSubscription || false,
-            requiresUnlock: (access as any).requiresUnlock || false,
             likesCount: p.likes_count,
             commentsCount: p.comments_count,
             isLiked: likedIds.has(p.id),
@@ -395,9 +365,6 @@ export class FeedService {
     user_id: string;
     imageUrls: string[];
     caption: string;
-    isLocked: boolean;
-    requiredTier?: string;
-    unlockAmountKr?: number;
   }) {
     const postId = crypto.randomUUID();
     
@@ -406,10 +373,7 @@ export class FeedService {
         id: postId,
         user_id: data.user_id,
         image_urls: data.imageUrls,
-        caption: data.caption ?? '',
-        is_locked: data.isLocked,
-        required_tier: data.requiredTier as any,
-        unlock_amount_kr: data.unlockAmountRc ? new Prisma.Decimal(data.unlockAmountKr) : undefined
+        caption: data.caption ?? ''
       } as any,
       include: { user: { select: { id: true, username: true, display_name: true, avatar_url: true } }
       }
@@ -495,16 +459,7 @@ export class FeedService {
       isLiked = !!like;
     }
 
-    // Check access for locked content
-    const access = await ContentLockService.checkAccess(
-      userId || '',
-      post.id,
-      'POST',
-      post.user_id,
-      post.is_locked,
-      post.required_tier,
-      post.unlock_amount_kr ? Number(post.unlock_amount_kr) : undefined
-    );
+    // All content is freely accessible (content lock feature removed)
 
     return {
       id: post.id,
@@ -516,12 +471,8 @@ export class FeedService {
         isVerified: post.user.is_verified,
         accountType: post.user.account_type
       },
-      imageUrls: access.hasAccess ? post.image_urls : [],
+      imageUrls: post.image_urls,
       caption: post.caption,
-      isLocked: post.is_locked,
-      requiredTier: post.required_tier,
-      unlockAmountKr: post.unlock_amount_kr ? Number(post.unlock_amount_kr) : undefined,
-      hasAccess: access.hasAccess,
       likesCount: post.likes_count,
       commentsCount: post.comments_count,
       isLiked,

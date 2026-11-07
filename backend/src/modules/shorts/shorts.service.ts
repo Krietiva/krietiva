@@ -3,7 +3,6 @@ import { Prisma, SubscriptionTierType } from '@prisma/client';
 import { emitLikeUpdate } from '../../shared/gateway/events.js';
 import { HashtagService } from '../../shared/hashtag.service.js';
 import { contentDistributionService } from '../recommendation/services/contentDistribution.service.js';
-import { ContentLockService } from '../contentLock/contentLock.service.js';
 import { BookmarkService } from '../bookmarks/bookmarks.service.js';
 import crypto from 'crypto';
 
@@ -144,30 +143,7 @@ export class ShortsService {
       likes.forEach((l: { short_id: string }) => likedIds.add(l.short_id));
     }
 
-    // Check access for locked content
-    const accessChecks = await Promise.all(
-      items.map(async (s: any) => {
-        // CRITICAL: Use snake_case field names from Prisma
-        const isLocked = s.is_locked;
-        const requiredTier = s.required_tier;
-        const unlockAmountRc = s.unlock_amount_kr;
-        
-        if (!isLocked) return { id: s.id, hasAccess: true };
-        if (!userId) return { id: s.id, hasAccess: false, requiresSubscription: !!requiredTier, requiresUnlock: !!unlockAmountRc };
-        
-        const access = await ContentLockService.checkAccess(
-          userId,
-          s.id,
-          'SHORT',
-          s.user_id,
-          isLocked,
-          requiredTier,
-          unlockAmountRc ? Number(unlockAmountKr) : undefined
-        );
-        return { id: s.id, ...access };
-      })
-    );
-    const accessMap = new Map(accessChecks.map(a => [a.id, a]));
+    // All content is freely accessible (content lock feature removed)
 
     // Check bookmark status
     const bookmarkChecks = userId ? await Promise.all(
@@ -177,8 +153,6 @@ export class ShortsService {
 
     return {
       items: items.map((s: any) => {
-        const access = accessMap.get(s.id) || { hasAccess: true, requiresSubscription: false, requiresUnlock: false };
-        const isLocked = s.is_locked;
         const isBookmarked = bookmarkMap.get(s.id) || false;
         
         return {
@@ -190,24 +164,17 @@ export class ShortsService {
             avatarUrl: s.user.avatar_url,
             isVerified: s.user.is_verified
           },
-          // CRITICAL: Only send video/media URLs if user has access
-          videoUrl: access.hasAccess ? s.video_url : null,
-          thumbnailUrl: access.hasAccess ? s.thumbnail_url : null,
+          videoUrl: s.video_url,
+          thumbnailUrl: s.thumbnail_url,
           media_type: s.media_type,
           aspectRatio: s.aspect_ratio,
-          mediaUrls: access.hasAccess ? s.media_urls : [],
+          mediaUrls: s.media_urls,
           caption: s.caption || '',
           musicTrack: s.music_title ? `${s.music_title}${s.music_artist ? ' - ' + s.music_artist : ''}` : null,
           likesCount: s.likes_count,
           commentsCount: s.comments_count,
           isLiked: likedIds.has(s.id),
           isBookmarked: isBookmarked,
-          isLocked: isLocked,
-          requiredTier: s.required_tier,
-          unlockAmountKr: s.unlock_amount_kr ? Number(s.unlock_amount_kr) : undefined,
-          hasAccess: access.hasAccess,
-          requiresSubscription: (access as any).requiresSubscription || false,
-          requiresUnlock: (access as any).requiresUnlock || false,
           commentsEnabled: s.commentsEnabled ?? true,
           linkedProduct: s.products ? {
             id: s.products.id,
@@ -235,9 +202,6 @@ export class ShortsService {
     caption?: string;
     musicTrack?: string;
     linkedProductId?: string;
-    isLocked?: boolean;
-    requiredTier?: SubscriptionTierType;
-    unlockAmountKr?: number;
   }) {
     // Parse musicTrack into title and artist
     let musicTitle: string | undefined;
@@ -260,10 +224,7 @@ export class ShortsService {
         caption: data.caption,
         music_title: musicTitle,
         music_artist: musicArtist,
-        linked_product_id: data.linkedProductId,
-        is_locked: data.isLocked || false,
-        required_tier: data.requiredTier,
-        unlock_amount_kr: data.unlockAmountRc ? new Prisma.Decimal(data.unlockAmountKr) : undefined
+        linked_product_id: data.linkedProductId
       } as any,
       include: { user: {
           select: {
@@ -311,9 +272,6 @@ export class ShortsService {
       likesCount: 0,
       commentsCount: 0,
       isLiked: false,
-      isLocked: short.is_locked,
-      requiredTier: short.required_tier,
-      unlockAmountKr: short.unlock_amount_kr ? Number(short.unlock_amount_kr) : undefined,
       createdAt: short.created_at.toISOString()
     };
   }
