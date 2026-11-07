@@ -116,24 +116,6 @@ router.get('/charts/shop', authMiddleware, requireRembrandtRar, async (req, res)
 });
 
 /**
- * GET /api/v1/rar/analytics/charts/chamas
- * Get chama analytics chart
- */
-router.get('/charts/chamas', authMiddleware, requireRembrandtRar, async (req, res) => {
-  try {
-    const { days = '30' } = req.query;
-    
-    const chart = await AnalyticsDashboardService.getChamaAnalyticsChart(
-      parseInt(days as string)
-    );
-    
-    res.json(chart);
-  } catch (error: any) {
-    res.status(500).json({ error: error.message });
-  }
-});
-
-/**
  * GET /api/v1/rar/analytics/top-content
  * Get top performing content
  */

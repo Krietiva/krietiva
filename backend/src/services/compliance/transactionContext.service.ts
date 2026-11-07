@@ -150,19 +150,6 @@ export class TransactionContextService {
           }
           break;
 
-        case TransactionType.CHAMA_CONTRIBUTION:
-        case TransactionType.CHAMA_PAYOUT:
-          // Check if chama exists
-          const chama = await prisma.chama.findUnique({
-            where: { id: referenceId },
-            select: { id: true },
-          });
-          exists = !!chama;
-          if (!exists) {
-            errors.push(`Chama with ID ${referenceId} does not exist`);
-          }
-          break;
-
         case TransactionType.SHOP_LISTING_FEE:
           // Check if product exists
           const product = await prisma.products.findUnique({
@@ -294,26 +281,6 @@ export class TransactionContextService {
           const prizeContestTitle = contestPrize?.title || 'contest';
           description = `Prize from contest: ${prizeContestTitle}`;
           contentType = 'contest';
-          break;
-
-        case TransactionType.CHAMA_CONTRIBUTION:
-          const chamaContrib = await prisma.chama.findUnique({
-            where: { id: referenceId },
-            select: { name: true },
-          });
-          const chamaName = chamaContrib?.name || 'chama';
-          description = `Contribution to ${chamaName}`;
-          contentType = 'chama';
-          break;
-
-        case TransactionType.CHAMA_PAYOUT:
-          const chamaPayout = await prisma.chama.findUnique({
-            where: { id: referenceId },
-            select: { name: true },
-          });
-          const payoutChamaName = chamaPayout?.name || 'chama';
-          description = `Payout from ${payoutChamaName}`;
-          contentType = 'chama';
           break;
 
         case TransactionType.SHOP_LISTING_FEE:
