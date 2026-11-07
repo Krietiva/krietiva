@@ -41,11 +41,13 @@ async function main() {
         updated_at: new Date(),
         adminProfile: {
           create: {
-            role: 'SUPER_ADMIN',}} as any)
-      }
+            role: 'SUPER_ADMIN'
+          }
+        }
+      } as any
     });
 
-    } catch (err) {
+  } catch (err) {
     console.error('Error creating super admin:', err);
   } finally {
     await prisma.$disconnect();

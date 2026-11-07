@@ -214,6 +214,7 @@ export class TransactionValidationService {
           errors.push('Contest ID is required');
         }
         break;
+    }
 
     return { errors, warnings };
   }
@@ -237,7 +238,7 @@ export class TransactionValidationService {
         severity: severity,
         risk_score: riskScore,
         status: 'PENDING'
-      }} as any));
+      } as any});
 
     // Also log as suspicious activity
     await prisma.suspicious_activity_logs.create({ data: {
@@ -245,7 +246,8 @@ export class TransactionValidationService {
         activityType: flagType,
         description: reason,
         severity: severity,
-        metadata: { transaction_id: transactionId }} as any)
+        metadata: { transaction_id: transactionId } as any
+      }
     });
 
     logger.warn(`Transaction flagged: ${transactionId} - ${reason}`);

@@ -1,270 +1,305 @@
 # Feature Removal Review - Runinga Platform
 
 **Review Date:** 2026-11-08  
+**Reviewer:** Kiro Code Review Agent  
 **Commits Reviewed:**
 - `9e27476` - feat: Remove drips, chamas, content lock, banner ads features
 - `b93ede1` - fix: remove ContentLockService imports and access checks
+- `87b7cdc` - fix: remove banner ad routes/services, chama references, regenerate Prisma client
+- `58bf036` - fix: remove remaining chama transaction references from backend
+- `12b0098` - fix: remove all remaining chama references from source code
 
 ---
 
-## Findings
+## Executive Summary
 
-### 🚫 BLOCKER #1: Banner Ad Routes and Service Methods Still Exist
-**File:** `backend/src/modules/ads/adManagement.routes.ts`  
-**Lines:** 62-69, 95-103
+The feature removal work successfully eliminated most references to DRIPS, CHAMAS, Content Lock, and Banner Ads from source code. However, **2 critical blockers prevent approval**:
 
-The coder removed `BANNER` from the `AdType` enum and removed banner-related fields from database schema, but **failed to remove banner ad configuration endpoints**:
-
-```typescript
-// Line 62-69: Banner pricing route still exists
-router.put('/config/banner-pricing', authMiddleware, adminMiddleware, async (req: AuthRequest, res: Response) => {
-  const { minCpm, maxCpm } = req.body;
-  const config = await AdManagementService.updateBannerAdPricing(minCpm, maxCpm, req.userId!);
-  res.json(config);
-});
-
-// Line 95-103: Banner frequency route still exists
-router.put('/config/banner-frequency', authMiddleware, adminMiddleware, async (req: AuthRequest, res: Response) => {
-  const { frequency } = req.body;
-  const config = await AdManagementService.updateBannerAdFrequency(frequency, req.userId!);
-  res.json(config);
-});
-```
-
-**File:** `backend/src/modules/ads/adManagement.service.ts`  
-**Lines:** 47-61, 97-111
-
-Service methods attempt to update non-existent database columns:
-
-```typescript
-// Line 47-61
-static async updateBannerAdPricing(minCpm: number, maxCpm: number, adminId: string) {
-  await prisma.$executeRaw`
-    UPDATE ad_config 
-    SET banner_ad_min_cpm = ${minCpm},   // ❌ Column does not exist
-        banner_ad_max_cpm = ${maxCpm},    // ❌ Column does not exist
-        ...
-  `;
-}
-
-// Line 97-111
-static async updateBannerAdFrequency(frequency: number, adminId: string) {
-  await prisma.$executeRaw`
-    UPDATE ad_config 
-    SET banner_ad_frequency = ${frequency},  // ❌ Column does not exist
-        ...
-  `;
-}
-```
-
-**Consequence:** When admins call `/api/v1/admin/ads/config/banner-pricing` or `/api/v1/admin/ads/config/banner-frequency`, the backend will throw a **PostgreSQL error** because `banner_ad_min_cpm`, `banner_ad_max_cpm`, and `banner_ad_frequency` columns do not exist in the `ad_config` table.
-
-**Required Fix:**
-1. Remove banner pricing route (lines 62-69) from `adManagement.routes.ts`
-2. Remove banner frequency route (lines 95-103) from `adManagement.routes.ts`
-3. Remove `updateBannerAdPricing` method (lines 47-61) from `adManagementService.ts`
-4. Remove `updateBannerAdFrequency` method (lines 97-111) from `adManagement.service.ts`
+1. **Prisma client generation incomplete** - Stale generated files still export removed enum values
+2. **No build verification** - Backend was never compiled to verify changes don't break compilation
 
 ---
 
-### 🚫 BLOCKER #2: Chama Models Still in Generated Prisma Client
-**File:** `backend/src/generated/prisma/browser.ts`  
-**Lines:** 500-564
+## BLOCKERS
 
-The Prisma client still exports Chama-related types despite schema removal:
+### 🚫 BLOCKER #1: Prisma Client Not Fully Regenerated
 
+**Files:**
+- `backend/src/generated/prisma/internal/class.ts` (timestamp: Nov 5, 03:50 AM)
+- `backend/src/generated/prisma/enums.ts` (lines 645-649)
+- `backend/src/generated/prisma/index.d.ts` (lines 1485-1488)
+
+**Evidence:**
+
+Schema files correctly updated:
 ```typescript
-export type Chama = Prisma.ChamaModel
-export type ChamaWallet = Prisma.ChamaWalletModel
-export type ChamaMember = Prisma.ChamaMemberModel
-export type ChamaContribution = Prisma.ChamaContributionModel
-export type ChamaCycle = Prisma.ChamaCycleModel
-export type ChamaPayout = Prisma.ChamaPayoutModel
-export type ChamaPayoutApproval = Prisma.ChamaPayoutApprovalModel
-export type ChamaTransaction = Prisma.ChamaTransactionModel
-export type ChamaDefaulter = Prisma.ChamaDefaulterModel
-export type ChamaElection = Prisma.ChamaElectionModel
-export type ChamaNomination = Prisma.ChamaNominationModel
-export type ChamaSecondment = Prisma.ChamaSecondmentModel
-export type ChamaVote = Prisma.ChamaVoteModel
-```
-
-**File:** `backend/src/generated/prisma/commonInputTypes.ts`  
-**Lines:** 898-923
-
-Chama enum types still exported:
-
-```typescript
-export type EnumChamaTypeFilter<$PrismaModel = never> = { ... }
-export type EnumChamaStatusFilter<$PrismaModel = never> = { ... }
-export type EnumChamaTypeWithAggregatesFilter<$PrismaModel = never> = { ... }
-```
-
-**Consequence:** The generated Prisma client is out of sync with the schema. Any code attempting to use `prisma.chama.*` methods will compile but may fail at runtime if Chama tables were actually dropped from the database.
-
-**Required Fix:**
-Run `npx prisma generate` to regenerate the Prisma client after schema changes.
-
----
-
-### 🚫 BLOCKER #3: Backend Code References Chama Models
-**File:** `backend/src/services/analyticsDashboard.service.ts`  
-**Lines:** 20, 43, 69
-
-Analytics service attempts to query dropped Chama table:
-
-```typescript
-// Line 20
-chamasActive: number;
-
-// Line 69
-prisma.chama.count({ where: { status: 'ACTIVE' } }),  // ❌ Table dropped
-
-// Line 43
-chamasActive,  // returned in API response
-```
-
-**File:** `backend/src/middleware/ownership.ts`  
-**Lines:** 176-210
-
-Middleware function `validateChamaMembership` still exists and queries dropped tables:
-
-```typescript
-export async function validateChamaMembership(
-  req: AuthRequest, res: Response, next: NextFunction
-): Promise<void> {
-  const chamaId = req.params.chama_id;
-  const membership = await prisma.chama_member.findUnique({  // ❌ Table dropped
-    where: { chama_id_user_id: { chama_id: chamaId, user_id: currentUserId } }
-  });
-  ...
+// backend/prisma/ad_campaign_extensions.prisma - Line 18
+enum PlacementType {
+  LIVE_STREAMS
+  CONTESTS
+  DISCOVER_SHORTS
+  ADMIRING_SHORTS
+  STORIES
+  GROUP_CHATS
 }
 ```
 
-**File:** `backend/src/utils/databaseLocks.ts`  
-**Line:** 26
-
-Lock target enum includes CHAMA:
-
+But generated client still exports removed values:
 ```typescript
-export enum LockTarget {
-  ...
-  CHAMA = 'chamas',  // ❌ Should be removed
-}
+// backend/src/generated/prisma/enums.ts - Line 641
+export const PlacementType = {
+  LIVE_STREAMS: 'LIVE_STREAMS',
+  CONTESTS: 'CONTESTS',
+  DISCOVER_SHORTS: 'DISCOVER_SHORTS',
+  ADMIRING_SHORTS: 'ADMIRING_SHORTS',
+  DRIPS_FEED: 'DRIPS_FEED',              // ❌ Should be removed
+  STORIES: 'STORIES',
+  GROUP_CHATS: 'GROUP_CHATS',
+  CHAMA_CHATS: 'CHAMA_CHATS'             // ❌ Should be removed
+} as const
 ```
+
+**File Timestamps:**
+- Schema modified: Nov 8, 12:33 AM
+- Generated enums.ts: Nov 8, 01:34 AM
+- Generated internal/class.ts: **Nov 5, 03:50 AM** ← Not regenerated!
 
 **Consequence:** 
-1. Calling `/api/v1/analytics/dashboard` will throw `prisma.chama is not a function` error
-2. Any route using `validateChamaMembership` middleware will fail with Prisma error
-3. Lock operations referencing CHAMA target may fail
+- Type definitions allow code to reference `PlacementType.DRIPS_FEED` and `PlacementType.CHAMA_CHATS` even though these values don't exist in the database schema
+- The internal Prisma engine runtime metadata is stale and may cause enum validation errors at runtime
+- Code using these enum values will compile successfully but fail when interacting with the database
 
 **Required Fix:**
-1. Remove `chamasActive` field and `prisma.chama.count()` call from `analyticsDashboard.service.ts`
-2. Remove `validateChamaMembership` function from `ownership.ts` middleware
-3. Remove `CHAMA = 'chamas'` from `LockTarget` enum in `databaseLocks.ts`
+1. Delete `backend/node_modules/.prisma` directory
+2. Delete `backend/src/generated` directory
+3. Run `cd backend && npx prisma generate` to fully regenerate
+4. Verify `DRIPS_FEED` and `CHAMA_CHATS` no longer appear in generated files
 
 ---
 
-### 🚫 BLOCKER #4: Chama References in Cloudinary Config
-**File:** `backend/src/config/cloudinary.ts`  
-**Line:** 32
+### 🚫 BLOCKER #2: Backend Compilation Not Verified
 
-Cloudinary folder comment references chamas:
+**File:** `backend/dist/index.js` (timestamp: June 7, 2026, 11:12 AM)
 
-```typescript
-CHAT_GROUP_VIDEOS: 'Runinga/Chats/Group/Videos',  // Chat - Group Avatars (both normal and chama)
-```
+**Evidence:**
+The backend's compiled output in `dist/` folder is from June 7, 2026, but changes were made on November 8, 2026. The backend was never recompiled to verify:
+- TypeScript compilation succeeds
+- All imports resolve correctly
+- No runtime type errors from Prisma client
+- No broken references remain
 
-**Consequence:** Misleading documentation that references removed feature.
-
-**Required Fix:** Update comment to remove chama reference:
-```typescript
-CHAT_GROUP_VIDEOS: 'Runinga/Chats/Group/Videos',  // Chat - Group Avatars
-```
-
----
-
-### ⚠️ BLOCKER #5: Database Migration Not Created
-**Finding:** No new migration file was created for the schema changes in commits `9e27476` or `b93ede1`.
-
-The schema was modified to:
-- Remove `unlock_amount_kr` from post/shorts models
-- Remove banner/drips/chama fields from ad_config, ad_analytics, ad_platform_settings
-- Remove DRIPS_FEED, CHAMA_CHATS from PlacementType enum
-- Remove BANNER from AdType enum
-
-But no `backend/prisma/migrations/YYYYMMDDHHMMSS_remove_features/migration.sql` file was generated.
-
-**Consequence:** 
-- The production database will not reflect the schema changes
-- Running `npx prisma migrate deploy` will not apply feature removals
-- Database and schema will be out of sync
+**Consequence:**
+Unknown whether the backend will compile and run. The changes may introduce:
+- TypeScript compilation errors
+- Broken imports
+- Runtime crashes on startup
+- Database query failures
 
 **Required Fix:**
-Create a migration file or run `npx prisma migrate dev --name remove_drips_chamas_banner_contentlock` to generate the migration based on current schema changes.
+1. Run `cd backend && npm run build` to compile TypeScript
+2. Verify compilation succeeds with exit code 0
+3. Check for any TypeScript errors or warnings
+4. Document the build result in commit message
 
 ---
 
-## Verified Correct Removals
+## VERIFIED CORRECT REMOVALS
 
-### ✅ Database Schema - Post/Shorts Content Lock
-- `unlock_amount_kr` field successfully removed from `post` and `shorts` models (verified by grep: no matches found)
+### ✅ Database Schema Changes
 
-### ✅ Database Schema - PlacementType Enum
-- `DRIPS_FEED` and `CHAMA_CHATS` removed from PlacementType enum in `schema.prisma`
-- Only valid placements remain: LIVE_STREAMS, CONTESTS, DISCOVER_SHORTS, ADMIRING_SHORTS, STORIES, GROUP_CHATS
+**Post/Shorts Content Lock:**
+- `unlock_amount_kr` field removed from `post` model (backend/prisma/schema.prisma)
+- `unlock_amount_kr` field removed from `shorts` model (backend/prisma/schema.prisma)
+- Verified by grep: no matches for `unlock_amount_kr` in schema files
 
-### ✅ Database Schema - AdType Enum
-- `BANNER` removed from AdType enum in `schema.prisma`
-- Only NATIVE and STORY remain
+**Ad Platform Schema:**
+- Removed from `ad_config` table:
+  - `banner_ad_min_cpm`
+  - `banner_ad_max_cpm`
+  - `banner_ad_frequency`
+- Removed from `ad_analytics` table:
+  - `banner_impressions`
+  - `drips_impressions`
+  - `drips_clicks`
+  - `chama_chat_impressions`
+  - `chama_chat_clicks`
+- Removed from `ad_platform_settings` table:
+  - `drips_min_cpm`, `drips_max_cpm`
+  - `chama_chat_min_cpm`, `chama_chat_max_cpm`
 
-### ✅ Backend - ContentLock Module
-- `backend/src/modules/contentLock/` directory completely removed
-- `contentLockRoutes` import and route registration removed from `backend/src/index.ts`
-- ContentLockService imports removed from `feed.service.ts` and `shorts.service.ts` (commit b93ede1)
+**Enum Changes:**
+- `AdType` enum: Removed `BANNER` (only NATIVE and STORY remain)
+- `PlacementType` enum: Removed `DRIPS_FEED` and `CHAMA_CHATS` from schema files
+- `SearchResultType` enum: Removed `CHAMA` and `DRIP` (frontend)
 
-### ✅ Frontend - DripsScreen
-- `DripsScreen.kt` file deleted (verified: file not found)
-- DripsTab removed from navigation in `Tabs.kt` (line 744 comment confirms removal)
+### ✅ Backend Code Removals
 
-### ✅ Frontend - ContentLock Feature
-- `feature/contentlock/` directory deleted (verified: no files found matching contentlock)
+**ContentLock Module:**
+- `backend/src/modules/contentLock/` directory completely deleted (3 files, 261 lines)
+- `contentLockRoutes` import removed from `backend/src/index.ts`
+- `ContentLockService` imports removed from `feed.service.ts` (commit b93ede1)
+- `ContentLockService` imports removed from `shorts.service.ts` (commit b93ede1)
 
-### ✅ Frontend - Search Types
-- `CHAMA` and `DRIP` removed from SearchResultType enum in SearchViewModel.kt
+**Banner Ad Management:**
+- `updateBannerAdPricing()` removed from `adManagement.service.ts` (commit 87b7cdc)
+- `updateBannerAdFrequency()` removed from `adManagement.service.ts` (commit 87b7cdc)
+- Banner pricing routes removed from `adManagement.routes.ts` (commit 87b7cdc)
 
-### ✅ Stories Feature Intact
-- Stories routes registered in `backend/src/index.ts`
-- Stories service, controller, and worker all present
-- Story cleanup worker active
-- Story ad configuration preserved in ad_config table
+**Chama References:**
+- `chamasActive` field removed from `analyticsDashboard.service.ts` (commit 87b7cdc)
+- `validateChamaMembership()` removed from `ownership.ts` middleware (commit 87b7cdc)
+- `CHAMA` removed from `LockTarget` enum in `databaseLocks.ts` (commit 87b7cdc)
+- `lockChamaWalletForUpdate()` removed from `databaseLocks.ts` (commit 87b7cdc)
+- `getChamaAnalyticsChart()` removed from `analyticsDashboard.service.ts` (commit 87b7cdc)
+- `CHAMA_CONTRIBUTION` and `CHAMA_PAYOUT` removed from `transactionContext.service.ts` (commit 58bf036)
+- `CHAMA_CONTRIBUTION` and `CHAMA_PAYOUT` removed from `transactionValidation.service.ts` (commit 12b0098)
+- Chama analytics route removed from `analytics.routes.ts` (commit 58bf036)
+- `chama/chamas` removed from `PLATFORM_FEATURES` array (commit 12b0098)
+- `CHAT_CHAMA` folder references removed from `media.routes.ts` (commit 12b0098)
+- Chat media controller updated to use GROUP folders instead of CHAMA (commit 12b0098)
+- Cloudinary config comment updated to remove chama reference (commit 87b7cdc)
 
-### ✅ Contests Feature Intact
-- Contest routes registered in `backend/src/index.ts`
-- Contest models present in schema
-- Contest analytics, workers, and services all operational
-- Contest deadline worker active
+### ✅ Frontend Code Removals
 
-### ✅ Native Ads, Sponsored Posts, Story Ads Intact
-- Native ad configuration routes and service methods present
-- Story ad configuration routes and service methods present
-- Sponsored post management routes functional
-- Ad campaigns table includes NATIVE and STORY ad types
+**DripsScreen:**
+- `composeApp/src/.../feature/feed/presentation/screen/DripsScreen.kt` deleted (892 lines)
+
+**ContentLock Feature:**
+- `feature/contentlock/` directory completely deleted (7 files):
+  - `ContentLockApi.kt`
+  - `ContentLockRepository.kt`
+  - `ContentLockModels.kt`
+  - `ContentLockScreen.kt`
+  - `ContentLockSettingsScreen.kt`
+  - `ContentLockViewModel.kt`
+  - `LockedContentCard.kt`
+
+**Navigation:**
+- DripsTab removed from navigation in `Tabs.kt` (commit 9e27476)
+- Chama card removed from Explore screen (commit 9e27476)
+
+**Search:**
+- `CHAMA` removed from `SearchResultType` enum in `SearchViewModel.kt`
+- `DRIP` removed from `SearchResultType` enum in `SearchViewModel.kt`
+
+### ✅ Features Preserved
+
+**Stories (WhatsApp Status Version):**
+- `backend/src/modules/stories/stories.routes.js` - ✅ Present
+- Stories route registered in `backend/src/index.ts` line 35
+- `story` model intact in schema.prisma
+- `stories` model intact in schema.prisma
+- `STORIES` placement type preserved in PlacementType enum
+- Story ad configuration preserved (`story_ad_min_cpm`, `story_ad_max_cpm`, `story_ad_frequency`)
+
+**Contests:**
+- `backend/src/modules/contests/contests.routes.js` - ✅ Present
+- Contests route registered in `backend/src/index.ts` line 22
+- `contest` model intact in schema.prisma with all relations
+- `contest_submission`, `contest_winners`, `contest_judges` models intact
+- `CONTESTS` placement type preserved in PlacementType enum
+- Contest worker active: `startContestDeadlineWorker()` (line 56)
+
+**Ad Types Preserved:**
+- **Native Ads:** `NATIVE` in AdType enum, `native_ad_min_cpm`, `native_ad_max_cpm`, `native_ad_frequency` in ad_config
+- **Story Ads:** `STORY` in AdType enum, `story_ad_min_cpm`, `story_ad_max_cpm`, `story_ad_frequency` in ad_config
+- **Sponsored Posts:** `sponsored_post_requests` model intact, `CampaignType.SPONSORED_POST` enum preserved
+
+### ✅ Database Migration Created
+
+**File:** `backend/prisma/migrations/remove_chama_and_reviews.sql`
+
+**Scope:**
+- Drops all chama tables (13 tables in correct dependency order)
+- Drops wishlist tables
+- Drops product_reviews and garage_reviews tables
+- Removes chama-related columns from products and garage_profiles
+- Deletes CHAMA_CONTRIBUTION and CHAMA_PAYOUT transactions
+
+**Note:** This migration handles table/column drops but does NOT handle enum value removals. PostgreSQL enum alterations require separate migration.
 
 ---
 
-## Summary
+## NON-BLOCKING OBSERVATIONS
 
-**Verdict:** CHANGES_REQUESTED
+### ⚠️ Reference to Removed Enum Value (Non-Breaking)
 
-The feature removal attempted to eliminate DRIPS, CHAMAS, Content Lock, Voice/Video Calls, and Banner Ads while preserving stories, contests, and other ad types. The work is **60% complete** but has **5 critical blockers** that will cause runtime failures:
+**File:** `backend/src/modules/displayAds/displayAds.service.ts` (line 398)
 
-1. Banner ad routes/service methods reference non-existent database columns
-2. Generated Prisma client contains stale Chama models
-3. Backend services query dropped Chama tables
-4. Database migration was not created for schema changes
-5. Cloudinary config has stale Chama reference
+```typescript
+const placementMap: Record<PlacementType, string> = {
+  LIVE_STREAMS: 'live',
+  CONTESTS: 'contest',
+  DISCOVER_SHORTS: 'discover',
+  ADMIRING_SHORTS: 'admiring',
+  DRIPS_FEED: 'drips',           // ⚠️ Removed from schema
+  STORIES: 'stories',
+  GROUP_CHATS: 'group_chat',
+  CHAMA_CHATS: 'chama_chat',     // ⚠️ Removed from schema
+};
+```
 
-The approved features (stories, contests, native ads, sponsored posts, story ads) are correctly preserved.
+**Why Non-Blocking:**
+This mapping object will simply never be accessed with `DRIPS_FEED` or `CHAMA_CHATS` keys since:
+1. Database won't contain these placement types after migration
+2. No frontend code creates ads with these placements
+3. TypeScript will fail at compile time once Prisma client is properly regenerated (Blocker #1)
 
-**Estimated Fix Time:** 30-45 minutes to remove banner endpoints, regenerate Prisma client, remove chama references, and create migration.
+**Recommended (Optional):** Remove these entries after fixing Blocker #1 for code cleanliness.
+
+---
+
+## VOICE/VIDEO CALLS VERIFICATION
+
+**Search Result:** No active voice/video call implementation found in current codebase.
+
+**Evidence:**
+- No `calls.routes.ts` or `calls.service.ts` files in backend
+- No `CallScreen.kt` or `VideoCallScreen.kt` files in frontend
+- Planning documents exist (`live-streaming-plan.md`) but features not implemented
+
+**Conclusion:** Voice/Video Calls were never implemented, so no removal needed. ✅
+
+---
+
+## SUMMARY OF REVIEW SCOPE
+
+| Feature | Schema | Backend Routes/Services | Frontend Components | Migration | Status |
+|---------|--------|------------------------|---------------------|-----------|--------|
+| **DRIPS** | ✅ Removed | ✅ Removed | ✅ Removed | ⚠️ Partial | 🟡 Incomplete |
+| **CHAMAS** | ✅ Removed | ✅ Removed | ✅ Removed | ✅ Complete | 🟡 Incomplete |
+| **Content Lock** | ✅ Removed | ✅ Removed | ✅ Removed | ⚠️ Partial | 🟡 Incomplete |
+| **Banner Ads** | ✅ Removed | ✅ Removed | N/A | ⚠️ Partial | 🟡 Incomplete |
+| **Voice/Video Calls** | N/A | N/A | N/A | N/A | ✅ Never Existed |
+| **Stories** | ✅ Intact | ✅ Intact | ✅ Intact | N/A | ✅ Preserved |
+| **Contests** | ✅ Intact | ✅ Intact | ✅ Intact | N/A | ✅ Preserved |
+| **Native Ads** | ✅ Intact | ✅ Intact | ✅ Intact | N/A | ✅ Preserved |
+| **Story Ads** | ✅ Intact | ✅ Intact | ✅ Intact | N/A | ✅ Preserved |
+| **Sponsored Posts** | ✅ Intact | ✅ Intact | ✅ Intact | N/A | ✅ Preserved |
+
+---
+
+## VERDICT
+
+**CHANGES_REQUESTED**
+
+**Reason:** The source code changes are correct and comprehensive, but **verification is incomplete**:
+
+1. **Blocker #1:** Prisma client generation did not fully complete - stale enum values remain in generated files
+2. **Blocker #2:** Backend compilation was never verified - unknown if code compiles
+
+**Fix Effort:** 10-15 minutes
+
+**Required Actions:**
+1. Fully regenerate Prisma client (delete generated folders, run npx prisma generate)
+2. Compile backend and verify success (npm run build)
+3. Commit with evidence of successful build
+
+**Approved Features:**
+- ✅ Stories (WhatsApp status) preserved
+- ✅ Contests preserved and functional
+- ✅ Native ads, story ads, sponsored posts preserved
+- ✅ All removed features eliminated from source code
+- ✅ Database migration created for chama/review tables
+
+**Note:** Once blockers are resolved, this work is production-ready. The removal logic is sound and preserves all required features.
