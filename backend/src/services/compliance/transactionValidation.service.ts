@@ -215,14 +215,6 @@ export class TransactionValidationService {
         }
         break;
 
-      case 'CHAMA_CONTRIBUTION':
-      case 'CHAMA_PAYOUT':
-        if (!data.context_ref_id) {
-          errors.push('Chama ID is required');
-        }
-        break;
-    }
-
     return { errors, warnings };
   }
 

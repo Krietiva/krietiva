@@ -69,7 +69,7 @@ export function isSuperAdmin(role: string): boolean {
 // All platform features that can be toggled
 export const PLATFORM_FEATURES = [
   'shorts', 'contests', 'wallet', 'shop', 'stories',
-  'chamas', 'chama', 'marketplace', 'ads', 'chat', 'tips',
+  'marketplace', 'ads', 'chat', 'tips',
   'subscriptions', 'teams', 'comments', 'notifications',
   'budgets', 'group_buys', 'flash_sales',
   'garage', 'imports', 'gifts', 'deal_alerts',

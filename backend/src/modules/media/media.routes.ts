@@ -29,8 +29,6 @@ const signatureSchema = z.object({
     'Runinga/Chats/Direct/Videos',
     'Runinga/Chats/Group/Images',
     'Runinga/Chats/Group/Videos',
-    'Runinga/Chats/Chama/Images',
-    'Runinga/Chats/Chama/Videos',
     'Runinga/Chats/GroupAvatar/Images',
     'Runinga/Stories/Images',
     'Runinga/Stories/Videos',

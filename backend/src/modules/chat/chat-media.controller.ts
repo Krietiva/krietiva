@@ -51,10 +51,10 @@ export class ChatMediaController {
           ? CLOUDINARY_FOLDERS.CHAT_GROUP_VIDEOS
           : CLOUDINARY_FOLDERS.CHAT_GROUP_IMAGES;
       } else {
-        // CHAMA type
+        // GROUP type - default to group folders
         folder = resourceType === 'video'
-          ? CLOUDINARY_FOLDERS.CHAT_CHAMA_VIDEOS
-          : CLOUDINARY_FOLDERS.CHAT_CHAMA_IMAGES;
+          ? CLOUDINARY_FOLDERS.CHAT_GROUP_VIDEOS
+          : CLOUDINARY_FOLDERS.CHAT_GROUP_IMAGES;
       }
 
       // Generate signed upload parameters
