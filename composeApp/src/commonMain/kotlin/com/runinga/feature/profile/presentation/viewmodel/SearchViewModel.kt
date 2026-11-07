@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.async
 
-enum class SearchResultType { USER, PRODUCT, CONTEST, SHORT, GROUP, HASHTAG, CHAMA, DRIP }
+enum class SearchResultType { USER, PRODUCT, CONTEST, SHORT, GROUP, HASHTAG }
 
 data class SearchResult(
     val id: String,

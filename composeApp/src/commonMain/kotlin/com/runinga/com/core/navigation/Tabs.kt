@@ -62,25 +62,6 @@ object HomeTab : Tab {
     }
 }
 
-// ─── DRIPS TAB ────────────────────────────────────────────────────
-object DripsTab : Tab {
-    override val options: TabOptions
-        @Composable get() {
-            val icon = painterResource(Res.drawable.ic_favorite)
-            return remember { TabOptions(index = 1u, title = "Drips", icon = icon) }
-        }
-
-    @Composable
-    override fun Content() {
-        Navigator(
-            screen = com.runinga.feature.feed.presentation.screen.DripsScreen(),
-            key = "DripsTabNavigator"
-        ) {
-            CurrentScreen()
-        }
-    }
-}
-
 // ─── EXPLORE TAB ──────────────────────────────────────────────────
 object ExploreTab : Tab {
     override val options: TabOptions
@@ -334,22 +315,6 @@ class ExploreScreen : Screen {
                                 modifier = Modifier.weight(1f),
                                 onClick = { navigator.push(ShopScreen()) }
                             )
-                        }
-                        Spacer(Modifier.height(16.dp))
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(16.dp)
-                        ) {
-                            ExploreCard(
-                                emoji = "🏦",
-                                title = "Chamas",
-                                subtitle = "Join savings groups & rotate payouts",
-                                gradient = listOf(androidx.compose.ui.graphics.Color(0xFFF5A623).copy(alpha = 0.8f), androidx.compose.ui.graphics.Color(0xFFD4891A)),
-                                modifier = Modifier.weight(1f),
-                                onClick = { navigator.push(com.runinga.feature.chama.presentation.ChamaListScreen()) }
-                            )
                             Spacer(Modifier.weight(1f))
                         }
                     }
@@ -376,12 +341,11 @@ class ExploreScreen : Screen {
                         SearchResultRow(result = result, onClick = {
                             when (result.type) {
                                 SearchResultType.USER -> navigator.push(ProfileScreen(result.id))
-                                SearchResultType.GROUP, SearchResultType.CHAMA -> navigator.push(com.runinga.feature.chat.presentation.room.ChatRoomScreen(result.id, result.title))
+                                SearchResultType.GROUP -> navigator.push(com.runinga.feature.chat.presentation.room.ChatRoomScreen(result.id, result.title))
                                 SearchResultType.PRODUCT -> navigator.push(com.runinga.feature.shop.presentation.screen.ProductDetailScreen(result.id))
                                 SearchResultType.CONTEST -> navigator.push(com.runinga.feature.contests.presentation.screen.ContestDetailScreen(result.id))
                                 SearchResultType.SHORT -> navigator.push(com.runinga.feature.shorts.presentation.screen.ShortsScreen())
                                 SearchResultType.HASHTAG -> navigator.push(HashtagFeedScreen(result.id))
-                                SearchResultType.DRIP -> navigator.push(com.runinga.feature.feed.presentation.screen.HomeScreen())
                             }
                         })
                     }
@@ -704,8 +668,6 @@ private val SearchResultType.emoji: String get() = when(this) {
     SearchResultType.CONTEST -> "🏆"
     SearchResultType.SHORT -> "🎬"
     SearchResultType.HASHTAG -> "#️⃣"
-    SearchResultType.CHAMA -> "🏦"
-    SearchResultType.DRIP -> "📸"
 }
 
 private val SearchResultType.color: androidx.compose.ui.graphics.Color get() = when(this) {
@@ -715,8 +677,6 @@ private val SearchResultType.color: androidx.compose.ui.graphics.Color get() = w
     SearchResultType.CONTEST -> RuningaColors.Warning
     SearchResultType.SHORT -> RuningaColors.Info
     SearchResultType.HASHTAG -> androidx.compose.ui.graphics.Color(0xFF2196F3)
-    SearchResultType.CHAMA -> androidx.compose.ui.graphics.Color(0xFFF5A623)
-    SearchResultType.DRIP -> androidx.compose.ui.graphics.Color(0xFFE91E63)
 }
 
 @Composable

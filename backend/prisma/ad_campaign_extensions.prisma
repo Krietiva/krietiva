@@ -20,10 +20,8 @@ enum PlacementType {
   CONTESTS
   DISCOVER_SHORTS
   ADMIRING_SHORTS
-  DRIPS_FEED
   STORIES
   GROUP_CHATS
-  CHAMA_CHATS
 }
 
 enum ChatNiche {
@@ -74,17 +72,11 @@ model AdPlatformSettings {
   admiringMinCpm        Decimal         @map("admiring_min_cpm") @db.Decimal(10, 2)
   admiringMaxCpm        Decimal         @map("admiring_max_cpm") @db.Decimal(10, 2)
   
-  dripsMinCpm           Decimal         @map("drips_min_cpm") @db.Decimal(10, 2)
-  dripsMaxCpm           Decimal         @map("drips_max_cpm") @db.Decimal(10, 2)
-  
   storiesMinCpm         Decimal         @map("stories_min_cpm") @db.Decimal(10, 2)
   storiesMaxCpm         Decimal         @map("stories_max_cpm") @db.Decimal(10, 2)
   
   groupChatMinCpm       Decimal         @map("group_chat_min_cpm") @db.Decimal(10, 2)
   groupChatMaxCpm       Decimal         @map("group_chat_max_cpm") @db.Decimal(10, 2)
-  
-  chamaChatMinCpm       Decimal         @map("chama_chat_min_cpm") @db.Decimal(10, 2)
-  chamaChatMaxCpm       Decimal         @map("chama_chat_max_cpm") @db.Decimal(10, 2)
   
   // Targeting multipliers
   targetingMultiplier   Decimal         @default(1.0) @map("targeting_multiplier") @db.Decimal(3, 2)
@@ -239,17 +231,11 @@ model DisplayAdAnalytics {
   admiringImpressions   Int             @default(0) @map("admiring_impressions")
   admiringClicks        Int             @default(0) @map("admiring_clicks")
   
-  dripsImpressions      Int             @default(0) @map("drips_impressions")
-  dripsClicks           Int             @default(0) @map("drips_clicks")
-  
   storiesImpressions    Int             @default(0) @map("stories_impressions")
   storiesClicks         Int             @default(0) @map("stories_clicks")
   
   groupChatImpressions  Int             @default(0) @map("group_chat_impressions")
   groupChatClicks       Int             @default(0) @map("group_chat_clicks")
-  
-  chamaChatImpressions  Int             @default(0) @map("chama_chat_impressions")
-  chamaChatClicks       Int             @default(0) @map("chama_chat_clicks")
   
   // Totals
   totalImpressions      Int             @default(0) @map("total_impressions")
