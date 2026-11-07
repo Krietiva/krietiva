@@ -17,7 +17,6 @@ export interface DashboardMetrics {
   totalRevenue: number;
   totalTransactions: number;
   contestsActive: number;
-  chamasActive: number;
   productsListed: number;
   kycPending: number;
 }
@@ -40,7 +39,6 @@ export class AnalyticsDashboardService {
       revenueData,
       totalTransactions,
       contestsActive,
-      chamasActive,
       productsListed,
       kycPending
     ] = await Promise.all([
@@ -66,7 +64,6 @@ export class AnalyticsDashboardService {
         }
       }),
       prisma.contest.count({ where: { status: 'ACTIVE' } }),
-      prisma.chama.count({ where: { status: 'ACTIVE' } }),
       prisma.products.count({ where: { status: 'active' } }),
       prisma.kyc_documents.count({ where: { status: 'PENDING' } })
     ]);
@@ -77,7 +74,6 @@ export class AnalyticsDashboardService {
       totalRevenue: Number(revenueData._sum.amount_kr || 0),
       totalTransactions,
       contestsActive,
-      chamasActive,
       productsListed,
       kycPending
     };
@@ -305,57 +301,6 @@ export class AnalyticsDashboardService {
         {
           label: 'Total Sales',
           data: salesData,
-          backgroundColor: 'rgba(75, 192, 192, 0.2)',
-          borderColor: 'rgba(75, 192, 192, 1)'
-        }
-      ]
-    };
-  }
-
-  /**
-   * Get chama analytics chart
-   */
-  static async getChamaAnalyticsChart(days: number = 30): Promise<ChartData> {
-    const startDate = new Date();
-    startDate.setDate(startDate.getDate() - days);
-
-    const chamas = await prisma.$queryRaw<any[]>`
-      SELECT 
-        DATE(c.created_at) as date,
-        COUNT(DISTINCT c.id) as chamas_created,
-        COUNT(DISTINCT cm.id) as total_members,
-        SUM(cw.kr_balance) as total_balance
-      FROM chama c
-      LEFT JOIN chama_member cm ON c.id = cm.chama_id
-      LEFT JOIN chama_wallet cw ON c.id = cw.chama_id
-      WHERE c.created_at >= ${startDate}
-      GROUP BY DATE(c.created_at)
-      ORDER BY date ASC
-    `;
-
-    const labels = chamas.map(c => new Date(c.date).toLocaleDateString());
-    const chamasData = chamas.map(c => Number(c.chamas_created));
-    const membersData = chamas.map(c => Number(c.total_members));
-    const balanceData = chamas.map(c => Number(c.total_balance));
-
-    return {
-      labels,
-      datasets: [
-        {
-          label: 'Chamas Created',
-          data: chamasData,
-          backgroundColor: 'rgba(255, 159, 64, 0.2)',
-          borderColor: 'rgba(255, 159, 64, 1)'
-        },
-        {
-          label: 'Total Members',
-          data: membersData,
-          backgroundColor: 'rgba(153, 102, 255, 0.2)',
-          borderColor: 'rgba(153, 102, 255, 1)'
-        },
-        {
-          label: 'Total Balance (KR)',
-          data: balanceData,
           backgroundColor: 'rgba(75, 192, 192, 0.2)',
           borderColor: 'rgba(75, 192, 192, 1)'
         }

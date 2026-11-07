@@ -44,23 +44,6 @@ export class AdManagementService {
     return this.getAdConfig();
   }
 
-  static async updateBannerAdPricing(minCpm: number, maxCpm: number, adminId: string) {
-    if (minCpm >= maxCpm) {
-      throw new Error('Min CPM must be less than Max CPM');
-    }
-
-    await prisma.$executeRaw`
-      UPDATE ad_config 
-      SET banner_ad_min_cpm = ${minCpm}, 
-          banner_ad_max_cpm = ${maxCpm},
-          updated_by = ${adminId}, 
-          updated_at = NOW()
-      WHERE id = '00000000-0000-0000-0000-000000000001'
-    `;
-
-    return this.getAdConfig();
-  }
-
   static async updateStoryAdPricing(minCpm: number, maxCpm: number, adminId: string) {
     if (minCpm >= maxCpm) {
       throw new Error('Min CPM must be less than Max CPM');
@@ -86,22 +69,6 @@ export class AdManagementService {
     await prisma.$executeRaw`
       UPDATE ad_config 
       SET native_ad_frequency = ${frequency},
-          updated_by = ${adminId}, 
-          updated_at = NOW()
-      WHERE id = '00000000-0000-0000-0000-000000000001'
-    `;
-
-    return this.getAdConfig();
-  }
-
-  static async updateBannerAdFrequency(frequency: number, adminId: string) {
-    if (frequency < 10 || frequency > 30) {
-      throw new Error('Banner ad frequency must be between 10 and 30');
-    }
-
-    await prisma.$executeRaw`
-      UPDATE ad_config 
-      SET banner_ad_frequency = ${frequency},
           updated_by = ${adminId}, 
           updated_at = NOW()
       WHERE id = '00000000-0000-0000-0000-000000000001'

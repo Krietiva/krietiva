@@ -22,7 +22,6 @@ export enum LockType {
   TRANSACTION = 'transactions',
   ESCROW = 'escrows',
   CONTEST = 'contests',
-  CHAMA = 'chamas',
   ORDER = 'orders'
 }
 
@@ -283,26 +282,6 @@ export async function lockContestForUpdate(
   }
   
   return contest[0];
-}
-
-/**
- * Lock chama wallet for update
- */
-export async function lockChamaWalletForUpdate(
-  tx: Prisma.TransactionClient,
-  chama_id: string
-) {
-  const wallet = await tx.$queryRaw<any[]>`
-    SELECT * FROM chama_wallets
-    WHERE chama_id = ${chama_id}
-    FOR UPDATE
-  `;
-  
-  if (!wallet || wallet.length === 0) {
-    throw new Error('Chama wallet not found');
-  }
-  
-  return wallet[0];
 }
 
 /**

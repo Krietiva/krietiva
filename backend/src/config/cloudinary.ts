@@ -28,7 +28,7 @@ export const CLOUDINARY_FOLDERS = {
   CHAT_DIRECT_VIDEOS: 'Runinga/Chats/Direct/Videos',
   // Chat - Normal Groups
   CHAT_GROUP_IMAGES: 'Runinga/Chats/Group/Images',
-  CHAT_GROUP_VIDEOS: 'Runinga/Chats/Group/Videos',  // Chat - Group Avatars (both normal and chama)
+  CHAT_GROUP_VIDEOS: 'Runinga/Chats/Group/Videos',  // Chat - Group Videos
   CHAT_GROUP_AVATAR_IMAGES: 'Runinga/Chats/GroupAvatar/Images',
   // Stories (WhatsApp-like status - 24h ephemeral)
   STORIES_IMAGES: 'Runinga/Stories/Images',

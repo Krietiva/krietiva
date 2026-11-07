@@ -170,50 +170,6 @@ export async function validateWithdrawalOwnership(
 }
 
 /**
- * Validate user is member of chama being accessed
- * Use on routes like: GET /chama/:chamaId/members
- */
-export async function validateChamaMembership(
-  req: AuthRequest,
-  res: Response,
-  next: NextFunction
-): Promise<void> {
-  const chamaId = req.params.chama_id as string;
-  const currentUserId = req.userId;
-
-  if (!currentUserId) {
-    res.status(401).json({ error: 'Unauthorized' });
-    return;
-  }
-
-  try {
-    const membership = await prisma.chama_member.findUnique({
-      where: {
-        chama_id_user_id: {
-          chama_id: chamaId,
-          user_id: currentUserId
-        }
-      }
-    });
-
-    if (!membership) {
-      res.status(403).json({ 
-        error: 'Forbidden: You are not a member of this chama',
-        code: 'NOT_MEMBER'
-      });
-      return;
-    }
-
-    // Store membership info for later use
-    req.body.chama_membership = membership;
-
-    next();
-  } catch (error) {
-    res.status(500).json({ error: 'Failed to validate membership' });
-  }
-}
-
-/**
  * Validate user owns the content being accessed
  * Use on routes like: PUT /shorts/:shortId, DELETE /posts/:postId
  */

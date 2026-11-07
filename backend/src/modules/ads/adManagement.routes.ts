@@ -59,17 +59,6 @@ router.put('/config/native-pricing', authMiddleware, adminMiddleware, async (req
   }
 });
 
-// PUT /api/v1/admin/ads/config/banner-pricing - Update banner ad pricing
-router.put('/config/banner-pricing', authMiddleware, adminMiddleware, async (req: AuthRequest, res: Response) => {
-  try {
-    const { minCpm, maxCpm } = req.body;
-    const config = await AdManagementService.updateBannerAdPricing(minCpm, maxCpm, req.userId!);
-    res.json(config);
-  } catch (error: any) {
-    res.status(400).json({ error: error.message });
-  }
-});
-
 // PUT /api/v1/admin/ads/config/story-pricing - Update story ad pricing
 router.put('/config/story-pricing', authMiddleware, adminMiddleware, async (req: AuthRequest, res: Response) => {
   try {
@@ -86,17 +75,6 @@ router.put('/config/native-frequency', authMiddleware, adminMiddleware, async (r
   try {
     const { frequency } = req.body;
     const config = await AdManagementService.updateNativeAdFrequency(frequency, req.userId!);
-    res.json(config);
-  } catch (error: any) {
-    res.status(400).json({ error: error.message });
-  }
-});
-
-// PUT /api/v1/admin/ads/config/banner-frequency - Update banner ad frequency
-router.put('/config/banner-frequency', authMiddleware, adminMiddleware, async (req: AuthRequest, res: Response) => {
-  try {
-    const { frequency } = req.body;
-    const config = await AdManagementService.updateBannerAdFrequency(frequency, req.userId!);
     res.json(config);
   } catch (error: any) {
     res.status(400).json({ error: error.message });
