@@ -553,6 +553,7 @@ router.post('/team/add', requireSuperAdmin as any, async (req: RarRequest, res: 
 
       const adminProfile = await tx.admin_profile.create({
         data: {
+          id: crypto.randomUUID(),
           user_id: user.id,
           role,
           granted_by: req.user_id!,
@@ -563,6 +564,7 @@ router.post('/team/add', requireSuperAdmin as any, async (req: RarRequest, res: 
       // Create wallet
       await tx.wallets.create({
         data: {
+          id: crypto.randomUUID(),
           user_id: user.id,
           kr_balance: 0,
         },

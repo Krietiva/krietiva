@@ -381,6 +381,7 @@ export class UserService {
       if (links.length > 0) {
         await tx.bio_links.createMany({
           data: links.map((l, i) => ({
+            id: crypto.randomUUID(),
             user_id: userId,
             label: l.label,
             url: l.url,

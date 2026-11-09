@@ -179,6 +179,7 @@ export class UserManagementService {
     } else {
       await prisma.admin_profile.create({
         data: {
+          id: crypto.randomUUID(),
           user_id: targetUserId,
           role: data.role as any,
           granted_by: adminId,

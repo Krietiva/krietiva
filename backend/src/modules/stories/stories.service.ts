@@ -215,6 +215,7 @@ export class StoriesService {
     if (preferredViewerIds.length > 0) {
       await prisma.story_viewer_preference.createMany({
         data: preferredViewerIds.map((id: any) => ({
+          id: crypto.randomUUID(),
           ownerId: userId,
           preferredViewerId: id,
         })),
