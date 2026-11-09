@@ -63,7 +63,7 @@ export class FinancialService {
 
     const wallet = await prisma.wallets.upsert({
       where: { user_id: data.userId },
-      create: { id: crypto.randomUUID(), user_id: data.userId, kr_balance: amount },
+      create: { id: crypto.randomUUID(), user_id: data.userId, kr_balance: amount, updated_at: new Date() },
       update: { kr_balance: { increment: amount } },
     });
 
@@ -396,7 +396,7 @@ export class FinancialService {
     if (opsUser) {
       await prisma.wallets.upsert({
         where: { user_id: opsUser.id },
-        create: { id: crypto.randomUUID(), user_id: opsUser.id, kr_balance: totalDeducted },
+        create: { id: crypto.randomUUID(), user_id: opsUser.id, kr_balance: totalDeducted, updated_at: new Date() },
         update: { kr_balance: { increment: totalDeducted } },
       });
     }
