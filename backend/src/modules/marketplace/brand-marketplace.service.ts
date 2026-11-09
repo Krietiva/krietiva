@@ -114,7 +114,7 @@ export class BrandMarketplaceService {
             avatar_url: true,
             is_verified: true,
             _count: { select: { admires_admires_admired_idTouser: true,
-                subscriptions_subscriptions_creator_idToUser: true
+                subscriptions_subscriptions_creator_idTouser: true
               }
             }
           }
@@ -128,7 +128,7 @@ export class BrandMarketplaceService {
 
     const filteredInfluencers = influencers.filter((inf: any) => {
       if (minAdmirers && inf.user._count.admirers_admires_admired_idToUser < minAdmirers) return false;
-      if (minSubscribers && inf.user._count.subscriptions_subscriptions_creator_idToUser < minSubscribers) return false;
+      if (minSubscribers && inf.user._count.subscriptions_subscriptions_creator_idTouser < minSubscribers) return false;
       return true;
     });
 
@@ -269,6 +269,7 @@ export class BrandMarketplaceService {
       // Create campaign
       const campaign = await tx.brand_campaigns.create({
         data: {
+          id: crypto.randomUUID(),
           brand_id: data.brand_id,
           title: data.title,
           description: data.description,
@@ -307,6 +308,7 @@ export class BrandMarketplaceService {
       // Record transaction
       await tx.transactions.create({
         data: {
+          id: crypto.randomUUID(),
           user_id: data.brand_id,
           type: 'campaign_escrow',
           amount_kr: totalBudget,
@@ -405,7 +407,7 @@ export class BrandMarketplaceService {
             is_verified: true
           }
         },
-        Contest: {
+        contest: {
           select: {
             id: true,
             title: true,
@@ -488,6 +490,7 @@ export class BrandMarketplaceService {
 
     const application = await prisma.campaign_applications.create({
       data: {
+        id: crypto.randomUUID(),
         campaign_id: data.campaign_id,
         influencer_id: data.influencer_id,
         pitch: data.pitch,
@@ -621,6 +624,7 @@ export class BrandMarketplaceService {
       // Create sponsorship
       const sponsorship = await tx.contest_sponsorships.create({
         data: {
+          id: crypto.randomUUID(),
           contest_id: data.contest_id,
           brand_id: data.brand_id,
           type: data.type as any,
@@ -638,6 +642,7 @@ export class BrandMarketplaceService {
       // Record transaction
       await tx.transactions.create({
         data: {
+          id: crypto.randomUUID(),
           user_id: data.brand_id,
           type: 'contest_sponsorship',
           amount_kr: sponsorshipAmount,

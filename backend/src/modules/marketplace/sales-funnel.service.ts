@@ -43,6 +43,7 @@ export class SalesFunnelService {
       // Record purchase entry
       const entry = await tx.contest_purchase_entries.create({
         data: {
+          id: crypto.randomUUID(),
           contest_id: data.contest_id,
           user_id: data.userId,
           order_id: data.orderId,
@@ -66,6 +67,7 @@ export class SalesFunnelService {
       if (!participant) {
         await tx.contest_participants.create({
           data: {
+            id: crypto.randomUUID(),
             contest_id: data.contest_id,
             user_id: data.userId
           }
@@ -163,6 +165,7 @@ export class SalesFunnelService {
 
     const campaign = await prisma.conversion_campaigns.create({
       data: {
+        id: crypto.randomUUID(),
         contest_id: data.contest_id,
         brand_id: data.brandId,
         type: data.type as any,
@@ -182,6 +185,7 @@ export class SalesFunnelService {
     // Create recipients
     const recipients = await prisma.conversion_campaign_recipients.createMany({
       data: targetUsers.map((userId: any) => ({
+        id: crypto.randomUUID(),
         campaign_id: campaign.id,
         user_id: userId
       }))
@@ -336,6 +340,7 @@ export class SalesFunnelService {
   }) {
     return prisma.sales_funnel_events.create({
       data: {
+        id: crypto.randomUUID(),
         user_id: data.user_id,
         contest_id: data.contestId,
         campaign_id: data.campaignId,
@@ -472,6 +477,7 @@ export class SalesFunnelService {
       // Record activity
       await tx.gamification_activities.create({
         data: {
+          id: crypto.randomUUID(),
           user_id: data.user_id,
           activity_type: data.activityType,
           category: data.category,
@@ -486,6 +492,7 @@ export class SalesFunnelService {
       const points = await tx.gamification_points.upsert({
         where: { user_id: data.user_id },
         create: {
+          id: crypto.randomUUID(),
           user_id: data.user_id,
           engagement_points: data.category === 'ENGAGEMENT' ? data.pointsEarned : 0,
           marketing_points: data.category === 'MARKETING' ? data.pointsEarned : 0,

@@ -42,10 +42,7 @@ router.post('/', authMiddleware, async (req: AuthRequest, res: Response) => {
     const post = await FeedService.createPost({ 
       user_id: req.userId!, 
       imageUrls: data.imageUrls,
-      caption: data.caption || '',
-      isLocked: data.isLocked ?? false,
-      requiredTier: data.requiredTier,
-      unlockAmountKr: data.unlockAmountKr
+      caption: data.caption || ''
     });
     res.status(201).json(post);
   } catch (error: any) {

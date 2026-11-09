@@ -18,6 +18,7 @@ async function main() {
         where: { user_id: existing.id },
         update: { role: 'SUPER_ADMIN' },
         create: {
+          id: crypto.randomUUID(),
           user_id: existing.id,
           role: 'SUPER_ADMIN',
         }

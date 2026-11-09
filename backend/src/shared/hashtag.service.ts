@@ -48,7 +48,7 @@ export class HashtagService {
     for (const tag of tags) {
       const hashtag = await prisma.hashtag.upsert({
         where: { tag },
-        create: { tag },
+        create: { id: crypto.randomUUID(), tag },
         update: { usageCount: { increment: 1 } }
       });
 
@@ -60,7 +60,7 @@ export class HashtagService {
             contentType
           }
         },
-        create: { hashtagId: hashtag.id, content_id: contentId, contentType },
+        create: { id: crypto.randomUUID(), hashtagId: hashtag.id, content_id: contentId, contentType },
         update: {}
       });
     }

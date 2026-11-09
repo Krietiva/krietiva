@@ -129,7 +129,7 @@ export class AnalyticsService {
       select: {
         id: true, username: true, display_name: true, avatar_url: true, is_verified: true,
         admirers_count: true,
-        _count: { select: { shorts: true, Contest: true } },
+        _count: { select: { shorts: true, contest: true } },
       },
     });
   }

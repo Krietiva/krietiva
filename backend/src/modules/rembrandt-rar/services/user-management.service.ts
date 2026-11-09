@@ -37,8 +37,8 @@ export class UserManagementService {
           display_name: true, avatar_url: true, country: true, currency: true,
           account_type: true, is_admin: true, is_verified: true, isSuspended: true,
           is_wallet_unlocked: true, created_at: true, updated_at: true,
-          _count: { select: { shorts: true, Post: true } },
-          adminProfile: { select: { role: true, is_active: true } },
+          _count: { select: { shorts: true, post: true } },
+          admin_profile: { select: { role: true, is_active: true } },
         },
         orderBy: { [sort]: order },
         take: limit,
@@ -55,13 +55,13 @@ export class UserManagementService {
       where: { id: userId },
       include: {
         wallets: { select: { kr_balance: true } },
-        adminProfile: true,
+        admin_profile: true,
         suspensions: { orderBy: { created_at: 'desc' }, take: 5 },
         _count: {
           select: {
-            shorts: true, Post: true, Contest: true,
-            admires_admires_admired_idToUser: true,
-            admires_admires_admirer_idToUser: true,
+            shorts: true, post: true, contest: true,
+            admires_admires_admired_idTouser: true,
+            admires_admires_admirer_idTouser: true,
             transactions: true, stories: true,
           }
         },
@@ -87,6 +87,7 @@ export class UserManagementService {
     return prisma.$transaction(async (tx) => {
       await tx.user_suspensions.create({
         data: {
+          id: crypto.randomUUID(),
           user_id: targetUserId,
           reason: data.reason,
           suspendedBy: adminId,
@@ -311,7 +312,7 @@ export class UserManagementService {
       await prisma.platform_config.upsert({
         where: { key: 'AUTO_ADMIRE_USERS' },
         update: { value: userIds },
-        create: { key: 'AUTO_ADMIRE_USERS', value: userIds }
+        create: { id: crypto.randomUUID(), key: 'AUTO_ADMIRE_USERS', value: userIds }
       });
       await AuditService.log(_adminId, 'AUTO_ADMIRE_ADD' as any, 'user', targetUserId);
     }

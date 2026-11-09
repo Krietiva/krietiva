@@ -31,6 +31,7 @@ export class SocialMediaService {
     
     const account = await prisma.social_media_accounts.create({
       data: {
+        id: crypto.randomUUID(),
         influencer_id: influencerId,
         platform: platform as any,
         username,
@@ -84,6 +85,7 @@ export class SocialMediaService {
       // Log sync
       await prisma.social_media_sync_logs.create({
         data: {
+          id: crypto.randomUUID(),
           account_id: accountId,
           sync_type: 'manual',
           status: 'success',
@@ -110,6 +112,7 @@ export class SocialMediaService {
       
       await prisma.social_media_sync_logs.create({
         data: {
+          id: crypto.randomUUID(),
           account_id: accountId,
           sync_type: 'manual',
           status: 'failed',

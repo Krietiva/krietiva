@@ -79,7 +79,7 @@ export class ContentModerationService {
     const [items, total] = await Promise.all([
       prisma.story.findMany({
         where,
-        include: { creator: { select: { id: true, username: true, display_name: true, avatar_url: true } } },
+        include: { user: { select: { id: true, username: true, display_name: true, avatar_url: true } } },
         orderBy: { created_at: 'desc' },
         take: limit, skip: (page - 1) * limit,
       }),

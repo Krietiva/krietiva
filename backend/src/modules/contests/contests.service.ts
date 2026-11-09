@@ -109,6 +109,7 @@ export class ContestService {
       // Create contest
       const contest = await tx.contest.create({
         data: {
+          id: crypto.randomUUID(),
           creator_id: data.creator_id,
           title: data.title,
           description: data.description,
@@ -602,7 +603,7 @@ export class ContestService {
 
     const [participant] = await prisma.$transaction([
       prisma.contest_participants.create({
-        data: { user_id: userId, contest_id: contestId }
+        data: { id: crypto.randomUUID(), user_id: userId, contest_id: contestId }
       } as any),
       prisma.contest.update({ where: { id: contestId }, data: { total_participants: { increment: 1 } } })
     ]);

@@ -128,6 +128,7 @@ export async function lockWalletForUpdate(
     // Create wallet if it doesn't exist
     return await tx.wallets.create({
       data: { 
+        id: crypto.randomUUID(),
         user_id: userId, 
         kr_balance: new Prisma.Decimal(0),
         updated_at: new Date()
@@ -162,6 +163,7 @@ export async function lockWalletsForUpdate(
   for (const userId of missingIds) {
     const newWallet = await tx.wallets.create({
       data: { 
+        id: crypto.randomUUID(),
         user_id: userId, 
         kr_balance: new Prisma.Decimal(0),
         updated_at: new Date()
@@ -213,6 +215,7 @@ export async function safeWalletTransfer(
     await tx.transactions.createMany({
       data: [
         {
+          id: crypto.randomUUID(),
           user_id: senderId,
           counterparty_id: recipient_id,
           type: `${transactionType}_sent`,
@@ -222,6 +225,7 @@ export async function safeWalletTransfer(
           metadata
         },
         {
+          id: crypto.randomUUID(),
           user_id: recipient_id,
           counterparty_id: senderId,
           type: `${transactionType}_received`,

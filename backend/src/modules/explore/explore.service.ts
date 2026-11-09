@@ -15,7 +15,7 @@ export class ExploreService {
         usageCount: true,
         _count: {
           select: {
-            contentHashtags: true
+            content_hashtag: true
           }
         }
       }
@@ -24,7 +24,7 @@ export class ExploreService {
     return hashtags.map((h: any) => ({
       tag: `#${h.tag}`,
       view_count: h.usageCount,
-      postCount: h._count.contentHashtags
+      postCount: h._count.content_hashtag
     }));
   }
 

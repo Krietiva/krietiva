@@ -159,7 +159,7 @@ router.post('/mpesa/callback', verifyWebhookIP('mpesa'), async (req: Request, re
 
         await dbTx.wallets.upsert({
           where: { user_id: tx.user_id },
-          create: { user_id: tx.user_id, kr_balance: krAmount },
+          create: { id: crypto.randomUUID(), user_id: tx.user_id, kr_balance: krAmount },
           update: { kr_balance: { increment: krAmount } }
         });
 
@@ -225,7 +225,7 @@ router.post('/paypal/capture', authMiddleware, async (req: AuthRequest, res: Res
 
         await dbTx.wallets.upsert({
           where: { user_id: req.userId! },
-          create: { user_id: req.userId!, kr_balance: krAmount },
+          create: { id: crypto.randomUUID(), user_id: req.userId!, kr_balance: krAmount },
           update: { kr_balance: { increment: krAmount } }
         });
 
@@ -280,7 +280,7 @@ router.post('/paystack/webhook', verifyWebhookIP('paystack'), async (req: Reques
 
           await dbTx.wallets.upsert({
             where: { user_id: tx.user_id },
-            create: { user_id: tx.user_id, kr_balance: krAmount },
+            create: { id: crypto.randomUUID(), user_id: tx.user_id, kr_balance: krAmount },
             update: { kr_balance: { increment: krAmount } }
           });
 

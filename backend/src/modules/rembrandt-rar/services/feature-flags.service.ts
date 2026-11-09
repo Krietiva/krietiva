@@ -102,13 +102,14 @@ export class FeatureFlagService {
 
     const flag = await prisma.feature_flags.upsert({
       where: {
-        featureKey_scope_scopeValue: {
+        key_scope_scope_value: {
           key: data.featureKey,
           scope: data.scope,
           scope_value: scopeValue ?? '',
         }
       },
       create: {
+        id: crypto.randomUUID(),
         key: data.featureKey,
         name: data.featureKey,
         is_enabled: data.isEnabled,
@@ -194,7 +195,7 @@ export class FeatureFlagService {
   static async setConfig(_adminId: string, key: string, value: any, ip?: string, ua?: string) {
     const config = await prisma.platform_config.upsert({
       where: { key },
-      create: { key, value },
+      create: { id: crypto.randomUUID(), key, value },
       update: { value },
     });
     await AuditService.log(_adminId, ADMIN_ACTIONS.CONFIG_UPDATE, 'config', key, { value }, ip, ua);

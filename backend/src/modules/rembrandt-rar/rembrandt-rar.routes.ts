@@ -538,6 +538,7 @@ router.post('/team/add', requireSuperAdmin as any, async (req: RarRequest, res: 
     const newAdmin = await prisma.$transaction(async (tx) => {
       const user = await tx.user.create({
         data: {
+          id: crypto.randomUUID(),
           email: email.toLowerCase(),
           username: username.toLowerCase(),
           first_name,
@@ -591,7 +592,7 @@ router.post('/team/add', requireSuperAdmin as any, async (req: RarRequest, res: 
         email: newAdmin.email,
         username: newAdmin.username,
         display_name: newAdmin.display_name,
-        role: newAdmin.admin_profile.role,
+        role: newAdmin.adminProfile.role,
       },
     }); return;
   } catch (e: any) {
@@ -652,6 +653,7 @@ router.post('/listing-fees/config', requirePermission('fees.configure') as any, 
         }
       },
       create: {
+        id: crypto.randomUUID(),
         scope,
         scope_value: scopeValue,
         category,

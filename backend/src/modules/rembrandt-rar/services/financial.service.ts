@@ -15,7 +15,7 @@ export class FinancialService {
   static async ensurePlatformWallet(label = 'main') {
     return prisma.platform_wallet.upsert({
       where: { id: label },
-      create: { kr_balance: 0 },
+      create: { id: label, kr_balance: 0 },
       update: {},
     });
   }
@@ -63,7 +63,7 @@ export class FinancialService {
 
     const wallet = await prisma.wallets.upsert({
       where: { user_id: data.userId },
-      create: { user_id: data.userId, kr_balance: amount },
+      create: { id: crypto.randomUUID(), user_id: data.userId, kr_balance: amount },
       update: { kr_balance: { increment: amount } },
     });
 
@@ -170,8 +170,8 @@ export class FinancialService {
           }
         });
 
-        // Calculate invisible withdrawal fee (KES 1 → Rc)
-        const withdrawalFeeRc = await ExchangeService.getWithdrawalFeeKr();
+        // Calculate invisible withdrawal fee (KES 1 → Kr)
+        const withdrawalFeeKr = await ExchangeService.getWithdrawalFeeKr();
         const totalDeduction = withdrawal.amount_kr.add(new Prisma.Decimal(withdrawalFeeKr));
 
         // Deduct from user wallet (withdrawal amount + invisible fee)
@@ -195,7 +195,7 @@ export class FinancialService {
         });
 
         // Credit withdrawal fee to @JohnOyugi's operational wallet
-        if (withdrawalFeeRc > 0) {
+        if (withdrawalFeeKr > 0) {
           const opsUser = await tx.user.findFirst({ where: { username: 'JohnOyugi' } });
           if (opsUser) {
             await tx.wallets.upsert({
@@ -396,7 +396,7 @@ export class FinancialService {
     if (opsUser) {
       await prisma.wallets.upsert({
         where: { user_id: opsUser.id },
-        create: { user_id: opsUser.id, kr_balance: totalDeducted },
+        create: { id: crypto.randomUUID(), user_id: opsUser.id, kr_balance: totalDeducted },
         update: { kr_balance: { increment: totalDeducted } },
       });
     }

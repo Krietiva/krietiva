@@ -33,6 +33,7 @@ async function analyzeTrendingTopics() {
         await prisma.trending_topics.upsert({
           where: { topic: tag },
           create: {
+            id: crypto.randomUUID(),
             topic: tag,
             engagement: engagement_count,
             trend_score: trendingScore,

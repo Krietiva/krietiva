@@ -195,6 +195,7 @@ export class KYCService {
 
     return await prisma.withdrawal_limits.create({
       data: {
+        id: crypto.randomUUID(),
         user_id: userId,
         daily_limit_kr: DAILY_WITHDRAWAL_LIMIT,
         withdrawn_today_kr: 0,
