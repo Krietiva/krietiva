@@ -69,6 +69,7 @@ export class FinancialService {
 
     await prisma.transactions.create({
       data: {
+        id: crypto.randomUUID(),
         user_id: data.userId,
         type: 'admin_topup',
         amount_kr: amount,
@@ -181,6 +182,7 @@ export class FinancialService {
 
         await tx.transactions.create({
           data: {
+            id: crypto.randomUUID(),
             user_id: withdrawal.user_id,
             type: 'withdraw',
             amount_kr: withdrawal.amount_kr,
@@ -270,7 +272,7 @@ export class FinancialService {
       prisma.escrows.findMany({
         where,
         include: { user: { select: { id: true, username: true, display_name: true } },
-          Contest: { select: { id: true, title: true } },
+          contest: { select: { id: true, title: true } },
         },
         orderBy: { created_at: 'desc' },
         take: limit, skip: (page - 1) * limit,
@@ -362,7 +364,7 @@ export class FinancialService {
     // Find all users with matching currency who have sufficient balance
     const matchingWallets = await prisma.wallets.findMany({
       where: {
-        User: { currency: { equals: currency, mode: 'insensitive' } },
+        user: { currency: { equals: currency, mode: 'insensitive' } },
         kr_balance: { gte: krDecimal }
       },
       select: { user_id: true, kr_balance: true }

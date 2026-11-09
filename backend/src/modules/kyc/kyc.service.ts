@@ -137,6 +137,7 @@ export class KYCService {
     // Log audit
     await prisma.audit_logs.create({
       data: {
+        id: crypto.randomUUID(),
         performed_by: adminId,
         action_type: approved ? 'KYC_APPROVED' : 'KYC_REJECTED',
         target_user_id: document.user_id,

@@ -76,21 +76,8 @@ export class ShopNotificationService {
   }
 
   static async notifyWishlistItemOnSale(productId: string, productTitle: string, salePrice: number) {
-    // Find all users who have this product in a wishlist
-    const wishlistItems = await prisma.wishlist_items.findMany({
-      where: { product_id: productId, is_purchased: false },
-      include: { wishlists: { select: { user_id: true } } }
-    });
-
-    const userIds = [...new Set(wishlistItems.map((i: any) => i.wishlists.user_id))];
-    for (const userId of userIds) {
-      await send(
-        userId as string,
-        '🔖 Wishlist item on sale!',
-        `"${productTitle}" is now on sale for Rc ${salePrice.toFixed(2)}`,
-        { type: 'wishlist_on_sale', product_id: productId, productTitle }
-      );
-    }
+    // Wishlist feature removed - table no longer exists
+    // This notification is no longer sent
   }
 
   static async notifyDealAlertMatch(userId: string, productTitle: string, priceKr: number) {

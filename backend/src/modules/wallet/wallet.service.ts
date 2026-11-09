@@ -122,6 +122,7 @@ export class WalletService {
         await tx.transactions.createMany({
           data: [
             {
+              id: crypto.randomUUID(),
               user_id: senderId,
               counterparty_id: recipientId,
               type: 'tip_sent',
@@ -141,6 +142,7 @@ export class WalletService {
               }
             },
             {
+              id: crypto.randomUUID(),
               user_id: recipientId,
               counterparty_id: senderId,
               type: 'tip_received',
@@ -158,6 +160,7 @@ export class WalletService {
               }
             },
             {
+              id: crypto.randomUUID(),
               user_id: senderId,
               counterparty_id: 'PLATFORM_REVENUE',
               type: 'platform_fee',

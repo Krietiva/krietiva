@@ -101,6 +101,7 @@ export class SubscriptionService {
       await tx.transactions.createMany({
         data: [
           {
+            id: crypto.randomUUID(),
             user_id: subscriberId,
             type: 'subscription_paid',
             amount_kr: tier.kr_amount,
@@ -110,6 +111,7 @@ export class SubscriptionService {
             reference: tier.id
           },
           {
+            id: crypto.randomUUID(),
             user_id: creatorId,
             type: 'subscription_earned',
             amount_kr: creatorCredit,

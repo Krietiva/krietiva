@@ -13,6 +13,7 @@ export class AuditService {
   ) {
     return prisma.audit_logs.create({
       data: {
+        id: crypto.randomUUID(),
         performed_by: adminId,
         action_type: action,
         target_user_id: targetId,

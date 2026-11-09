@@ -22,6 +22,7 @@ export class AuditLogService {
     try {
       await prisma.audit_logs.create({
         data: {
+          id: crypto.randomUUID(),
           performed_by: data.userId || 'SYSTEM',
           action_type: data.action,
           target_user_id: data.targetId,
@@ -320,6 +321,7 @@ export class AuditLogService {
   ): Promise<void> {
     await prisma.content_moderation_logs.create({
       data: {
+        id: crypto.randomUUID(),
         adminId: data.adminId,
         contentType: data.contentType,
         content_id: data.contentId,

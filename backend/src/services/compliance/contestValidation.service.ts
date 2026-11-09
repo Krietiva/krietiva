@@ -208,7 +208,7 @@ export class ContestValidationService {
     const contest = await prisma.contest.findUnique({
       where: { id: contestId },
       include: {
-        ContestSubmission: {
+        contest_submission: {
           include: {
             judge_scores: true,
             contest_votes: true

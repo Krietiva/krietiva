@@ -637,6 +637,7 @@ export class WithdrawalService {
     // Log audit
     await prisma.audit_logs.create({
       data: {
+        id: crypto.randomUUID(),
         performed_by: adminId,
         action_type: approved ? 'WITHDRAWAL_APPROVED' : 'WITHDRAWAL_REJECTED',
         target_user_id: request.user_id,

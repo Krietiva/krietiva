@@ -106,12 +106,7 @@ export class ShopAnalyticsService {
     const platformFee = totalRevenue * 0.025;
     const netRevenue = totalRevenue - platformFee;
 
-    // Reviews aggregate
-    const reviewAgg = await prisma.product_reviews.aggregate({
-      where: { product_id: { in: productIds } },
-      _avg: { rating: true },
-      _count: true,
-    });
+    // Reviews removed - product_reviews table no longer exists
 
     return {
       seller_id: sellerId,
@@ -125,8 +120,8 @@ export class ShopAnalyticsService {
         platformFee,
         netRevenue,
         totalOrders: orderItems.length,
-        avgRating: reviewAgg._avg.rating ? Number(reviewAgg._avg.rating.toFixed(2)) : 0,
-        totalReviews: reviewAgg._count,
+        avgRating: 0, // Reviews table removed
+        totalReviews: 0, // Reviews table removed
       },
       daily: analytics.map((a: any) => ({
         date: a.date.toISOString().split('T')[0],

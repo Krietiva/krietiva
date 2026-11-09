@@ -27,13 +27,8 @@ export class GarageService {
   static async getProfile(garageId: string) {
     return prisma.garage_profiles.findUniqueOrThrow({
       where: { id: garageId },
-      include: { user: { select: USER_SELECT },
-        garage_reviews: {
-          include: { user: { select: USER_SELECT } },
-          orderBy: { created_at: 'desc' },
-          take: 10
-        }
-      }
+      include: { user: { select: USER_SELECT } }
+      // garage_reviews table removed
     });
   }
 
@@ -96,23 +91,7 @@ export class GarageService {
     });
   }
 
-  static async createReview(userId: string, data: { garage_id: string; rating: number; text?: string }) {
-    const review = await prisma.garage_reviews.create({
-      data: { garage_id: data.garage_id, user_id: userId, rating: data.rating, text: data.text },
-      include: { user: { select: USER_SELECT } }
-    });
-
-    const agg = await prisma.garage_reviews.aggregate({
-      where: { garage_id: data.garage_id },
-      _avg: { rating: true }, _count: true,
-    });
-    await prisma.garage_profiles.update({
-      where: { id: data.garage_id },
-      data: { avg_rating: agg._avg.rating || 0, review_count: agg._count }
-    });
-
-    return review;
-  }
+  // Review methods removed - garage_reviews table no longer exists
 }
 
 export class ImporterService {

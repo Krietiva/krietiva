@@ -218,11 +218,11 @@ export class TransactionContextService {
           // Fetch content details to generate description
           const post = await prisma.post.findUnique({
             where: { id: referenceId },
-            select: { id: true, User: { select: { display_name: true } } },
+            select: { id: true, user: { select: { display_name: true } } },
           });
           const short = await prisma.shorts.findUnique({
             where: { id: referenceId },
-            select: { id: true, User: { select: { display_name: true } } },
+            select: { id: true, user: { select: { display_name: true } } },
           });
 
           const content = post || short;
@@ -245,7 +245,7 @@ export class TransactionContextService {
         case TransactionType.SUBSCRIPTION:
           const subscription = await prisma.subscription_tier.findUnique({
             where: { id: referenceId },
-            select: { tier: true, User: { select: { display_name: true } } },
+            select: { tier: true, user: { select: { display_name: true } } },
           });
           const subCreatorName = additionalInfo?.counterpartyName || subscription?.user?.display_name || 'user';
           const tier = subscription?.tier || 'subscription';

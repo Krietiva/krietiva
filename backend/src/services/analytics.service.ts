@@ -38,6 +38,7 @@ export class AnalyticsService {
 
       await prisma.user_interaction_signals.create({
         data: {
+          id: crypto.randomUUID(),
           user_id: data.user_id,
           content_id: data.contentId,
           content_type: data.contentType,
@@ -72,6 +73,7 @@ export class AnalyticsService {
           },
         },
         create: {
+          id: crypto.randomUUID(),
           user_id: data.user_id,
           content_id: data.contentId,
           content_type: data.contentType,
@@ -142,6 +144,7 @@ export class AnalyticsService {
     try {
       await prisma.sales_funnel_events.create({
         data: {
+          id: crypto.randomUUID(),
           user_id: data.user_id,
           contest_id: data.contestId,
           campaign_id: data.campaignId,

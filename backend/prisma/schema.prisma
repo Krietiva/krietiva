@@ -1799,18 +1799,18 @@ model platform_wallet {
 }
 
 model post {
-  id               String                @id
-  user_id          String
-  caption          String?
-  image_urls       String[]
-  is_locked        Boolean               @default(false)
-  required_tier    SubscriptionTierType?
-  likes_count      Int                   @default(0)
-  comments_count   Int                   @default(0)
-  created_at       DateTime              @default(now())
-  user             user                  @relation(fields: [user_id], references: [id], onDelete: Cascade)
-  post_comments    post_comments[]
-  post_likes       post_likes[]
+  id             String                @id
+  user_id        String
+  caption        String?
+  image_urls     String[]
+  is_locked      Boolean               @default(false)
+  required_tier  SubscriptionTierType?
+  likes_count    Int                   @default(0)
+  comments_count Int                   @default(0)
+  created_at     DateTime              @default(now())
+  user           user                  @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  post_comments  post_comments[]
+  post_likes     post_likes[]
 
   @@index([user_id, created_at])
 }
