@@ -22,6 +22,7 @@ export class StoriesService {
 
     const story = await prisma.story.create({
       data: {
+        id: crypto.randomUUID(),
         creator_id: creatorId,
         media_url,
         media_type,
@@ -144,7 +145,11 @@ export class StoriesService {
       where: {
         storyId_viewerId: { storyId, viewerId: userId },
       },
-      create: { storyId, viewerId: userId },
+      create: { 
+        id: crypto.randomUUID(),
+        storyId, 
+        viewerId: userId 
+      },
       update: { viewedAt: new Date() },
     });
   }
@@ -175,6 +180,7 @@ export class StoriesService {
         storyId_viewerId: { storyId, viewerId },
       },
       create: {
+        id: crypto.randomUUID(),
         storyId,
         viewerId,
         isTipped: true,

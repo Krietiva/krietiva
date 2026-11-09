@@ -9,6 +9,7 @@ export class GarageService {
   static async createProfile(userId: string, data: any) {
     return prisma.garage_profiles.create({
       data: {
+        id: crypto.randomUUID(),
         user_id: userId,
         business_name: data.businessName,
         description: data.description,
@@ -41,7 +42,7 @@ export class GarageService {
     const garages = await prisma.garage_profiles.findMany({
       where, take: limit + 1,
       ...(params.cursor ? { cursor: { id: params.cursor }, skip: 1 } : {}),
-      orderBy: { avg_rating: 'desc' },
+      orderBy: { created_at: 'desc' },
       include: { user: { select: USER_SELECT } }
     });
 
@@ -53,6 +54,7 @@ export class GarageService {
   static async createBooking(userId: string, data: any) {
     return prisma.garage_bookings.create({
       data: {
+        id: crypto.randomUUID(),
         garage_id: data.garage_id,
         user_id: userId,
         service_type: data.serviceType,
@@ -99,6 +101,7 @@ export class ImporterService {
   static async createProfile(userId: string, data: any) {
     return prisma.importer_profiles.create({
       data: {
+        id: crypto.randomUUID(),
         user_id: userId,
         business_name: data.businessName,
         description: data.description,
@@ -181,6 +184,7 @@ export class LogisticsService {
   static async createProfile(userId: string, data: any) {
     return prisma.logistics_companies.create({
       data: {
+        id: crypto.randomUUID(),
         user_id: userId,
         company_name: data.company_name,
         description: data.description,
@@ -261,6 +265,7 @@ export class PremiumService {
     const [listing] = await prisma.$transaction([
       prisma.premium_listings.create({
         data: {
+          id: crypto.randomUUID(),
           product_id: data.product_id,
           seller_id: sellerId,
           type: data.type as any,

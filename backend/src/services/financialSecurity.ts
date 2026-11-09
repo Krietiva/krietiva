@@ -333,6 +333,7 @@ async function detectSuspiciousActivity(userId: string) {
   if (recentCount > 20) {
     await prisma.suspicious_activity_logs.create({
       data: {
+        id: crypto.randomUUID(),
         user_id: userId,
         activityType: 'RAPID_TRANSACTIONS',
         description: `${recentCount} transactions in 5 minutes`,
@@ -358,9 +359,10 @@ async function detectSuspiciousActivity(userId: string) {
   if (Number(totalAmount) > 50000) {
     await prisma.suspicious_activity_logs.create({
       data: {
+        id: crypto.randomUUID(),
         user_id: userId,
         activityType: 'LARGE_AMOUNT',
-        description: `${totalAmount} Rc in 1 hour`,
+        description: `${totalAmount} Kr in 1 hour`,
         severity: 'MEDIUM',
         metadata: { amount: totalAmount.toString() }
       }
@@ -456,6 +458,7 @@ export async function processTipTransaction(data: {
       // Store nonce
       await tx.transaction_nonces.create({
         data: {
+          id: crypto.randomUUID(),
           nonce: data.nonce,
           user_id: data.sender_id,
           transactionType: 'TIP',

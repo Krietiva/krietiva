@@ -336,11 +336,11 @@ export class UserService {
     const users = await prisma.user.findMany({
       where: {
         account_type: 'CREATOR',
-        admires_admires_admired_idToUser: minAdmirers ? { some: {} } : undefined
+        admires_admires_admired_idTouser: minAdmirers ? { some: {} } : undefined
       },
       take: limit + 1,
       ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
-      orderBy: { admires_admires_admired_idToUser: { _count: 'desc' } },
+      orderBy: { admires_admires_admired_idTouser: { _count: 'desc' } },
       select: {
         id: true,
         username: true,

@@ -22,6 +22,7 @@ export class JudgeNotificationService {
       // Create notification
       await prisma.notifications.create({
         data: {
+          id: crypto.randomUUID(),
           user_id: judgeId,
           type: 'JUDGE_INVITATION',
           title: 'Judge Invitation',
@@ -68,6 +69,7 @@ export class JudgeNotificationService {
       // Notify contest creator
       await prisma.notifications.create({
         data: {
+          id: crypto.randomUUID(),
           user_id: contest.creator_id,
           type: 'JUDGE_ACCEPTED',
           title: 'Judge Accepted',
@@ -105,6 +107,7 @@ export class JudgeNotificationService {
       for (const judge of judges) {
         await prisma.notifications.create({
           data: {
+            id: crypto.randomUUID(),
             user_id: judge.user.id,
             type: 'JUDGING_READY',
             title: 'Ready to Judge',
@@ -162,6 +165,7 @@ export class JudgeNotificationService {
         if (scores < submissions) {
           await prisma.notifications.create({
             data: {
+              id: crypto.randomUUID(),
               user_id: judge.user.id,
               type: 'JUDGING_DEADLINE',
               title: 'Judging Deadline Approaching',
@@ -213,6 +217,7 @@ export class JudgeNotificationService {
       for (const judge of judges) {
         await prisma.notifications.create({
           data: {
+            id: crypto.randomUUID(),
             user_id: judge.user.id,
             type: 'JUDGING_COMPLETE',
             title: 'Judging Complete',
@@ -239,6 +244,7 @@ export class JudgeNotificationService {
       // Notify contest creator
       await prisma.notifications.create({
         data: {
+          id: crypto.randomUUID(),
           user_id: contest.creator_id,
           type: 'JUDGING_COMPLETE',
           title: 'Judging Complete',
@@ -271,6 +277,7 @@ export class JudgeNotificationService {
 
       await prisma.notifications.create({
         data: {
+          id: crypto.randomUUID(),
           user_id: judgeId,
           type: 'SUBMISSION_COMMENT',
           title: 'New Comment on Submission',
@@ -309,9 +316,9 @@ export class JudgeNotificationService {
     try {
       const [totalSubmissions, scoredSubmissions, avgScore] = await Promise.all([
         prisma.contest_submission.count({ where: { contest_id: contestId } }),
-        prisma.judge_scores.count({ where: { judge: { contest_id: contestId, user_id: judgeId } } }),
+        prisma.judge_scores.count({ where: { contest_judges: { contest_id: contestId, user_id: judgeId } } }),
         prisma.judge_scores.aggregate({
-          where: { judge: { contest_id: contestId, user_id: judgeId } },
+          where: { contest_judges: { contest_id: contestId, user_id: judgeId } },
           _avg: { score: true }
         })
       ]);

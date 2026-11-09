@@ -227,11 +227,12 @@ export class LockedChatTaskService {
     return await prisma.locked_chat_settings.upsert({
       where: { creator_id: creatorId },
       create: {
+        id: crypto.randomUUID(),
         creator_id: creatorId,
         is_locked: data.is_locked ?? false,
         task_fee_kr: data.task_fee_kr ?? 100,
         typical_delivery_time: data.typical_delivery_time ?? '24 hours'
-      },
+      } as any,
       update: data
     });
   }

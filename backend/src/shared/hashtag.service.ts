@@ -54,7 +54,7 @@ export class HashtagService {
 
       await prisma.content_hashtag.upsert({
         where: {
-          hashtagId_contentId_contentType: {
+          hashtagId_content_id_contentType: {
             hashtagId: hashtag.id,
             content_id: contentId,
             contentType
@@ -86,13 +86,13 @@ export class HashtagService {
     for (const user of users) {
       await prisma.content_mention.upsert({
         where: {
-          mentionedUserId_contentId_contentType: {
+          mentionedUserId_content_id_contentType: {
             mentionedUserId: user.id,
             content_id: contentId,
             contentType
           }
         },
-        create: { mentionedUserId: user.id, content_id: contentId, contentType },
+        create: { id: crypto.randomUUID(), mentionedUserId: user.id, content_id: contentId, contentType },
         update: {}
       });
     }

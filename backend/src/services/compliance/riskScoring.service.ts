@@ -512,6 +512,7 @@ export class RiskScoringService {
     await prisma.user_risk_profiles.upsert({
       where: { user_id: userId },
       create: {
+        id: crypto.randomUUID(),
         user_id: userId,
         risk_score: score,
         risk_level: level,
@@ -527,7 +528,7 @@ export class RiskScoringService {
         requires_manual_review: level === 'HIGH' || level === 'CRITICAL',
         flagged_reasons: flags,
         last_calculated_at: new Date()
-      },
+      } as any,
       update: {
         risk_score: score,
         risk_level: level,

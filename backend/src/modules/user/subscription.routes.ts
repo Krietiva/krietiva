@@ -112,7 +112,7 @@ router.get('/my-subscriptions', async (req: AuthRequest, res, next) => {
         status: 'active',
       },
       include: {
-        User_subscriptions_creator_idToUser: {
+        user_subscriptions_creator_idTouser: {
           select: {
             id: true,
             username: true,
@@ -120,7 +120,7 @@ router.get('/my-subscriptions', async (req: AuthRequest, res, next) => {
             avatar_url: true,
           },
         },
-        SubscriptionTier: true,
+        subscription_tier: true,
       },
       orderBy: { started_at: 'desc' },
     });
@@ -144,7 +144,7 @@ router.get('/my-subscribers', async (req: AuthRequest, res, next) => {
         status: 'active',
       },
       include: {
-        User_subscriptions_subscriber_idToUser: {
+        user_subscriptions_subscriber_idTouser: {
           select: {
             id: true,
             username: true,
@@ -152,7 +152,7 @@ router.get('/my-subscribers', async (req: AuthRequest, res, next) => {
             avatar_url: true,
           },
         },
-        SubscriptionTier: true,
+        subscription_tier: true,
       },
       orderBy: { started_at: 'desc' },
     });

@@ -209,7 +209,6 @@ export class BrandMarketplaceService {
 
     return {
       ...profile,
-      avg_rating: Number(profile.avg_rating),
       avg_engagement_rate: Number(profile.avg_engagement_rate),
       total_earnings_kr: Number(profile.total_earnings_kr),
       rate_per_post: profile.rate_per_post ? Number(profile.rate_per_post) : null,

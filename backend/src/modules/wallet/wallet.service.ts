@@ -382,16 +382,16 @@ export class WalletService {
     // SECURITY: Create pending transaction with exact amounts (immutable record) and full context
     const transaction = await prisma.transactions.create({
       data: {
+        id: crypto.randomUUID(),
         user_id: userId,
         type: 'topup',
-        transaction_type: 'TOP_UP',
         amount_kr: new Prisma.Decimal(krAmount),
         amount_fiat: fiatAmount,
         currency,
         provider,
         status: 'pending',
         reference,
-        description: `Wallet top-up via ${provider.toUpperCase()} - ${krAmount} Rc`,
+        description: `Wallet top-up via ${provider.toUpperCase()} - ${krAmount} Kr`,
         context: {
           action: 'topup_initiated',
           provider,

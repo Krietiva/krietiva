@@ -57,6 +57,7 @@ export class OrderService {
     const order = await prisma.$transaction(async (tx) => {
       const o = await tx.orders.create({
         data: {
+          id: crypto.randomUUID(),
           buyer_id: buyerId,
           total_kr: new Prisma.Decimal(totalKr),
           platform_fee_kr: new Prisma.Decimal(platformFeeKr),
@@ -65,6 +66,7 @@ export class OrderService {
           updated_at: new Date(),
           order_items: {
             create: lineItems.map((i: any) => ({
+              id: crypto.randomUUID(),
               product_id: i.product_id,
               seller_id: i.seller_id,
               quantity: i.quantity,
@@ -180,11 +182,17 @@ export class OrderService {
       // Credit seller wallet
       prisma.wallets.upsert({
         where: { user_id: sellerId },
-        create: { user_id: sellerId, kr_balance: new Prisma.Decimal(sellerPayout), updated_at: new Date() },
+        create: { 
+          id: crypto.randomUUID(),
+          user_id: sellerId, 
+          kr_balance: new Prisma.Decimal(sellerPayout), 
+          updated_at: new Date() 
+        },
         update: { kr_balance: { increment: new Prisma.Decimal(sellerPayout) }, updated_at: new Date() }
       }),
       prisma.transactions.create({
         data: {
+          id: crypto.randomUUID(),
           user_id: sellerId,
           type: 'shop_sale',
           amount_kr: new Prisma.Decimal(sellerPayout),

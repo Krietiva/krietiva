@@ -77,6 +77,7 @@ export class OFACScreeningService {
     await prisma.ofac_screening_cache.upsert({
       where: { name_normalized: normalizedName },
       create: {
+        id: crypto.randomUUID(),
         name: name,
         name_normalized: normalizedName,
         is_match: result.isMatch,
@@ -209,6 +210,7 @@ export class OFACScreeningService {
       // Log the match
       await prisma.suspicious_activity_logs.create({
         data: {
+          id: crypto.randomUUID(),
           user_id: userId,
           activityType: 'OFAC_MATCH',
           description: `Name matches OFAC SDN list: ${screeningResult.matchedEntry}`,

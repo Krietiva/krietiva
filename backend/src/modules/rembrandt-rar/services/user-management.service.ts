@@ -56,7 +56,6 @@ export class UserManagementService {
       include: {
         wallets: { select: { kr_balance: true } },
         admin_profile: true,
-        suspensions: { orderBy: { created_at: 'desc' }, take: 5 },
         _count: {
           select: {
             shorts: true, post: true, contest: true,

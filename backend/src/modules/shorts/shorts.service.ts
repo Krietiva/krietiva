@@ -317,6 +317,7 @@ export class ShortsService {
         // Like
         await tx.short_likes.create({
           data: {
+            id: crypto.randomUUID(),
             user_id: userId,
             short_id: shortId
           }

@@ -37,6 +37,7 @@ export class RiskMitigationService {
 
     await prisma.compliance_reviews.create({
       data: {
+        id: crypto.randomUUID(),
         user_id: userId,
         transaction_id: '',
         review_type: 'CRITICAL_RISK',
@@ -63,6 +64,7 @@ export class RiskMitigationService {
 
     await prisma.compliance_reviews.create({
       data: {
+        id: crypto.randomUUID(),
         user_id: userId,
         transaction_id: '',
         review_type: 'HIGH_RISK',

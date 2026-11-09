@@ -35,9 +35,10 @@ export class SubscriptionService {
   }[]) {
     return prisma.$transaction(async (tx) => {
       for (const t of tiers) {
-        await tx.subscriptionTier.upsert({
+        await tx.subscription_tier.upsert({
           where: { creator_id_tier: { creator_id: creatorId, tier: t.tier as any } },
           create: {
+            id: crypto.randomUUID(),
             creator_id: creatorId,
             tier: t.tier as any,
             kr_amount: new Prisma.Decimal(t.krAmount),
@@ -51,7 +52,7 @@ export class SubscriptionService {
           }
         });
       }
-      return tx.subscriptionTier.findMany({ where: { creator_id: creatorId }, orderBy: { tier: 'asc' } });
+      return tx.subscription_tier.findMany({ where: { creator_id: creatorId }, orderBy: { tier: 'asc' } });
     });
   }
 
@@ -62,7 +63,7 @@ export class SubscriptionService {
     if (subscriberId === creatorId) throw new Error('Cannot subscribe to yourself');
 
     return prisma.$transaction(async (tx) => {
-      const tier = await tx.subscriptionTier.findUniqueOrThrow({
+      const tier = await tx.subscription_tier.findUniqueOrThrow({
         where: { creator_id_tier: { creator_id: creatorId, tier: tierType as any } }
       });
       if (!tier.is_enabled) throw new Error('This tier is not available');
@@ -93,7 +94,12 @@ export class SubscriptionService {
       // Credit creator (minus platform fee)
       await tx.wallets.upsert({
         where: { user_id: creatorId },
-        create: { user_id: creatorId, kr_balance: creatorCredit, updated_at: new Date() },
+        create: { 
+          id: crypto.randomUUID(),
+          user_id: creatorId, 
+          kr_balance: creatorCredit, 
+          updated_at: new Date() 
+        },
         update: { kr_balance: { increment: creatorCredit } }
       });
 
@@ -137,6 +143,7 @@ export class SubscriptionService {
       const subscription = await tx.subscriptions.upsert({
         where: { subscriber_id_creator_id: { subscriber_id: subscriberId, creator_id: creatorId } },
         create: {
+          id: crypto.randomUUID(),
           subscriber_id: subscriberId,
           creator_id: creatorId,
           tier_id: tier.id,

@@ -84,7 +84,7 @@ export class ShopAnalyticsService {
     // Get all seller products
     const products = await prisma.products.findMany({
       where: { seller_id: sellerId, status: { not: 'removed' } },
-      select: { id: true, title: true, category: true, avg_rating: true, view_count: true, sales_count: true },
+      select: { id: true, title: true, category: true, view_count: true, sales_count: true },
     });
 
     const productIds = products.map((p: any) => p.id);
@@ -145,15 +145,14 @@ export class ShopAnalyticsService {
       by: ['category'],
       where: { status: 'active' },
       _count: { id: true },
-      _avg: { price_kr: true, avg_rating: true },
+      _avg: { price_kr: true },
       _sum: { view_count: true, sales_count: true },
-    });
+    }) as any;
 
     return categories.map((c: any) => ({
       category: c.category,
       totalProducts: c._count.id,
       avgPrice: c._avg.price_kr ? Number(Number(c._avg.price_kr).toFixed(2)) : 0,
-      avgRating: c._avg.avg_rating ? Number(Number(c._avg.avg_rating).toFixed(2)) : 0,
       total_views: c._sum.view_count || 0,
       totalSales: c._sum.sales_count || 0,
     }));

@@ -15,6 +15,7 @@ export class CartService {
     return prisma.cart_items.upsert({
       where: { user_id_product_id: { user_id: userId, product_id: data.product_id } },
       create: {
+        id: crypto.randomUUID(),
         user_id: userId,
         product_id: data.product_id,
         quantity: data.quantity || 1,

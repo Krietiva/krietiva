@@ -104,7 +104,7 @@ export class FraudDetectionService {
   }
 
   static async logSuspiciousActivity(userId: string, activityType: string, description: string, severity: 'low' | 'medium' | 'high' | 'critical', metadata?: any): Promise<void> {
-    await prisma.suspicious_activities.create({ data: { user_id: userId, activity_type: activityType, description, severity, metadata: metadata || {}, resolved: false } });
+    await prisma.suspicious_activities.create({ data: { id: crypto.randomUUID(), user_id: userId, activity_type: activityType, description, severity, metadata: metadata || {}, resolved: false } });
     if (severity === 'critical') console.error(`[SECURITY ALERT] User ${userId} - ${activityType}: ${description}`);
   }
 

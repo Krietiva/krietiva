@@ -189,6 +189,7 @@ export class AnalyticsService {
           },
         },
         create: {
+          id: crypto.randomUUID(),
           product_id: data.product_id,
           date: today,
           views: 1,
@@ -258,6 +259,7 @@ export class AnalyticsService {
           },
         },
         create: {
+          id: crypto.randomUUID(),
           contest_id: data.contest_id,
           date: today,
           ...Object.fromEntries(
@@ -315,6 +317,7 @@ export class AnalyticsService {
           },
         },
         create: {
+          id: crypto.randomUUID(),
           campaign_id: data.campaign_id,
           date: today,
           ...Object.fromEntries(

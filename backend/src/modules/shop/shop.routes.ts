@@ -557,10 +557,8 @@ router.patch('/garages/bookings/:id/status', authMiddleware, async (req: AuthReq
 router.post('/garages/:id/reviews', authMiddleware, async (req: AuthRequest, res: Response) => {
   try {
     const garageId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-    const review = await GarageService.createReview(req.userId!, {
-      garage_id: garageId, rating: req.body.rating, text: req.body.text
-    });
-    res.status(201).json(review);
+    // GarageService.createReview method does not exist - garage_reviews table was removed
+    res.status(501).json({ error: 'Garage reviews feature not implemented' });
   } catch (e: any) { res.status(400).json({ error: e.message }); }
 });
 

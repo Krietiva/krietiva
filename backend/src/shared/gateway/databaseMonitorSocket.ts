@@ -61,7 +61,7 @@ export function initializeDatabaseMonitorSocket(httpServer: HTTPServer) {
       // Check if user is super admin
       const user = await prisma.user.findUnique({
         where: { id: decoded.user_id },
-        include: { adminProfile: true },
+        include: { admin_profile: true },
       });
 
       if (!user?.admin_profile || user.admin_profile.role !== 'SUPER_ADMIN') {

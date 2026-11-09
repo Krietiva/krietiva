@@ -157,7 +157,7 @@ export class EscrowApprovalManager {
     // Verify approver is super admin
     const approver = await prisma.user.findUnique({
       where: { id: approverId },
-      include: { adminProfile: true }
+      include: { admin_profile: true }
     });
 
     if (!approver?.is_admin || approver.admin_profile?.role !== 'SUPER_ADMIN') {
@@ -281,6 +281,7 @@ export class EscrowApprovalManager {
       // Create transaction record
       await tx.transactions.create({
         data: {
+          id: crypto.randomUUID(),
           user_id: approvalRequest.recipient_id,
           type: 'contest_prize',
           amount_kr: approvalRequest.amount,
@@ -320,6 +321,7 @@ export class EscrowApprovalManager {
       // Create transaction record
       await tx.transactions.create({
         data: {
+          id: crypto.randomUUID(),
           user_id: approvalRequest.recipient_id,
           type: 'withdraw',
           amount_kr: approvalRequest.amount,
@@ -418,9 +420,10 @@ export class EscrowApprovalManager {
     await prisma.platform_config.upsert({
       where: { key: 'escrow_approvals' },
       create: {
+        id: crypto.randomUUID(),
         key: 'escrow_approvals',
         value: { approvals }
-      },
+      } as any,
       update: {
         value: { approvals }
       }

@@ -240,6 +240,7 @@ export class TransactionValidationService {
 
     // Also log as suspicious activity
     await prisma.suspicious_activity_logs.create({ data: {
+        id: crypto.randomUUID(),
         user_id: userId,
         activityType: flagType,
         description: reason,

@@ -120,6 +120,7 @@ export class DeviceFingerprintService {
       // Log suspicious activity
       await prisma.suspicious_activity_logs.create({
         data: {
+          id: crypto.randomUUID(),
           user_id: currentUserId,
           activityType: 'SHARED_DEVICE',
           description: `Device shared with ${uniqueUsers.length} users`,

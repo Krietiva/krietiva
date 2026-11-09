@@ -279,7 +279,7 @@ export class ShopService {
       case 'price_asc': orderBy = { price_kr: 'asc' }; break;
       case 'price_desc': orderBy = { price_kr: 'desc' }; break;
       case 'popular': orderBy = { view_count: 'desc' }; break;
-      case 'rating': orderBy = { avg_rating: 'desc' }; break;
+      case 'rating': orderBy = { created_at: 'desc' }; break;
     }
 
     const includeQuery: Prisma.productsInclude = {
@@ -358,7 +358,11 @@ export class ShopService {
     if (product.category !== 'VEHICLES') throw new Error('Only vehicles can be favorited');
 
     return prisma.vehicle_favorites.create({
-      data: { user_id: userId, product_id: productId },
+      data: { 
+        id: crypto.randomUUID(),
+        user_id: userId, 
+        product_id: productId 
+      },
       include: { products: { include: { user: { select: SELLER_SELECT }, vehicle_details: true } } }
     });
   }
@@ -451,7 +455,7 @@ export class ShopService {
       include: {
         orders: {
           select: {
-            User: { select: { id: true, username: true, display_name: true, avatar_url: true } },
+            user: { select: { id: true, username: true, display_name: true, avatar_url: true } },
             created_at: true
           }
         }

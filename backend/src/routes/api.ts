@@ -300,6 +300,7 @@ router.post('/api/wallet/withdraw', authenticateJWT, async (req: Request, res: R
       // Store nonce
       await tx.transaction_nonces.create({
         data: {
+          id: crypto.randomUUID(),
           nonce,
           user_id: userId,
           transactionType: 'WITHDRAW',

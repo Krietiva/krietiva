@@ -38,9 +38,9 @@ export class ListingFeeService {
         }),
         prisma.transactions.create({
           data: {
+            id: crypto.randomUUID(),
             user_id: userId,
             type: 'SHOP_LISTING_FEE',
-            transaction_type: 'SHOP_LISTING_FEE',
             amount_kr: fee,
             status: 'completed',
             reference_id: productId,

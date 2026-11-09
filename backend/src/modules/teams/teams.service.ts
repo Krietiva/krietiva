@@ -62,6 +62,7 @@ export class TeamsService {
 
     return prisma.team_invitations.create({
       data: {
+        id: crypto.randomUUID(),
         team_id: teamId,
         inviter_id: inviterId,
         invitee_id: inviteeId,
@@ -172,13 +173,21 @@ export class TeamsService {
         });
 
         return tx.team_contest_registrations.create({
-          data: { contest_id: contestId, team_id: teamId },
+          data: { 
+            id: crypto.randomUUID(),
+            contest_id: contestId, 
+            team_id: teamId 
+          },
         });
       });
     }
 
     return prisma.team_contest_registrations.create({
-      data: { contest_id: contestId, team_id: teamId },
+      data: { 
+        id: crypto.randomUUID(),
+        contest_id: contestId, 
+        team_id: teamId 
+      },
     });
   }
 
@@ -216,6 +225,7 @@ export class TeamsService {
 
     return prisma.team_submissions.create({
       data: {
+        id: crypto.randomUUID(),
         contest_id: data.contest_id,
         team_id: data.teamId,
         media_url: data.mediaUrl,

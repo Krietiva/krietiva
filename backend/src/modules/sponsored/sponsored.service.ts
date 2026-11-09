@@ -32,6 +32,7 @@ export class SponsoredContentService {
       // Create escrow
       const escrow = await tx.escrows.create({
         data: {
+          id: crypto.randomUUID(),
           user_id: brandUserId,
           contest_id: contentId, // Reuse contestId field temporarily
           prize_amount_kr: new Prisma.Decimal(budget),
@@ -43,6 +44,7 @@ export class SponsoredContentService {
       // Create sponsored campaign
       return await tx.sponsored_content.create({
         data: {
+          id: crypto.randomUUID(),
           brand_user_id: brandUserId,
           content_type: contentType,
           content_id: contentId,

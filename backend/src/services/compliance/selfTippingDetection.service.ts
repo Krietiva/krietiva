@@ -544,6 +544,7 @@ export class SelfTippingDetectionService {
       await prisma.user_risk_profiles.upsert({
         where: { user_id: userId },
         create: {
+          id: crypto.randomUUID(),
           user_id: userId,
           risk_score: Math.max(score, 70),
           risk_level: 'CRITICAL',
@@ -553,7 +554,7 @@ export class SelfTippingDetectionService {
           requires_manual_review: true,
           flagged_reasons: ['SELF_TIPPING_DETECTED'],
           last_calculated_at: new Date()
-        },
+        } as any,
         update: {
           self_tipping_score: score,
           risk_score: Math.max(score, 70),
