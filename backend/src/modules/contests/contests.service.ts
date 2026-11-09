@@ -936,11 +936,12 @@ export class ContestService {
         }
       },
       create: {
+        id: crypto.randomUUID(),
         judge_id: judge.id,
         submission_id: submissionId,
         score: new Prisma.Decimal(score),
         feedback,
-        id: crypto.randomUUID()
+        updated_at: new Date()
       },
       update: {
         score: new Prisma.Decimal(score),

@@ -64,6 +64,7 @@ export class DisplayAdCampaignService {
         start_date: new Date(start_date),
         end_date: end_date ? new Date(end_date) : null,
         status: 'PENDING',
+        updated_at: new Date(),
         ad_campaign_locations: {
           create: locations.map((loc: any) => ({
             id: crypto.randomUUID(),
