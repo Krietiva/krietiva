@@ -17,7 +17,7 @@ export class ChatMediaController {
 
       // Verify user is participant in chat
       const participant = await prisma.chat_participant.findUnique({
-        where: { chatId_userId: { chat_id: chatId, user_id: userId } },
+        where: { chat_id_user_id: { chat_id: chatId, user_id: userId } },
       });
 
       if (!participant) {
@@ -97,8 +97,6 @@ export class ChatMediaController {
         CLOUDINARY_FOLDERS.CHAT_DIRECT_VIDEOS,
         CLOUDINARY_FOLDERS.CHAT_GROUP_IMAGES,
         CLOUDINARY_FOLDERS.CHAT_GROUP_VIDEOS,
-        CLOUDINARY_FOLDERS.CHAT_CHAMA_IMAGES,
-        CLOUDINARY_FOLDERS.CHAT_CHAMA_VIDEOS,
       ];
 
       const isFromAllowedFolder = allowedFolders.some(folder => 

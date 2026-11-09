@@ -28,12 +28,13 @@ export class AdsService {
           amount_kr: amount,
           status: 'completed',
           provider: 'platform',
-          reference: `rewarded_ad_${Date.now()}`
+          reference: `rewarded_ad_${Date.now()}`,
+          id: crypto.randomUUID()
         }
       })
     ]);
 
-    return { credited: rewardRc };
+    return { credited: rewardKr };
   }
 
   /**
@@ -58,7 +59,8 @@ export class AdsService {
           likes: 0,
           new_admirers: 0,
           kr_earned: data.adType === 'rewarded' ? 0.5 : 0,
-          kr_spent: 0
+          kr_spent: 0,
+          id: crypto.randomUUID()
         },
         update: {
           kr_earned: { increment: data.adType === 'rewarded' ? 0.5 : 0 }

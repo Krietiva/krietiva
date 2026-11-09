@@ -67,7 +67,7 @@ export class VelocityCheckerService {
    * 
    * @param userId - User ID
    * @param transactionType - Type of transaction (CONTENT_TIP, WITHDRAWAL, etc.)
-   * @param amountRc - Transaction amount in Rc
+   * @param amountKr - Transaction amount in Kr
    * @returns VelocityCheckResult indicating if transaction is allowed
    */
   async checkVelocity(
@@ -130,7 +130,7 @@ export class VelocityCheckerService {
    * 
    * @param userId - User ID
    * @param transactionType - Type of transaction
-   * @param amountRc - Transaction amount in Rc
+   * @param amountKr - Transaction amount in Kr
    */
   async recordTransaction(
     userId: string,

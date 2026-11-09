@@ -114,7 +114,8 @@ export class AnalyticsService {
         likes: update.likes ?? 0,
         new_admirers: update.newAdmirers ?? 0,
         kr_earned: update.krEarned ?? 0,
-        kr_spent: update.krSpent ?? 0
+        kr_spent: update.krSpent ?? 0,
+        id: crypto.randomUUID()
       },
       update: {
         ...(update.views && { views: { increment: update.views } }),

@@ -41,6 +41,7 @@ export class DisplayAdCampaignService {
 
     const campaign = await prisma.display_ad_campaigns.create({
       data: {
+        id: crypto.randomUUID(),
         brand_id: brandId,
         campaign_name: campaignName,
         campaign_objective: campaignObjective,
@@ -65,6 +66,7 @@ export class DisplayAdCampaignService {
         status: 'PENDING',
         ad_campaign_locations: {
           create: locations.map((loc: any) => ({
+            id: crypto.randomUUID(),
             scope: loc.scope,
             scope_value: loc.scopeValue,
             scope_display_name: loc.display_name,
@@ -267,14 +269,10 @@ export class DisplayAdCampaignService {
         discover_max_cpm: discoverMaxCpm,
         admiring_min_cpm: admiringMinCpm,
         admiring_max_cpm: admiringMaxCpm,
-        drips_min_cpm: dripsMinCpm,
-        drips_max_cpm: dripsMaxCpm,
         stories_min_cpm: storiesMinCpm,
         stories_max_cpm: storiesMaxCpm,
         group_chat_min_cpm: groupChatMinCpm,
         group_chat_max_cpm: groupChatMaxCpm,
-        chama_chat_min_cpm: chamaChatMinCpm,
-        chama_chat_max_cpm: chamaChatMaxCpm,
         targeting_multiplier: targetingMultiplier,
         priority,
         created_by: adminId,
@@ -289,14 +287,10 @@ export class DisplayAdCampaignService {
         discover_max_cpm: discoverMaxCpm,
         admiring_min_cpm: admiringMinCpm,
         admiring_max_cpm: admiringMaxCpm,
-        drips_min_cpm: dripsMinCpm,
-        drips_max_cpm: dripsMaxCpm,
         stories_min_cpm: storiesMinCpm,
         stories_max_cpm: storiesMaxCpm,
         group_chat_min_cpm: groupChatMinCpm,
         group_chat_max_cpm: groupChatMaxCpm,
-        chama_chat_min_cpm: chamaChatMinCpm,
-        chama_chat_max_cpm: chamaChatMaxCpm,
         targeting_multiplier: targetingMultiplier,
         priority,
         updated_by: adminId,
@@ -374,14 +368,10 @@ export class DisplayAdCampaignService {
           discover_max_cpm: 160,
           admiring_min_cpm: 45,
           admiring_max_cpm: 160,
-          drips_min_cpm: 40,
-          drips_max_cpm: 150,
           stories_min_cpm: 80,
           stories_max_cpm: 200,
           group_chat_min_cpm: 60,
           group_chat_max_cpm: 180,
-          chama_chat_min_cpm: 70,
-          chama_chat_max_cpm: 200,
           targeting_multiplier: 1.0,
           priority: 0,},
       });
@@ -395,10 +385,8 @@ export class DisplayAdCampaignService {
       CONTESTS: 'contest',
       DISCOVER_SHORTS: 'discover',
       ADMIRING_SHORTS: 'admiring',
-      DRIPS_FEED: 'drips',
       STORIES: 'stories',
       GROUP_CHATS: 'group_chat',
-      CHAMA_CHATS: 'chama_chat',
     };
     return map[placement] || 'contest';
   }

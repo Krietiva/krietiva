@@ -21,8 +21,8 @@ import { paymentRateLimiter, withdrawalRateLimiter } from '../../middleware/ipRa
  */
 async function creditOperationalFee(tx: any, fiatAmount: number, currency: string) {
   try {
-    const feeRc = await ExchangeService.getTopupFeeKr(fiatAmount, currency);
-    if (feeRc > 0) {
+    const feeKr = await ExchangeService.getTopupFeeKr(fiatAmount, currency);
+    if (feeKr > 0) {
       const opsUser = await tx.user.findFirst({ where: { username: 'JohnOyugi' } });
       if (opsUser) {
         await tx.wallets.upsert({

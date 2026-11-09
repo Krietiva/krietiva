@@ -90,6 +90,7 @@ export class AuthService {
         const userIds = config.value as string[];
         if (userIds.length > 0) {
           const admireRecords = userIds.map((admiredId: any) => ({
+            id: crypto.randomUUID(),
             admirer_id: newUserId,
             admired_id: admiredId
           }));
@@ -342,7 +343,7 @@ export class AuthService {
       throw new Error('Refresh token expired');
     }
 
-    const { User: user } = tokenRecord;
+    const { user } = tokenRecord;
 
     // Remove old token (Refresh Token Rotation)
     await prisma.refresh_tokens.delete({ where: { id: tokenRecord.id } });

@@ -21,6 +21,7 @@ export class NicheAdTargetingService {
         contentType,
         niche: niche as any,
         confidence,
+        id: crypto.randomUUID()
       },
       update: {
         confidence,
@@ -189,6 +190,7 @@ export class NicheAdTargetingService {
 
     await prisma.ad_impressions.create({
       data: {
+        id: crypto.randomUUID(),
         campaign_id: campaignId,
         user_id: userId,
         placement: placement as any,

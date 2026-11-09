@@ -416,7 +416,7 @@ export class FeedService {
   static async addComment(userId: string, post_id: string, text: string) {
     const [comment] = await prisma.$transaction([
       prisma.post_comments.create({
-        data: { user_id: userId, post_id, text },
+        data: { id: crypto.randomUUID(), user_id: userId, post_id, text },
         include: { user: { select: { id: true, username: true, display_name: true, avatar_url: true } }
         }
       }),

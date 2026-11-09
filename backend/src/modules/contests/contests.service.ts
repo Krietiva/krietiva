@@ -53,9 +53,9 @@ export class ContestService {
   }) {
     // Wave 2 Task 8.2: Validate contest structure for gambling compliance
     const validation = await contestValidationService.validateContestCreation({
-      entry_fee_kr: data.entryFeeRc || 0,
+      entry_fee_kr: data.entryFeeKr || 0,
       voting_enabled: data.votingEnabled !== false,
-      voting_cost_per_vote_kr: data.votingCostPerVoteRc || 0,
+      voting_cost_per_vote_kr: data.votingCostPerVoteKr || 0,
       judging_method: data.judgingMethod as any,
       judge_weight_percentage: data.judgeWeightPercentage,
       vote_weight_percentage: data.voteWeightPercentage,
@@ -69,27 +69,27 @@ export class ContestService {
       throw new Error(`Contest validation failed: ${validation.errors.join(', ')}`);
     }
 
-    const platformFeeRc = data.prizeTotalRc * PLATFORM_FEE_RATE;
+    const platformFeeKr = data.prizeTotalKr * PLATFORM_FEE_RATE;
     
     // Calculate total duration in days dynamically locking the daily prize pool Escrow natively
     const durationMs = data.deadline.getTime() - new Date().getTime();
     const durationDays = Math.ceil(durationMs / (1000 * 60 * 60 * 24));
     
-    const totalDailyPrizePool = data.allowDailyPrizes && data.dailyPrizeRc ? (data.dailyPrizeRc * durationDays) : 0;
+    const totalDailyPrizePool = data.allowDailyPrizes && data.dailyPrizeKr ? (data.dailyPrizeKr * durationDays) : 0;
     const dailyPrizePlatformFee = totalDailyPrizePool * PLATFORM_FEE_RATE;
     
-    const airdropTotalPool = (data.airdropRc && data.airdropLimit) ? (data.airdropRc * data.airdropLimit) : 0;
+    const airdropTotalPool = (data.airdropKr && data.airdropLimit) ? (data.airdropKr * data.airdropLimit) : 0;
     const airdropPlatformFee = airdropTotalPool * PLATFORM_FEE_RATE;
     
     // Massive Escrow Calculation blocking fraudulent contest creations natively 
     // Creator pays: prize + 15% fee + daily prizes + 15% fee + airdrops + 15% fee
-    const totalChargedRc = new Prisma.Decimal(
-      data.prizeTotalRc + platformFeeRc + 
+    const totalChargedKr = new Prisma.Decimal(
+      data.prizeTotalKr + platformFeeKr + 
       totalDailyPrizePool + dailyPrizePlatformFee + 
       airdropTotalPool + airdropPlatformFee
     );
-    const prizeRc = new Prisma.Decimal(data.prizeTotalKr);
-    const feeRc = new Prisma.Decimal(platformFeeRc + dailyPrizePlatformFee + airdropPlatformFee);
+    const prizeKr = new Prisma.Decimal(data.prizeTotalKr);
+    const feeKr = new Prisma.Decimal(platformFeeKr + dailyPrizePlatformFee + airdropPlatformFee);
 
     return prisma.$transaction(async (tx) => {
       // Verify creator balance
@@ -103,7 +103,7 @@ export class ContestService {
       // Deduct from creator wallet
       await tx.wallets.update({
         where: { user_id: data.creator_id },
-        data: { kr_balance: { decrement: totalChargedRc } }
+        data: { kr_balance: { decrement: totalChargedKr } }
       });
 
       // Create contest
@@ -125,17 +125,18 @@ export class ContestService {
           status: 'ACTIVE',
           
           // Inject Gamification
-          entry_fee_kr: data.entryFeeRc ? new Prisma.Decimal(data.entryFeeKr) : null,
+          entry_fee_kr: data.entryFeeKr ? new Prisma.Decimal(data.entryFeeKr) : null,
           public_vote_weight: data.publicVoteWeight,
           allow_daily_prizes: data.allowDailyPrizes ?? false,
-          daily_prize_kr: data.dailyPrizeRc ? new Prisma.Decimal(data.dailyPrizeKr) : null,
+          daily_prize_kr: data.dailyPrizeKr ? new Prisma.Decimal(data.dailyPrizeKr) : null,
           target_ages: data.targetAges,
           target_geos: data.targetGeos,
-          airdrop_kr: data.airdropRc ? new Prisma.Decimal(data.airdropKr) : null,
+          airdrop_kr: data.airdropKr ? new Prisma.Decimal(data.airdropKr) : null,
           airdrop_limit: data.airdropLimit,
           
-          ContestAction: {
+          contest_action: {
             create: data.requiredActions.map((a, i) => ({
+              id: crypto.randomUUID(),
               action_type: a.type as any,
               target_url: a.targetUrl ?? '',
               label: a.label,
@@ -145,7 +146,8 @@ export class ContestService {
           contest_prize_distributions: {
             create: data.prizeDistribution.map((d) => ({
               rank: d.rank,
-              percentage: new Prisma.Decimal(d.percentage)
+              percentage: new Prisma.Decimal(d.percentage),
+              id: crypto.randomUUID()
             }))
           }
         }
@@ -159,7 +161,8 @@ export class ContestService {
           amount_kr: totalChargedKr,
           status: 'completed',
           provider: 'platform',
-          reference: contest.id
+          reference: contest.id,
+          id: crypto.randomUUID()
         }
       });
 
@@ -170,7 +173,8 @@ export class ContestService {
           user_id: data.creator_id,
           prize_amount_kr: prizeKr,
           fee_amount_kr: feeKr,
-          status: 'held'
+          status: 'held',
+          id: crypto.randomUUID()
         }
       });
 
@@ -229,7 +233,8 @@ export class ContestService {
             contest_id: contestId,
             judge_id: judgeId,
             status: 'PENDING',
-            updated_at: new Date()
+            updated_at: new Date(),
+            id: crypto.randomUUID()
           },
           include: { contest: {
               select: {
@@ -238,7 +243,7 @@ export class ContestService {
                 description: true,
                 cover_media_url: true,
                 deadline: true,
-                User: {
+                user: {
                   select: {
                     username: true,
                     display_name: true
@@ -296,7 +301,7 @@ export class ContestService {
             description: true,
             cover_media_url: true,
             deadline: true,
-            User: {
+            user: {
               select: {
                 username: true,
                 display_name: true
@@ -491,8 +496,8 @@ export class ContestService {
 
     return {
       items: items.map((c: any) => {
-        const prizeTotalRc = Number(c.prize_total_kr);
-        const prizeTotalFiat = userCurrency ? prizeTotalRc * krToLocalRate : null;
+        const prizeTotalKr = Number(c.prize_total_kr);
+        const prizeTotalFiat = userCurrency ? prizeTotalKr * krToLocalRate : null;
 
         return {
           id: c.id,
@@ -653,7 +658,8 @@ export class ContestService {
           contest_id: data.contestId,
           media_url: data.mediaUrl,
           media_type: data.mediaType,
-          proof_urls: data.proofUrls || []
+          proof_urls: data.proofUrls || [],
+          id: crypto.randomUUID()
         },
         include: { user: { select: { id: true, username: true, display_name: true, avatar_url: true } }
         }
@@ -731,13 +737,13 @@ export class ContestService {
   static async getSubmissionsFeed(cursor?: string, limit = 20, userId?: string) {
     const submissions = await prisma.contest_submission.findMany({
       where: {
-        Contest: { status: 'ACTIVE' }
+        contest: { status: 'ACTIVE' }
       },
       take: limit + 1,
       ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
       orderBy: { submitted_at: 'desc' },
       include: { user: { select: { id: true, username: true, display_name: true, avatar_url: true, is_verified: true } },
-        Contest: {
+        contest: {
           select: {
             id: true,
             title: true,
@@ -811,18 +817,19 @@ export class ContestService {
           voter_id: userId,
           submission_id: submissionId,
           ip_address: '',
-          fingerprint: ''
+          fingerprint: '',
+          id: crypto.randomUUID()
         }
       });
 
       // Update counts
-      await tx.contestSubmission.update({
+      await tx.contest_submission.update({
         where: { id: submissionId },
         data: { votes_count: { increment: 1 } }
       });
 
       // Get updated submission
-      const updated = await tx.contestSubmission.findUniqueOrThrow({
+      const updated = await tx.contest_submission.findUniqueOrThrow({
         where: { id: submissionId }
       });
 
@@ -913,7 +920,8 @@ export class ContestService {
       create: {
         contest_id: submission.contest_id,
         user_id: judgeUserId,
-        status: 'active'
+        status: 'active',
+        id: crypto.randomUUID()
       },
       update: {}
     });
@@ -930,7 +938,8 @@ export class ContestService {
         judge_id: judge.id,
         submission_id: submissionId,
         score: new Prisma.Decimal(score),
-        feedback
+        feedback,
+        id: crypto.randomUUID()
       },
       update: {
         score: new Prisma.Decimal(score),
@@ -1021,7 +1030,7 @@ export class ContestService {
     const contest = await prisma.contest.findUniqueOrThrow({
       where: { id: contestId },
       include: {
-        ContestSubmission: {
+        contest_submission: {
           include: { user: {
               select: {
                 id: true,
@@ -1217,7 +1226,7 @@ export class ContestService {
       }
     });
 
-    const totalPrizeRc = Number(contest.prize_total_kr);
+    const totalPrizeKr = Number(contest.prize_total_kr);
     
     // Import exchange service dynamically
     const { ExchangeService } = await import('../../services/exchange/exchange.service.js');
@@ -1228,8 +1237,8 @@ export class ContestService {
     const krToLocalRate = krToUsd * usdToLocalRate;
 
     const breakdown = contest.contest_prize_distributions.map(dist => {
-      const prizeRc = (totalPrizeRc * Number(dist.percentage)) / 100;
-      const prizeFiat = prizeRc * krToLocalRate;
+      const prizeKr = (totalPrizeKr * Number(dist.percentage)) / 100;
+      const prizeFiat = prizeKr * krToLocalRate;
 
       return {
         rank: dist.rank,
@@ -1241,8 +1250,8 @@ export class ContestService {
     });
 
     return {
-      totalPrizeKr,
-      totalPrizeFiat: totalPrizeRc * krToLocalRate,
+      totalPrizeKr: totalPrizeKr,
+      totalPrizeFiat: totalPrizeKr * krToLocalRate,
       currency: userCurrency.toUpperCase(),
       breakdown
     };

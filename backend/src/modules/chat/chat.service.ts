@@ -200,7 +200,7 @@ export class ChatService {
     const unreadChats = [];
     for (const chat of chats) {
       const participant = await prisma.chat_participant.findUnique({
-        where: { chatId_userId: { chat_id: chat.id, user_id: userId } },
+        where: { chat_id_user_id: { chat_id: chat.id, user_id: userId } },
       });
 
       if (!participant) continue;
@@ -388,7 +388,7 @@ export class ChatService {
 
     // Verify user is participant in target chat
     const isParticipant = await prisma.chat_participant.findUnique({
-      where: { chatId_userId: { chat_id: targetChatId, user_id: userId } },
+      where: { chat_id_user_id: { chat_id: targetChatId, user_id: userId } },
     });
 
     if (!isParticipant) {
@@ -476,7 +476,7 @@ export class ChatService {
   ) {
     // Verify sender is participant
     const isParticipant = await prisma.chat_participant.findUnique({
-      where: { chatId_userId: { chat_id, user_id: senderId } },
+      where: { chat_id_user_id: { chat_id, user_id: senderId } },
     });
     if (!isParticipant) {
       throw new Error('Not authorized to send tips in this chat');

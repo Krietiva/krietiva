@@ -508,6 +508,7 @@ export class WithdrawalService {
 
     await prisma.suspicious_activities.create({
       data: {
+        id: crypto.randomUUID(),
         user_id: userId,
         activity_type: 'withdrawal_request',
         description: `Suspicious withdrawal patterns detected: ${Object.keys(flags).join(', ')}`,

@@ -110,7 +110,7 @@ router.get(
       // Verify super admin
       const user = await prisma.user.findUnique({
         where: { id: req.user_id },
-        include: { adminProfile: true }
+        include: { admin_profile: true }
       });
 
       if (user?.admin_profile?.role !== 'SUPER_ADMIN') {
@@ -181,7 +181,7 @@ router.post(
       // Verify super admin
       const user = await prisma.user.findUnique({
         where: { id: req.user_id },
-        include: { adminProfile: true }
+        include: { admin_profile: true }
       });
 
       if (user?.admin_profile?.role !== 'SUPER_ADMIN') {
@@ -220,7 +220,7 @@ router.post(
     try {
       const user = await prisma.user.findUnique({
         where: { id: req.user_id },
-        include: { adminProfile: true }
+        include: { admin_profile: true }
       });
 
       if (user?.admin_profile?.role !== 'SUPER_ADMIN') {

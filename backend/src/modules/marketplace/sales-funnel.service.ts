@@ -289,7 +289,7 @@ export class SalesFunnelService {
       case 'CONVERTED':
         updateData.converted_at = new Date();
         updateData.order_id = data.orderId;
-        updateData.revenue_kr = data.revenueRc ? new Prisma.Decimal(data.revenueKr) : null;
+        updateData.revenue_kr = data.revenueKr ? new Prisma.Decimal(data.revenueKr) : null;
         campaignUpdate.total_converted = { increment: 1 };
         if (data.revenueKr) {
           campaignUpdate.revenue_generated = {

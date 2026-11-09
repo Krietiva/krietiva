@@ -243,7 +243,7 @@ export class NotificationService {
           'CONTEST_WINNER',
           'Congratulations! 🎉',
           ${`You won ${rank === 1 ? '1st' : rank === 2 ? '2nd' : rank === 3 ? '3rd' : `${rank}th`} place in "${contest.title}" and earned Rc.${prizeKr}!`},
-          ${JSON.stringify({ contest_id, rank, prizeRc })}::jsonb,
+          ${JSON.stringify({ contest_id, rank, prizeKr })}::jsonb,
           false,
           NOW()
         )

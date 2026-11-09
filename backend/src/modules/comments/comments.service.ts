@@ -542,6 +542,7 @@ export class CommentsService {
         comment_id,
         reporter_id: user_id,
         reason,
+        id: crypto.randomUUID()
       },
     });
 
@@ -569,6 +570,7 @@ export class CommentsService {
         content_type: contentType,
         comments_enabled: commentsEnabled,
         replies_enabled: repliesEnabled,
+        id: crypto.randomUUID()
       },
       update: {
         comments_enabled: commentsEnabled,

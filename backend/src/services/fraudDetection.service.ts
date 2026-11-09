@@ -42,7 +42,7 @@ export class FraudDetectionService {
     `;
     if (prevUnlocks.length > 0) {
       const avg = prevUnlocks.reduce((s: number, u: { amount_kr: string }) => s + Number(u.amount_kr), 0) / prevUnlocks.length;
-      if (amountRc > avg * 5) { reasons.push('Unusual unlock amount (5x average)'); riskScore += 15; }
+      if (amountKr > avg * 5) { reasons.push('Unusual unlock amount (5x average)'); riskScore += 15; }
     }
 
     // Check 4: New account
@@ -97,7 +97,7 @@ export class FraudDetectionService {
     const prevSubs = await prisma.subscriptions.findMany({ where: { subscriber_id: subscriberId }, select: { kr_amount: true }, take: 10, orderBy: { started_at: 'desc' } });
     if (prevSubs.length > 0) {
       const avg = prevSubs.reduce((s: number, sub: { kr_amount: Decimal }) => s + Number(sub.kr_amount), 0) / prevSubs.length;
-      if (amountRc > avg * 5) { reasons.push('Unusual subscription amount (5x average)'); riskScore += 20; }
+      if (amountKr > avg * 5) { reasons.push('Unusual subscription amount (5x average)'); riskScore += 20; }
     }
 
     return { isSuspicious: riskScore >= 40, reasons, riskScore, shouldBlock: riskScore >= 70 };

@@ -1,6 +1,7 @@
 import { Router, Response } from 'express';
 import { authenticate, requireAdmin, AuthRequest } from '../../middleware/auth.js';
 import { prisma } from '../../config/database.js';
+import { Prisma } from '@prisma/client';
 
 const router = Router();
 
@@ -27,11 +28,12 @@ router.patch('/settings', authenticate, requireAdmin, async (req: AuthRequest, r
     },
     create: {
       id: '00000000-0000-0000-0000-000000000001',
-      minBoostAmountKes,
-      shortCpmKes,
-      postCpmKes,
-      liveCpmKes,
-      updatedBy: req.userId
+      minBoostAmountKes: new Prisma.Decimal(minBoostAmountKes),
+      shortCpmKes: new Prisma.Decimal(shortCpmKes),
+      postCpmKes: new Prisma.Decimal(postCpmKes),
+      liveCpmKes: new Prisma.Decimal(liveCpmKes),
+      updatedBy: req.userId,
+      updated_at: new Date()
     }
   });
   

@@ -67,7 +67,7 @@ export async function validateTransactionContext(req: Request, res: Response, ne
 export async function enforceKYCLimits(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {
     const userId = req.user?.id;
-    const amountRc = req.body.amount_kr || req.body.amount;
+    const amountKr = req.body.amount_kr || req.body.amount;
 
     if (!userId || !amountKr) {
       next();

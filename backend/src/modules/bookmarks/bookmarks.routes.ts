@@ -37,7 +37,7 @@ router.get('/', authMiddleware, async (req: AuthRequest, res: Response) => {
 router.get('/check/:contentId/:contentType', authMiddleware, async (req: AuthRequest, res: Response) => {
   try {
     const { contentId, contentType } = req.params;
-    const isBookmarked = await BookmarkService.isBookmarked(req.userId!, contentId, contentType);
+    const isBookmarked = await BookmarkService.isBookmarked(req.userId!, String(contentId), String(contentType));
     res.status(200).json({ isBookmarked });
   } catch (error: any) {
     res.status(500).json({ error: error.message });

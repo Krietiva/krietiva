@@ -73,7 +73,7 @@ export class KYCTierService {
     const tier = limits.tier;
 
     // Check single transaction limit
-    if (amountRc > limits.singleTransactionLimit) {
+    if (amountKr > limits.singleTransactionLimit) {
       return {
         allowed: false,
         reason: `Single transaction limit exceeded. Max: ${limits.singleTransactionLimit} Rc`,
