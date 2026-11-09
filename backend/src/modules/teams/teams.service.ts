@@ -18,6 +18,7 @@ export class TeamsService {
     return prisma.$transaction(async (tx) => {
       const team = await tx.team.create({
         data: {
+          id: crypto.randomUUID(),
           name: data.name,
           avatar_url: data.avatar_url,
           leader_id: data.leaderId,
@@ -28,6 +29,7 @@ export class TeamsService {
 
       await tx.team_members.create({
         data: {
+          id: crypto.randomUUID(),
           team_id: team.id,
           user_id: data.leaderId,
           role: 'LEADER',
@@ -91,6 +93,7 @@ export class TeamsService {
         }),
         prisma.team_members.create({
           data: {
+            id: crypto.randomUUID(),
             team_id: invitation.team_id,
             user_id: userId,
             role: 'MEMBER',
@@ -149,6 +152,7 @@ export class TeamsService {
 
           await tx.transactions.create({
             data: {
+              id: crypto.randomUUID(),
               user_id: member.user_id,
               type: 'contest_entry_fee',
               amount_kr: new Prisma.Decimal(entryFeePerMember),

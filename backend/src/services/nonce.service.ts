@@ -31,6 +31,7 @@ export class NonceService {
 
     await prisma.transaction_nonces.create({
       data: {
+        id: crypto.randomUUID(),
         nonce,
         user_id: userId,
         expires_at: expiresAt

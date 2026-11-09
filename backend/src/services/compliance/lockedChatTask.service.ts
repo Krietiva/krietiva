@@ -103,6 +103,7 @@ export class LockedChatTaskService {
       // Create task
       const task = await tx.locked_chat_tasks.create({
         data: {
+          id: crypto.randomUUID(),
           user_id: data.user_id,
           creator_id: data.creator_id,
           task_description: data.task_description,
@@ -131,6 +132,7 @@ export class LockedChatTaskService {
       // Create transaction record
       const transaction = await tx.transactions.create({
         data: {
+          id: crypto.randomUUID(),
           user_id: data.user_id,
           type: 'LOCKED_CHAT_TASK',
           amount_kr: data.amount_kr,

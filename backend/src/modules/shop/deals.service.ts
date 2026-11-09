@@ -13,6 +13,7 @@ export class FlashSaleService {
     const sale = await prisma.$transaction(async (tx) => {
       const s = await tx.flash_sales.create({
         data: {
+          id: crypto.randomUUID(),
           title: data.title,
           description: data.description,
           type: data.type as any,
@@ -24,6 +25,7 @@ export class FlashSaleService {
 
       await tx.flash_sale_products.createMany({
         data: data.products.map((p: any) => ({
+          id: crypto.randomUUID(),
           flash_sale_id: s.id,
           product_id: p.product_id,
           sale_price: new Prisma.Decimal(p.salePrice),
@@ -112,6 +114,7 @@ export class GroupBuyService {
 
     const groupBuy = await prisma.group_buys.create({
       data: {
+        id: crypto.randomUUID(),
         product_id: data.product_id,
         organizer_id: organizerId,
         title: data.title,
