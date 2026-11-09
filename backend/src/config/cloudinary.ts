@@ -19,8 +19,7 @@ export const CLOUDINARY_FOLDERS = {
   // Contests
   CONTESTS_IMAGES: 'Runinga/Contests/Images',
   CONTESTS_VIDEOS: 'Runinga/Contests/Videos',
-  // Feed
-  DRIPS_IMAGES: 'Runinga/Drips/Images',
+  // Feed (drips removed)
   // Shop
   SHOP_IMAGES: 'Runinga/Shop/Images',
   // Chat - Direct

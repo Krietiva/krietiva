@@ -182,10 +182,11 @@ export class DealAlertService {
   }) {
     return prisma.deal_alerts.create({
       data: {
+        id: crypto.randomUUID(),
         user_id: userId,
         product_id: data.productId,
         category: data.category as any,
-        max_price_kr: data.maxPriceRc ? new Prisma.Decimal(data.maxPriceKr) : undefined,
+        max_price_kr: data.maxPriceKr ? new Prisma.Decimal(data.maxPriceKr) : undefined,
         keywords: data.keywords || [],
         is_active: true,
       }

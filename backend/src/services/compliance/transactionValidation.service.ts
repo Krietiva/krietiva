@@ -44,8 +44,6 @@ export class TransactionValidationService {
       'CONTEST_ENTRY',
       'CONTEST_VOTE',
       'CONTEST_PRIZE',
-      'CHAMA_CONTRIBUTION',
-      'CHAMA_PAYOUT',
       'PLATFORM_REWARD',
       'WITHDRAWAL',
       'TOP_UP',

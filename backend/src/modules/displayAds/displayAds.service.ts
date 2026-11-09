@@ -240,14 +240,10 @@ export class DisplayAdCampaignService {
       discoverMaxCpm,
       admiringMinCpm,
       admiringMaxCpm,
-      dripsMinCpm,
-      dripsMaxCpm,
       storiesMinCpm,
       storiesMaxCpm,
       groupChatMinCpm,
       groupChatMaxCpm,
-      chamaChatMinCpm,
-      chamaChatMaxCpm,
       targetingMultiplier,
       priority,
     } = data;
@@ -260,6 +256,7 @@ export class DisplayAdCampaignService {
         },
       },
       create: {
+        id: crypto.randomUUID(),
         scope,
         scope_value: scopeValue,
         min_daily_budget_kes: minDailyBudgetKes,
@@ -278,6 +275,7 @@ export class DisplayAdCampaignService {
         priority,
         created_by: adminId,
         updated_by: adminId,
+        updated_at: new Date(),
       },
       update: {
         min_daily_budget_kes: minDailyBudgetKes,
@@ -374,7 +372,8 @@ export class DisplayAdCampaignService {
           group_chat_min_cpm: 60,
           group_chat_max_cpm: 180,
           targeting_multiplier: 1.0,
-          priority: 0,},
+          priority: 0,
+          updated_at: new Date(),},
       });
     }
 

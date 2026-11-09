@@ -43,7 +43,7 @@ export const ROLE_PERMISSIONS: Record<string, string[]> = {
   ],
 
   COMMUNITY_MANAGER: [
-    'users.view', 'chamas.view', 'chamas.manage',
+    'users.view',
     'content.view', 'content.flag',
     'reports.view', 'reports.resolve',
     'announcements.send',

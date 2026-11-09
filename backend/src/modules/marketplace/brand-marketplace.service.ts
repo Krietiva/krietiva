@@ -292,7 +292,8 @@ export class BrandMarketplaceService {
           contest_id: data.contest_id,
           application_deadline: data.application_deadline,
           campaign_start_date: data.campaign_start_date,
-          campaign_end_date: data.campaign_end_date
+          campaign_end_date: data.campaign_end_date,
+          updated_at: new Date()
         },
         include: { user: {
             select: {

@@ -13,6 +13,7 @@ export class ShopAnalyticsService {
     await prisma.product_analytics.upsert({
       where: { product_id_date: { product_id: productId, date: today } },
       create: {
+        id: crypto.randomUUID(),
         product_id: productId,
         date: today,
         views: event.views || 0,

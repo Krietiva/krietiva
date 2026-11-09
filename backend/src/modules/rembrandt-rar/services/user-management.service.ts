@@ -184,6 +184,7 @@ export class UserManagementService {
           user_id: targetUserId,
           role: data.role as any,
           granted_by: adminId,
+          updated_at: new Date(),
         }
       });
     }
@@ -312,7 +313,7 @@ export class UserManagementService {
       await prisma.platform_config.upsert({
         where: { key: 'AUTO_ADMIRE_USERS' },
         update: { value: userIds },
-        create: { id: crypto.randomUUID(), key: 'AUTO_ADMIRE_USERS', value: userIds }
+        create: { id: crypto.randomUUID(), key: 'AUTO_ADMIRE_USERS', value: userIds, updated_at: new Date() }
       });
       await AuditService.log(_adminId, 'AUTO_ADMIRE_ADD' as any, 'user', targetUserId);
     }

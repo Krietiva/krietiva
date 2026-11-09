@@ -51,8 +51,8 @@ export class OrderService {
       };
     });
 
-    const totalRc = lineItems.reduce((s: number, i: any) => s + i.totalPriceKr, 0);
-    const platformFeeRc = totalRc * PLATFORM_FEE_RATE;
+    const totalKr = lineItems.reduce((s: number, i: any) => s + i.totalPriceKr, 0);
+    const platformFeeKr = totalKr * PLATFORM_FEE_RATE;
 
     const order = await prisma.$transaction(async (tx) => {
       const o = await tx.orders.create({
@@ -214,7 +214,7 @@ export class OrderService {
         order_items: {
           include: { products: { select: { id: true, title: true, image_urls: true } } }
         },
-        User: { select: { id: true, username: true, display_name: true, avatar_url: true } }
+        user: { select: { id: true, username: true, display_name: true, avatar_url: true } }
       }
     });
 

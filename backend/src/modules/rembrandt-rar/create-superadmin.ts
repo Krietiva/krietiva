@@ -21,6 +21,7 @@ async function main() {
           id: crypto.randomUUID(),
           user_id: existing.id,
           role: 'SUPER_ADMIN',
+          updated_at: new Date(),
         }
       });
       return;

@@ -38,6 +38,7 @@ export class SocialMediaService {
         profile_url: profileUrl,
         access_token: encryptedToken,
         sync_status: 'pending',
+        updated_at: new Date(),
       },
     });
     

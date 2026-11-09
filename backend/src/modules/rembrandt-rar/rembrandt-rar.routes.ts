@@ -559,6 +559,7 @@ router.post('/team/add', requireSuperAdmin as any, async (req: RarRequest, res: 
           role,
           granted_by: req.user_id!,
           is_active: true,
+          updated_at: new Date(),
         },
       });
 
@@ -568,6 +569,7 @@ router.post('/team/add', requireSuperAdmin as any, async (req: RarRequest, res: 
           id: crypto.randomUUID(),
           user_id: user.id,
           kr_balance: 0,
+          updated_at: new Date(),
         },
       });
 
@@ -663,7 +665,8 @@ router.post('/listing-fees/config', requirePermission('fees.configure') as any, 
         monthly_free_quota: monthlyFreeQuota || 0,
         is_enabled: isEnabled ?? false,
         priority: priority || 0,
-        created_by: req.user_id
+        created_by: req.user_id,
+        updated_at: new Date(),
       },
       update: {
         base_fee_kr: baseFeeKr,

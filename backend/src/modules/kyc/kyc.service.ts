@@ -121,7 +121,8 @@ export class KYCService {
           user_id: document.user_id,
           daily_limit_kr: DAILY_WITHDRAWAL_LIMIT,
           withdrawn_today_kr: 0,
-          last_reset_date: new Date()
+          last_reset_date: new Date(),
+          updated_at: new Date()
         },
         update: {
           daily_limit_kr: DAILY_WITHDRAWAL_LIMIT

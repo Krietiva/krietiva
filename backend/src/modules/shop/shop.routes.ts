@@ -1,7 +1,7 @@
 import { Router, Response } from 'express';
 import { authMiddleware, optionalAuth, AuthRequest } from '../../middleware/auth.js';
 import { ShopService } from './shop.service.js';
-import { ReviewService, WishlistService, CartService, GiftService } from './social-shop.service.js';
+import { CartService, GiftService } from './social-shop.service.js';
 import { FlashSaleService, GroupBuyService, DealAlertService } from './deals.service.js';
 import { GarageService, ImporterService, LogisticsService, PremiumService, ProductShareService } from './verticals.service.js';
 import { sanitizePaymentInput } from '../../middleware/sanitization.js';
@@ -253,88 +253,88 @@ router.get('/parts/compatible', async (req: AuthRequest, res: Response) => {
 // REVIEWS
 // ═══════════════════════════════════════════════════════════
 
-router.get('/products/:id/reviews', async (req: AuthRequest, res: Response) => {
-  try {
-    const productId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-    const cursor = req.query.cursor as string | undefined;
-    const limit = req.query.limit ? parseInt(req.query.limit as string) : 20;
-    const result = await ReviewService.getProductReviews(productId, cursor, limit);
-    res.json(result);
-  } catch (e: any) { res.status(500).json({ error: e.message }); }
-});
-
-router.post('/reviews', authMiddleware, async (req: AuthRequest, res: Response) => {
-  try {
-    const data = createReviewSchema.parse(req.body);
-    const review = await ReviewService.createReview(req.userId!, { product_id: data.product_id!, rating: data.rating!, title: data.title, text: data.text, videoUrl: data.videoUrl, imageUrls: data.imageUrls });
-    res.status(201).json(review);
-  } catch (e: any) {
-    res.status(e.name === 'ZodError' ? 400 : 400).json({ error: e.message });
-  }
-});
-
-router.delete('/reviews/:id', authMiddleware, async (req: AuthRequest, res: Response) => {
-  try {
-    const reviewId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-    await ReviewService.deleteReview(reviewId, req.userId!);
-    res.json({ success: true });
-  } catch (e: any) { res.status(400).json({ error: e.message }); }
-});
-
 // ═══════════════════════════════════════════════════════════
-// WISHLISTS
+// REVIEWS & WISHLISTS - Temporarily removed (services don't exist)
 // ═══════════════════════════════════════════════════════════
 
-router.get('/wishlists', authMiddleware, async (req: AuthRequest, res: Response) => {
-  try {
-    const wishlists = await WishlistService.getUserWishlists(req.userId!);
-    res.json(wishlists);
-  } catch (e: any) { res.status(500).json({ error: e.message }); }
-});
+// router.get('/products/:id/reviews', async (req: AuthRequest, res: Response) => {
+//   try {
+//     const productId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+//     const cursor = req.query.cursor as string | undefined;
+//     const limit = req.query.limit ? parseInt(req.query.limit as string) : 20;
+//     const result = await ReviewService.getProductReviews(productId, cursor, limit);
+//     res.json(result);
+//   } catch (e: any) { res.status(500).json({ error: e.message }); }
+// });
 
-router.get('/wishlists/public/:userId', async (req: AuthRequest, res: Response) => {
-  try {
-    const userId = Array.isArray(req.params.user_id) ? req.params.user_id[0] : req.params.user_id;
-    const wishlists = await WishlistService.getPublicWishlists(userId);
-    res.json(wishlists);
-  } catch (e: any) { res.status(500).json({ error: e.message }); }
-});
+// router.post('/reviews', authMiddleware, async (req: AuthRequest, res: Response) => {
+//   try {
+//     const data = createReviewSchema.parse(req.body);
+//     const review = await ReviewService.createReview(req.userId!, { product_id: data.product_id!, rating: data.rating!, title: data.title, text: data.text, videoUrl: data.videoUrl, imageUrls: data.imageUrls });
+//     res.status(201).json(review);
+//   } catch (e: any) {
+//     res.status(e.name === 'ZodError' ? 400 : 400).json({ error: e.message });
+//   }
+// });
 
-router.post('/wishlists', authMiddleware, async (req: AuthRequest, res: Response) => {
-  try {
-    const data = createWishlistSchema.parse(req.body);
-    const wishlist = await WishlistService.createWishlist(req.userId!, { name: data.name!, isPublic: data.isPublic, isRegistry: data.isRegistry, eventType: data.eventType, eventDate: data.eventDate });
-    res.status(201).json(wishlist);
-  } catch (e: any) {
-    res.status(e.name === 'ZodError' ? 400 : 400).json({ error: e.message });
-  }
-});
+// router.delete('/reviews/:id', authMiddleware, async (req: AuthRequest, res: Response) => {
+//   try {
+//     const reviewId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+//     await ReviewService.deleteReview(reviewId, req.userId!);
+//     res.json({ success: true });
+//   } catch (e: any) { res.status(400).json({ error: e.message }); }
+// });
 
-router.post('/wishlists/:id/items', authMiddleware, async (req: AuthRequest, res: Response) => {
-  try {
-    const wishlistId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-    const data = addWishlistItemSchema.parse(req.body);
-    const item = await WishlistService.addItem(wishlistId, req.userId!, { product_id: data.product_id!, quantity: data.quantity, priority: data.priority, notes: data.notes });
-    res.status(201).json(item);
-  } catch (e: any) { res.status(400).json({ error: e.message }); }
-});
+// router.get('/wishlists', authMiddleware, async (req: AuthRequest, res: Response) => {
+//   try {
+//     const wishlists = await WishlistService.getUserWishlists(req.userId!);
+//     res.json(wishlists);
+//   } catch (e: any) { res.status(500).json({ error: e.message }); }
+// });
 
-router.delete('/wishlists/:id/items/:itemId', authMiddleware, async (req: AuthRequest, res: Response) => {
-  try {
-    const wishlistId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-    const itemId = Array.isArray(req.params.itemId) ? req.params.itemId[0] : req.params.itemId;
-    await WishlistService.removeItem(wishlistId, itemId, req.userId!);
-    res.json({ success: true });
-  } catch (e: any) { res.status(400).json({ error: e.message }); }
-});
+// router.get('/wishlists/public/:userId', async (req: AuthRequest, res: Response) => {
+//   try {
+//     const userId = Array.isArray(req.params.user_id) ? req.params.user_id[0] : req.params.user_id;
+//     const wishlists = await WishlistService.getPublicWishlists(userId);
+//     res.json(wishlists);
+//   } catch (e: any) { res.status(500).json({ error: e.message }); }
+// });
 
-router.delete('/wishlists/:id', authMiddleware, async (req: AuthRequest, res: Response) => {
-  try {
-    const wishlistId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-    await WishlistService.deleteWishlist(wishlistId, req.userId!);
-    res.json({ success: true });
-  } catch (e: any) { res.status(400).json({ error: e.message }); }
-});
+// router.post('/wishlists', authMiddleware, async (req: AuthRequest, res: Response) => {
+//   try {
+//     const data = createWishlistSchema.parse(req.body);
+//     const wishlist = await WishlistService.createWishlist(req.userId!, { name: data.name!, isPublic: data.isPublic, isRegistry: data.isRegistry, eventType: data.eventType, eventDate: data.eventDate });
+//     res.status(201).json(wishlist);
+//   } catch (e: any) {
+//     res.status(e.name === 'ZodError' ? 400 : 400).json({ error: e.message });
+//   }
+// });
+
+// router.post('/wishlists/:id/items', authMiddleware, async (req: AuthRequest, res: Response) => {
+//   try {
+//     const wishlistId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+//     const data = addWishlistItemSchema.parse(req.body);
+//     const item = await WishlistService.addItem(wishlistId, req.userId!, { product_id: data.product_id!, quantity: data.quantity, priority: data.priority, notes: data.notes });
+//     res.status(201).json(item);
+//   } catch (e: any) { res.status(400).json({ error: e.message }); }
+// });
+
+// router.delete('/wishlists/:id/items/:itemId', authMiddleware, async (req: AuthRequest, res: Response) => {
+//   try {
+//     const wishlistId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+//     const itemId = Array.isArray(req.params.itemId) ? req.params.itemId[0] : req.params.itemId;
+//     await WishlistService.removeItem(wishlistId, itemId, req.userId!);
+//     res.json({ success: true });
+//   } catch (e: any) { res.status(400).json({ error: e.message }); }
+// });
+
+// router.delete('/wishlists/:id', authMiddleware, async (req: AuthRequest, res: Response) => {
+//   try {
+//     const wishlistId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+//     await WishlistService.deleteWishlist(wishlistId, req.userId!);
+//     res.json({ success: true });
+//   } catch (e: any) { res.status(400).json({ error: e.message }); }
+// });
 
 // ═══════════════════════════════════════════════════════════
 // CART

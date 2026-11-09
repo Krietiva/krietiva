@@ -15,7 +15,7 @@ export class FinancialService {
   static async ensurePlatformWallet(label = 'main') {
     return prisma.platform_wallet.upsert({
       where: { id: label },
-      create: { id: label, kr_balance: 0 },
+      create: { id: label, kr_balance: 0, updated_at: new Date() },
       update: {},
     });
   }
@@ -200,7 +200,7 @@ export class FinancialService {
           if (opsUser) {
             await tx.wallets.upsert({
               where: { user_id: opsUser.id },
-              create: { user_id: opsUser.id, kr_balance: new Prisma.Decimal(withdrawalFeeKr) },
+              create: { id: crypto.randomUUID(), user_id: opsUser.id, kr_balance: new Prisma.Decimal(withdrawalFeeKr), updated_at: new Date() },
               update: { kr_balance: { increment: new Prisma.Decimal(withdrawalFeeKr) } },
             });
           }
@@ -333,7 +333,7 @@ export class FinancialService {
   static async updateFeeConfig(_adminId: string, fees: Record<string, number>, ip?: string, ua?: string) {
     await prisma.platform_config.upsert({
       where: { key: 'fee_structure' },
-      create: { key: 'fee_structure', value: fees },
+      create: { id: crypto.randomUUID(), key: 'fee_structure', value: fees, updated_at: new Date() },
       update: { value: fees },
     });
     await AuditService.log(_adminId, ADMIN_ACTIONS.FEE_UPDATE, 'config', 'fee_structure', fees, ip, ua);
