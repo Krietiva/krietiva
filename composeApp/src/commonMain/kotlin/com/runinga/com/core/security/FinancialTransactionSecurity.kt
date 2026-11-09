@@ -59,7 +59,7 @@ class FinancialTransactionSecurity {
      * Sign a withdrawal request
      * 
      * @param userId User ID
-     * @param krAmount Amount in Rc
+     * @param krAmount Amount in Kr
      * @param provider Payment provider
      * @param currency Target currency
      * @param nonce Unique request ID from server
@@ -88,7 +88,7 @@ class FinancialTransactionSecurity {
      * 
      * @param senderId Sender user ID
      * @param recipientId Recipient user ID
-     * @param krAmount Amount in Rc (supports fractional amounts)
+     * @param krAmount Amount in Kr (supports fractional amounts)
      * @param nonce Unique request ID from server
      * @param timestamp Request timestamp
      * @return Signature or null if session invalid

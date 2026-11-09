@@ -25,9 +25,9 @@ class WithdrawalRateLimiter {
     data class RateLimitConfig(
         val maxWithdrawalsPerHour: Int = 3,
         val maxWithdrawalsPerDay: Int = 10,
-        val maxAmountPerHourKr: Double = 100000.0, // 100,000 Rc per hour
-        val maxAmountPerDayKr: Double = 500000.0,  // 500,000 Rc per day
-        val cooldownBetweenLargeWithdrawals: Duration = 5.minutes, // 5 min cooldown for >50k Rc
+        val maxAmountPerHourKr: Double = 100000.0, // 100,000 Kr per hour
+        val maxAmountPerDayKr: Double = 500000.0,  // 500,000 Kr per day
+        val cooldownBetweenLargeWithdrawals: Duration = 5.minutes, // 5 min cooldown for >50k Kr
         val largeWithdrawalThresholdKr: Double = 50000.0
     )
     
@@ -76,27 +76,27 @@ class WithdrawalRateLimiter {
         }
         
         // Check hourly amount limit
-        val totalAmountLastHour = withdrawalsLastHour.sumOf { it.amountRc }
-        if (totalAmountLastHour + amountRc > config.maxAmountPerHourKr) {
-            val remaining = config.maxAmountPerHourRc - totalAmountLastHour
+        val totalAmountLastHour = withdrawalsLastHour.sumOf { it.amountKr }
+        if (totalAmountLastHour + amountKr > config.maxAmountPerHourKr) {
+            val remaining = config.maxAmountPerHourKr - totalAmountLastHour
             return@withLock RateLimitResult.Denied(
-                "Hourly withdrawal limit exceeded. You can withdraw up to ${remaining.toInt()} Rc more this hour."
+                "Hourly withdrawal limit exceeded. You can withdraw up to ${remaining.toInt()} Kr more this hour."
             )
         }
         
         // Check daily amount limit
-        val totalAmountLastDay = withdrawalsLastDay.sumOf { it.amountRc }
-        if (totalAmountLastDay + amountRc > config.maxAmountPerDayKr) {
-            val remaining = config.maxAmountPerDayRc - totalAmountLastDay
+        val totalAmountLastDay = withdrawalsLastDay.sumOf { it.amountKr }
+        if (totalAmountLastDay + amountKr > config.maxAmountPerDayKr) {
+            val remaining = config.maxAmountPerDayKr - totalAmountLastDay
             return@withLock RateLimitResult.Denied(
-                "Daily withdrawal limit exceeded. You can withdraw up to ${remaining.toInt()} Rc more today."
+                "Daily withdrawal limit exceeded. You can withdraw up to ${remaining.toInt()} Kr more today."
             )
         }
         
         // Check cooldown for large withdrawals
-        if (amountRc >= config.largeWithdrawalThresholdKr) {
+        if (amountKr >= config.largeWithdrawalThresholdKr) {
             val lastLargeWithdrawal = withdrawalsLastHour
-                .filter { it.amountRc >= config.largeWithdrawalThresholdRc }
+                .filter { it.amountKr >= config.largeWithdrawalThresholdKr }
                 .maxByOrNull { it.timestamp.toEpochMilliseconds() }
             
             if (lastLargeWithdrawal != null) {
@@ -106,7 +106,7 @@ class WithdrawalRateLimiter {
                     val retryAfterMillis = cooldownMillis - timeSinceLastLargeMillis
                     val retryAfter = kotlin.time.Duration.parse("${retryAfterMillis}ms")
                     return@withLock RateLimitResult.Denied(
-                        "Please wait ${retryAfterMillis / 60000} minutes between large withdrawals (>50,000 Rc).",
+                        "Please wait ${retryAfterMillis / 60000} minutes between large withdrawals (>50,000 Kr).",
                         retryAfter
                     )
                 }
@@ -123,7 +123,7 @@ class WithdrawalRateLimiter {
         withdrawalHistory.add(
             WithdrawalAttempt(
                 timestamp = Clock.System.now(),
-                amountRc = amountKr
+                amountKr = amountKr
             )
         )
     }
@@ -141,10 +141,10 @@ class WithdrawalRateLimiter {
         WithdrawalStats(
             withdrawalsLastHour = lastHour.size,
             withdrawalsLastDay = lastDay.size,
-            amountLastHourRc = lastHour.sumOf { it.amountRc },
-            amountLastDayRc = lastDay.sumOf { it.amountRc },
+            amountLastHourKr = lastHour.sumOf { it.amountKr },
+            amountLastDayKr = lastDay.sumOf { it.amountKr },
             remainingWithdrawalsToday = (config.maxWithdrawalsPerDay - lastDay.size).coerceAtLeast(0),
-            remainingAmountTodayRc = (config.maxAmountPerDayRc - lastDay.sumOf { it.amountRc }).coerceAtLeast(0.0)
+            remainingAmountTodayKr = (config.maxAmountPerDayKr - lastDay.sumOf { it.amountKr }).coerceAtLeast(0.0)
         )
     }
     

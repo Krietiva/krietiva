@@ -63,42 +63,42 @@ class UserCurrencyProvider(
     }
 
     /**
-     * Convert Rc amount to user's local fiat currency.
+     * Convert Kr amount to user's local fiat currency.
      * Returns 0.0 if exchange rate is not yet loaded.
      * 
-     * New tokenomics: 1 Rc = 1 KES, 1 USD = 135 KES
-     * Therefore: 1 Rc = 1/135 USD = 0.00740740741 USD
+     * New tokenomics: 1 Kr = 1 KES, 1 USD = 135 KES
+     * Therefore: 1 Kr = 1/135 USD = 0.00740740741 USD
      * 
-     * Formula: Fiat = (Rc / 135) × UsdToLocalRate
-     * Example KES: (5 Rc / 135) × 135 = 5 KES ✓
-     * Example TZS: (5 Rc / 135) × 2300 = 85.2 TZS ✓
-     * Example UGX: (5 Rc / 135) × 3700 = 137 UGX ✓
+     * Formula: Fiat = (Kr / 135) × UsdToLocalRate
+     * Example KES: (5 Kr / 135) × 135 = 5 KES ✓
+     * Example TZS: (5 Kr / 135) × 2300 = 85.2 TZS ✓
+     * Example UGX: (5 Kr / 135) × 3700 = 137 UGX ✓
      */
     fun krToFiat(krAmount: Double): Double {
         val rate = _exchangeRate.value ?: return 0.0
-        // Convert Rc to USD, then to local fiat
+        // Convert Kr to USD, then to local fiat
         val usdAmount = krAmount / 135.0
         val fiatAmount = usdAmount * rate.baseRate
         return fiatAmount
     }
 
     /**
-     * Convert local fiat currency to Rc amount.
+     * Convert local fiat currency to Kr amount.
      * Returns 0.0 if exchange rate is not yet loaded.
      * 
-     * New tokenomics: 1 Rc = 1 KES, 1 USD = 135 KES
-     * Therefore: 1 Rc = 1/135 USD = 0.00740740741 USD
+     * New tokenomics: 1 Kr = 1 KES, 1 USD = 135 KES
+     * Therefore: 1 Kr = 1/135 USD = 0.00740740741 USD
      * 
-     * Formula: Rc = (Fiat / UsdToLocalRate) × 135
+     * Formula: Kr = (Fiat / UsdToLocalRate) × 135
      * This normalizes everything to KES equivalent
-     * Example KES: (5 KES / 135) × 135 = 5 Rc ✓
-     * Example TZS: (85 TZS / 2300) × 135 = 5 Rc ✓
-     * Example UGX: (137 UGX / 3700) × 135 = 5 Rc ✓
+     * Example KES: (5 KES / 135) × 135 = 5 Kr ✓
+     * Example TZS: (85 TZS / 2300) × 135 = 5 Kr ✓
+     * Example UGX: (137 UGX / 3700) × 135 = 5 Kr ✓
      */
     fun convertLocalToKr(localAmount: Double): Double {
         val rate = _exchangeRate.value?.baseRate ?: return 0.0
-        // Convert local amount to USD, then to Rc
-        // Since 1 USD = 135 Rc and rate is USD to local fiat
+        // Convert local amount to USD, then to Kr
+        // Since 1 USD = 135 Kr and rate is USD to local fiat
         val usdAmount = localAmount / rate
         val krAmount = usdAmount * 135.0
         return krAmount
@@ -118,14 +118,14 @@ class UserCurrencyProvider(
     }
 
     /**
-     * Format Rc amount with Rc symbol: "Rc 500"
+     * Format Kr amount with Kr symbol: "Kr 500"
      */
     fun formatWithKr(krAmount: Double): String {
         return com.runinga.com.core.util.KrCurrencyFormatter.formatKr(krAmount)
     }
 
     /**
-     * Format Rc with fiat equivalent: "Rc.500 (~KES 850)"
+     * Format Kr with fiat equivalent: "Kr.500 (~KES 850)"
      */
     fun formatWithFiat(krAmount: Double): String {
         val fiat = krToFiat(krAmount)

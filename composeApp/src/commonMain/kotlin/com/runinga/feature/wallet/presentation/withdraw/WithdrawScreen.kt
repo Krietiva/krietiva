@@ -76,7 +76,7 @@ class WithdrawScreen : Screen {
                             color = RuningaColors.OnSurfaceVariant
                         )
                         Text(
-                            "${state.availableBalance} Rc",
+                            "${state.availableBalance} Kr",
                             fontSize = 32.sp,
                             fontWeight = FontWeight.Bold,
                             color = RuningaColors.Primary
@@ -112,7 +112,7 @@ class WithdrawScreen : Screen {
                 OutlinedTextField(
                     value = state.amount,
                     onValueChange = { viewModel.setAmount(it) },
-                    label = { Text("Amount (Rc)") },
+                    label = { Text("Amount (Kr)") },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     isError = state.error?.contains("amount", ignoreCase = true) == true,
@@ -128,7 +128,7 @@ class WithdrawScreen : Screen {
                             val amount = state.amount.toDoubleOrNull()
                             if (amount != null && amount > 0) {
                                 Text(
-                                    "Available: ${state.availableBalance} Rc",
+                                    "Available: ${state.availableBalance} Kr",
                                     color = if (amount <= state.availableBalance) RuningaColors.Success else RuningaColors.Error,
                                     fontSize = 12.sp
                                 )

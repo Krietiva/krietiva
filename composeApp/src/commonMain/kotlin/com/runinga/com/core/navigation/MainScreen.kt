@@ -142,7 +142,6 @@ private fun RuningaBottomBar(onCreateClick: () -> Unit, showFAB: Boolean) {
         contentColor = RuningaColors.OnSurface,
     ) {
         TabItem(HomeTab)
-        TabItem(DripsTab)
         TabItem(ExploreTab)
         
         // Smart FAB: appears/disappears based on context

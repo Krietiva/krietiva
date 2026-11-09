@@ -54,7 +54,7 @@ class WalletPinScreen(private val isSetup: Boolean = false) : Screen {
                 )
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(
-                    text = "Protect your Rc and Fiat balances.",
+                    text = "Protect your Kr and Fiat balances.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color.White.copy(alpha = 0.6f)
                 )

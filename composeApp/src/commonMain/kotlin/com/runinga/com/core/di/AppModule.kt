@@ -70,7 +70,6 @@ val appModules: List<Module>
         exploreModule,
         com.runinga.feature.chat.di.chatModule,
         com.runinga.feature.stories.di.storiesModule,
-        com.runinga.feature.chama.di.chamaModule,
         com.runinga.feature.sponsored.di.sponsoredModule,
         marketplaceModule,
     )

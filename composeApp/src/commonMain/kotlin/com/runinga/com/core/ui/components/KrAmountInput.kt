@@ -1,4 +1,4 @@
-﻿package com.runinga.com.core.ui.components
+package com.runinga.com.core.ui.components
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -62,7 +62,7 @@ fun RcAmountInput(
 
     val krAmount by remember(fiatAmount, exchangeRate) {
         derivedStateOf {
-            RcCurrencyFormatter.fiatToKr(fiatAmount, exchangeRate, applyMargin)
+            KrCurrencyFormatter.fiatToKr(fiatAmount, exchangeRate, applyMargin)
         }
     }
 

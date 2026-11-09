@@ -39,12 +39,12 @@ object WithdrawalSecurity {
         
         // Check minimum amount
         if (requestedAmount < minAmount) {
-            return ValidationResult(false, "Minimum withdrawal amount is $minAmount Rc")
+            return ValidationResult(false, "Minimum withdrawal amount is $minAmount Kr")
         }
         
         // Check maximum amount
         if (requestedAmount > maxAmount) {
-            return ValidationResult(false, "Maximum withdrawal amount is $maxAmount Rc")
+            return ValidationResult(false, "Maximum withdrawal amount is $maxAmount Kr")
         }
         
         // Check if amount is a valid number (not NaN or Infinity)
@@ -56,7 +56,7 @@ object WithdrawalSecurity {
         if (requestedAmount > availableBalance) {
             return ValidationResult(
                 false, 
-                "Insufficient balance. Available: $availableBalance Rc, Requested: $requestedAmount Rc"
+                "Insufficient balance. Available: $availableBalance Kr, Requested: $requestedAmount Kr"
             )
         }
         

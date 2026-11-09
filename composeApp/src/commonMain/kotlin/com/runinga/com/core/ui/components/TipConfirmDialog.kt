@@ -1,4 +1,4 @@
-﻿package com.runinga.com.core.ui.components
+package com.runinga.com.core.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -69,7 +69,7 @@ fun TipConfirmDialog(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = RcCurrencyFormatter.formatKr(krAmount),
+                    text = KrCurrencyFormatter.formatKr(krAmount),
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
                     color = RuningaColors.KrGold

@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.analytics.presentation.screen
+package com.runinga.feature.analytics.presentation.screen
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -122,7 +122,7 @@ class AnalyticsScreen : Screen {
                                 Text("Net Earnings", fontWeight = FontWeight.Bold, fontSize = 16.sp)
                                 Spacer(Modifier.height(8.dp))
                                 Text(
-                                    RcCurrencyFormatter.formatKr(analytics.totals.krEarned - analytics.totals.krSpent),
+                                    KrCurrencyFormatter.formatKr(analytics.totals.krEarned - analytics.totals.krSpent),
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 28.sp,
                                     color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -216,7 +216,7 @@ class AnalyticsScreen : Screen {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text("Earnings Breakdown", fontWeight = FontWeight.Bold, fontSize = 16.sp)
                 Spacer(Modifier.height(12.dp))
-                items.sortedByDescending { it.totalRc }.forEach { item ->
+                items.sortedByDescending { it.totalKr }.forEach { item ->
                     Row(
                         modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -227,7 +227,7 @@ class AnalyticsScreen : Screen {
                             Text("${item.count} transactions", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Text(
-                            RcCurrencyFormatter.formatKr(item.totalKr),
+                            KrCurrencyFormatter.formatKr(item.totalKr),
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary
                         )

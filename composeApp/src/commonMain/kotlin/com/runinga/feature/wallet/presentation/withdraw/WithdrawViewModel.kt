@@ -416,7 +416,7 @@ class WithdrawViewModel(
                 
                 if (amount > currentBalance) {
                     _state.value = state.copy(
-                        error = "Insufficient balance. Available: $currentBalance Rc, Requested: $amount Rc",
+                        error = "Insufficient balance. Available: $currentBalance Kr, Requested: $amount Kr",
                         availableBalance = currentBalance
                     )
                     return false

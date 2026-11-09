@@ -34,7 +34,7 @@ object IosUploadProcessor : KoinComponent {
                                 videoUrl = result.data,
                                 caption = caption,
                                 isLocked = isLocked,
-                                unlockAmountRc = unlockAmountKr
+                                unlockAmountKr = unlockAmountKr
                             )
                             if (createResult is NetworkResult.Success) {
                                 println("IosUploadProcessor: Short uploaded successfully!")
@@ -76,7 +76,7 @@ object IosUploadProcessor : KoinComponent {
                                 caption = caption,
                                 imageUrls = listOf(result.data),
                                 isLocked = isLocked,
-                                unlockAmountRc = unlockAmountKr
+                                unlockAmountKr = unlockAmountKr
                             )
                             if (createResult is NetworkResult.Success) {
                                 println("IosUploadProcessor: Drip uploaded successfully!")

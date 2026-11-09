@@ -47,9 +47,9 @@ object RuningaColors {
     val Info = Color(0xFF0A84FF)
     val InfoContainer = Color(0xFF021A33)
 
-    // Rc Currency — Blends organically with the Yellow primary now
-    val RcGold = Color(0xFFFFD700) 
-    val RcGoldDim = Color(0xFFCCAA00)
+    // Kr Currency — Blends organically with the Yellow primary now
+    val KrGold = Color(0xFFFFD700) 
+    val KrGoldDim = Color(0xFFCCAA00)
 
     // Overlay
     val Scrim = Color(0x99000000)

@@ -2,22 +2,22 @@
 
 import kotlin.math.roundToInt
 
-object RcCurrencyFormatter {
+object KrCurrencyFormatter {
     /**
-     * Formats a Rc amount: Rc. 500, Rc. 0.50, Rc. 1
+     * Formats a Kr amount: Kr. 500, Kr. 0.50, Kr. 1
      * Always: symbol DOT SPACE amount
      */
     fun formatKr(amount: Double): String {
         return if (amount == amount.toLong().toDouble()) {
-            "Rc. ${amount.toLong()}"
+            "Kr. ${amount.toLong()}"
         } else {
             val rounded = (amount * 100).roundToInt() / 100.0
-            "Rc. ${rounded.toString().trimEnd('0').trimEnd('.')}"
+            "Kr. ${rounded.toString().trimEnd('0').trimEnd('.')}"
         }
     }
 
     /**
-     * Formats Rc with fiat equivalent: Rc. 500 (~KES 850)
+     * Formats Kr with fiat equivalent: Kr. 500 (~KES 850)
      */
     fun formatKrWithFiat(
         krAmount: Double,
@@ -42,13 +42,13 @@ object RcCurrencyFormatter {
     }
 
     /**
-     * Converts fiat to Rc using exchange rate with platform margin.
-     * NEW TOKENOMICS: 1 Rc = 1 KES, 1 USD = 135 KES, therefore 1 Rc = 1/135 USD
+     * Converts fiat to Kr using exchange rate with platform margin.
+     * NEW TOKENOMICS: 1 Kr = 1 KES, 1 USD = 135 KES, therefore 1 Kr = 1/135 USD
      * 
      * rate = USD to local fiat (e.g., 135 for KES)
-     * To convert fiat to Rc: fiat / rate (since 1 Rc = 1 KES and rate is KES per USD)
+     * To convert fiat to Kr: fiat / rate (since 1 Kr = 1 KES and rate is KES per USD)
      * 
-     * Buy margin (topup): User gets LESS Rc (rate increased by 4.5%)
+     * Buy margin (topup): User gets LESS Kr (rate increased by 4.5%)
      * Sell margin (withdraw): User gets LESS fiat (rate increased by 4.5%)
      */
     fun fiatToKr(fiatAmount: Double, rate: Double, applyBuyMargin: Boolean = true): Double {
@@ -62,7 +62,7 @@ object RcCurrencyFormatter {
     }
 
     /**
-     * Formats a display-only Rc conversion (no margin, for display purposes)
+     * Formats a display-only Kr conversion (no margin, for display purposes)
      */
     fun formatDisplayConversion(krAmount: Double, rate: Double, currencyCode: String): String {
         val fiatAmount = krToFiat(krAmount, rate, applySellMargin = false)
@@ -78,7 +78,7 @@ object RcCurrencyFormatter {
 
     fun formatWithPlatformFee(prizeKr: Double, currencyCode: String, rate: Double): String {
         val fee = calculatePlatformFee(prizeKr)
-        val total = prizeRc + fee
+        val total = prizeKr + fee
         return "Prize: ${formatKr(prizeKr)} + Fee: ${formatKr(fee)} = Total: ${formatKr(total)}"
     }
 

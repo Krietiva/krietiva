@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.profile.presentation.screen
+package com.runinga.feature.profile.presentation.screen
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.foundation.BorderStroke
@@ -112,7 +112,7 @@ class MilestonesScreen : Screen {
                     Column {
                         Text("Reward", style = MaterialTheme.typography.labelSmall)
                         Text(
-                            RcCurrencyFormatter.formatKr(milestone.rewardKr),
+                            KrCurrencyFormatter.formatKr(milestone.rewardKr),
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary
                         )

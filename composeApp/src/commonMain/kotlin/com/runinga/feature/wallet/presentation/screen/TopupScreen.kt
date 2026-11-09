@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.wallet.presentation.screen
+package com.runinga.feature.wallet.presentation.screen
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -144,7 +144,7 @@ class TopupScreen : Screen {
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Live Rc Preview
+                // Live Kr Preview
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(
@@ -167,7 +167,7 @@ class TopupScreen : Screen {
                             CircularProgressIndicator(modifier = Modifier.size(24.dp))
                         } else {
                             Text(
-                                text = RcCurrencyFormatter.formatKr(state.krPreview),
+                                text = KrCurrencyFormatter.formatKr(state.krPreview),
                                 fontSize = 28.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer

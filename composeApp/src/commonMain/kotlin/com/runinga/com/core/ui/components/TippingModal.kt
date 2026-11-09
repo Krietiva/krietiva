@@ -41,7 +41,7 @@ fun TippingModal(
     val exchangeRate by currencyProvider.exchangeRate.collectAsState()
     val currencyCode = currencyProvider.currencyCode
 
-    val minTipRc = 5.0 // Minimum 5 Rc = 5 KES (reasonable minimum for all currencies)
+    val minTipKr = 5.0 // Minimum 5 Kr = 5 KES (reasonable minimum for all currencies)
 
     // Quick-tip amounts in user's native fiat currency (starting from 5 in local currency)
     val quickFiatAmounts = listOf(5, 50, 500, 5000)
@@ -152,13 +152,13 @@ fun TippingModal(
                 Button(
                     onClick = {
                         when {
-                            krAmount < minTipRc -> {}
+                            krAmount < minTipKr -> {}
                             krAmount > currentBalance -> onInsufficientBalance()
                             else -> onConfirm(krAmount)
                         }
                     },
                     modifier = Modifier.fillMaxWidth().height(48.dp),
-                    enabled = krAmount >= minTipRc && krAmount <= currentBalance
+                    enabled = krAmount >= minTipKr && krAmount <= currentBalance
                 ) {
                     Text("Send ${KrCurrencyFormatter.formatKr(krAmount)} Tip", fontWeight = FontWeight.Bold)
                 }

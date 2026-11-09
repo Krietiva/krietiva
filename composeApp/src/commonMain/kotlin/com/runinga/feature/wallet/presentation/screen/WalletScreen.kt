@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.wallet.presentation.screen
+package com.runinga.feature.wallet.presentation.screen
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -157,9 +157,9 @@ class WalletScreen : Screen {
                                         
                                         Spacer(modifier = Modifier.height(12.dp))
                                         
-                                        // Golden Rc Amount
+                                        // Golden Kr Amount
                                         Text(
-                                            text = if (isBalanceHidden) "Rc ****" else RcCurrencyFormatter.formatKr(currentState.balance.krBalance),
+                                            text = if (isBalanceHidden) "Kr ****" else KrCurrencyFormatter.formatKr(currentState.balance.krBalance),
                                             style = MaterialTheme.typography.displayMedium,
                                             color = RuningaColors.KrGold
                                         )
@@ -167,7 +167,7 @@ class WalletScreen : Screen {
                                         
                                         // Real-time fiat equivalent based on detected location
                                         Text(
-                                            text = if (isBalanceHidden) "~ $**.**" else "~ " + RcCurrencyFormatter.formatFiat(
+                                            text = if (isBalanceHidden) "~ $**.**" else "~ " + KrCurrencyFormatter.formatFiat(
                                                 currentState.balance.fiatEquivalent,
                                                 currentState.balance.currency
                                             ),
@@ -302,7 +302,7 @@ class WalletScreen : Screen {
             
             Column(horizontalAlignment = Alignment.End) {
                 Text(
-                    text = (if (isPositive) "+" else "-") + RcCurrencyFormatter.formatKr(transaction.amountKr),
+                    text = (if (isPositive) "+" else "-") + KrCurrencyFormatter.formatKr(transaction.amountKr),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = if (isPositive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface

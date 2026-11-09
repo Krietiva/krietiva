@@ -41,7 +41,7 @@ class UploadWorker(
         val filePath = inputData.getString("FILE_PATH") ?: return@withContext Result.failure()
         val caption = inputData.getString("CAPTION") ?: ""
         val isLocked = inputData.getBoolean("IS_LOCKED", false)
-        val unlockAmountRc = if (inputData.keyValueMap.containsKey("UNLOCK_AMOUNT_KR")) {
+        val unlockAmountKr = if (inputData.keyValueMap.containsKey("UNLOCK_AMOUNT_KR")) {
             inputData.getDouble("UNLOCK_AMOUNT_KR", 0.0)
         } else null
         
@@ -60,7 +60,7 @@ class UploadWorker(
                                 videoUrl = result.data,
                                 caption = caption,
                                 isLocked = isLocked,
-                                unlockAmountRc = unlockAmountKr
+                                unlockAmountKr = unlockAmountKr
                             )
                             if (createResult is NetworkResult.Success) {
                                 updateProgress(type, 100, "Upload complete!")
@@ -111,7 +111,7 @@ class UploadWorker(
                                 caption = caption,
                                 imageUrls = listOf(result.data),
                                 isLocked = isLocked,
-                                unlockAmountRc = unlockAmountKr
+                                unlockAmountKr = unlockAmountKr
                             )
                             if (createResult is NetworkResult.Success) {
                                 updateProgress(type, 100, "Upload complete!")

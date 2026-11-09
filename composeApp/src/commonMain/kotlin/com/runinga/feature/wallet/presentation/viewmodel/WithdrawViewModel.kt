@@ -103,8 +103,8 @@ class WithdrawViewModel(
             rateLimitInfo = RateLimitInfo(
                 withdrawalsToday = stats.withdrawalsLastDay,
                 remainingWithdrawalsToday = stats.remainingWithdrawalsToday,
-                amountTodayRc = stats.amountLastDayKr,
-                remainingAmountTodayRc = stats.remainingAmountTodayKr
+                amountTodayKr = stats.amountLastDayKr,
+                remainingAmountTodayKr = stats.remainingAmountTodayKr
             )
         )
     }
@@ -141,7 +141,7 @@ class WithdrawViewModel(
             return
         }
 
-        // Sell rate: how much Rc to get this fiat
+        // Sell rate: how much Kr to get this fiat
         val krNeeded = (fiatAmount ?: 0.0) / rate.sellRate
         _state.value = _state.value.copy(krCost = krNeeded)
     }
@@ -244,7 +244,7 @@ class WithdrawViewModel(
                     val multiSigResult = multiSigManager.createPendingTransaction(
                         transactionId = transactionId,
                         userId = userId,
-                        amountRc = krAmount,
+                        amountKr = krAmount,
                         provider = provider,
                         accountDetails = mapOf("account" to account)
                     )
@@ -269,7 +269,7 @@ class WithdrawViewModel(
                 // Step 3: Biometric authentication
                 val biometricResult = biometricAuthenticator.authenticateForTransaction(
                     title = "Confirm Withdrawal",
-                    subtitle = "Withdraw ${krAmount.toInt()} Rc",
+                    subtitle = "Withdraw ${krAmount.toInt()} Kr",
                     description = "Authenticate to complete withdrawal to $account"
                 )
                 

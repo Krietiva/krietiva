@@ -1053,7 +1053,7 @@ class CreateContestViewModel(
         println("   Wallet balance (Rc): ${currentState.walletBalance}")
         
         if (currentState.walletBalance < totalCostKr) {
-            val errorMsg = "Insufficient Rc balance. You need ${formatKr(totalCostKr)} but only have ${formatKr(currentState.walletBalance)}. Please top up your wallet."
+            val errorMsg = "Insufficient Kr balance. You need ${formatKr(totalCostKr)} but only have ${formatKr(currentState.walletBalance)}. Please top up your wallet."
             println("   ❌ $errorMsg")
             _state.value = currentState.copy(
                 insufficientBalance = true,

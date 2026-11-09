@@ -120,7 +120,7 @@ class WalletRepositoryImpl(
                     id = dto.id,
                     userId = dto.userId,
                     type = parseTransactionType(dto.type),
-                    amountRc = dto.amountKr,
+                    amountKr = dto.amountKr,
                     amountFiat = dto.amountFiat,
                     currency = dto.currency,
                     provider = dto.provider,

@@ -27,7 +27,7 @@ class AnalyticsRepositoryImpl(
                     admiring = dto.currentFollowers.admiring
                 ),
                 earningsBreakdown = dto.earningsBreakdown.map {
-                    EarningsBreakdownItem(type = it.type, totalRc = it.totalKr, count = it.count)
+                    EarningsBreakdownItem(type = it.type, totalKr = it.totalKr, count = it.count)
                 },
                 dailyStats = dto.dailyStats.map {
                     DailyStat(

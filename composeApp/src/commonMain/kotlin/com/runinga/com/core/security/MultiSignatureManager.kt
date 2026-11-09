@@ -70,7 +70,7 @@ class MultiSignatureManager {
      * Check if transaction requires multi-signature approval
      */
     fun requiresMultiSignature(amountKr: Double): Boolean {
-        return amountRc >= config.highValueThresholdKr
+        return amountKr >= config.highValueThresholdKr
     }
     
     /**
@@ -78,8 +78,8 @@ class MultiSignatureManager {
      */
     fun getRequiredSignatures(amountKr: Double): Int {
         return when {
-            amountRc >= config.criticalValueThresholdRc -> config.requiredSignaturesCritical
-            amountRc >= config.highValueThresholdRc -> config.requiredSignaturesHigh
+            amountKr >= config.criticalValueThresholdKr -> config.requiredSignaturesCritical
+            amountKr >= config.highValueThresholdKr -> config.requiredSignaturesHigh
             else -> 1
         }
     }
@@ -104,7 +104,7 @@ class MultiSignatureManager {
         val pending = PendingTransaction(
             transactionId = transactionId,
             userId = userId,
-            amountRc = amountKr,
+            amountKr = amountKr,
             provider = provider,
             accountDetails = accountDetails,
             createdAt = Clock.System.now(),
@@ -218,8 +218,8 @@ class MultiSignatureManager {
     suspend fun getStats(): MultiSigStats = mutex.withLock {
         MultiSigStats(
             pendingCount = pendingTransactions.size,
-            highValueThresholdRc = config.highValueThresholdKr,
-            criticalValueThresholdRc = config.criticalValueThresholdKr
+            highValueThresholdKr = config.highValueThresholdKr,
+            criticalValueThresholdKr = config.criticalValueThresholdKr
         )
     }
     

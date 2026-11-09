@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.wallet.presentation.screen
+package com.runinga.feature.wallet.presentation.screen
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 
@@ -73,7 +73,7 @@ class WithdrawScreen : Screen {
                     ) {
                         Text("Available Balance", style = MaterialTheme.typography.bodyMedium)
                         Text(
-                            RcCurrencyFormatter.formatKr(state.krBalance),
+                            KrCurrencyFormatter.formatKr(state.krBalance),
                             fontWeight = FontWeight.Bold,
                             fontSize = 18.sp
                         )
@@ -166,7 +166,7 @@ class WithdrawScreen : Screen {
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Rc Cost Preview
+                // Kr Cost Preview
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(
@@ -189,7 +189,7 @@ class WithdrawScreen : Screen {
                             CircularProgressIndicator(modifier = Modifier.size(24.dp))
                         } else {
                             Text(
-                                text = RcCurrencyFormatter.formatKr(state.krCost),
+                                text = KrCurrencyFormatter.formatKr(state.krCost),
                                 fontSize = 28.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = if (viewModel.hasSufficientBalance()) MaterialTheme.colorScheme.onSecondaryContainer
@@ -210,7 +210,7 @@ class WithdrawScreen : Screen {
                         )
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            "Insufficient Rc balance",
+                            "Insufficient Kr balance",
                             color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.bodySmall
                         )
