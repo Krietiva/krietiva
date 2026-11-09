@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.profile.data.local
+package com.runinga.feature.profile.data.local
 
 import com.runinga.com.core.security.DatabaseEncryption
 import com.runinga.com.core.security.DataIntegrityChecker

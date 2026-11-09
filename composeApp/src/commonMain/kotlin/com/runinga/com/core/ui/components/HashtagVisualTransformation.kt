@@ -1,4 +1,4 @@
-﻿package com.runinga.com.core.ui.components
+package com.runinga.com.core.ui.components
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.AnnotatedString

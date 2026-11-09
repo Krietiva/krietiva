@@ -1,4 +1,4 @@
-﻿package com.runinga.com.core.security
+package com.runinga.com.core.security
 
 interface TokenManager {
     suspend fun saveAccessToken(token: String)

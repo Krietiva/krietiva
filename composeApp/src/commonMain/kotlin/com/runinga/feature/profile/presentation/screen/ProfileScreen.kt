@@ -1,8 +1,8 @@
-﻿package com.runinga.feature.profile.presentation.screen
+package com.runinga.feature.profile.presentation.screen
 
 import org.jetbrains.compose.resources.painterResource
-import runinga.composeapp.generated.resources.Res
-import runinga.composeapp.generated.resources.*
+import krieta.composeapp.generated.resources.Res
+import krieta.composeapp.generated.resources.*
 import cafe.adriel.voyager.core.screen.Screen
 import coil3.compose.AsyncImage
 import androidx.compose.ui.layout.ContentScale

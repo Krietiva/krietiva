@@ -1,4 +1,4 @@
-﻿package com.runinga.com.core.security
+package com.runinga.com.core.security
 
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock

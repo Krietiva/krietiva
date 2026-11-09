@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.shop.presentation.viewmodel
+package com.runinga.feature.shop.presentation.viewmodel
 import com.runinga.com.core.util.SafeConversion
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
@@ -262,7 +262,7 @@ class CreateListingViewModel(
     fun onPriceChange(v: String) {
         val cleanValue = v.replace(",", "")
         _state.value = _state.value.copy(
-            priceRc = cleanValue, 
+            priceKr = cleanValue, 
             error = null,
             // Clear wholesale when retail is set
             wholesalePrice = "",
@@ -278,7 +278,7 @@ class CreateListingViewModel(
             wholesalePrice = cleanValue, 
             error = null,
             // Clear retail when wholesale is set
-            priceRc = "",
+            priceKr = "",
             bargainEnabled = false,
             bargainMinPrice = ""
         )
@@ -502,8 +502,8 @@ class CreateListingViewModel(
             return
         }
 
-        // Convert prices to Rc for backend
-        val priceInRc = if (hasRetailPrice) {
+        // Convert prices to Kr for backend
+        val priceInKr = if (hasRetailPrice) {
             val localPrice = SafeConversion.toDoubleOrDefaultWithValidation(s.priceKr, "productPrice", 0.0, defaultValue = 0.0) ?: 0.0
             convertLocalToKr(localPrice)
         } else {
@@ -511,12 +511,12 @@ class CreateListingViewModel(
             convertLocalToKr(wholesaleLocalPrice)
         }
         
-        val wholesalePriceInRc = if (s.wholesalePrice.isNotBlank()) {
+        val wholesalePriceInKr = if (s.wholesalePrice.isNotBlank()) {
             val wholesaleLocalPrice = SafeConversion.toDoubleOrDefaultWithValidation(s.wholesalePrice, "wholesalePrice", 0.0, defaultValue = null)
             if (wholesaleLocalPrice != null) convertLocalToKr(wholesaleLocalPrice) else null
         } else null
         
-        val bargainMinPriceInRc = if (s.bargainMinPrice.isNotBlank()) {
+        val bargainMinPriceInKr = if (s.bargainMinPrice.isNotBlank()) {
             val bargainLocalPrice = SafeConversion.toDoubleOrDefaultWithValidation(s.bargainMinPrice, "bargainMinPrice", 0.0, defaultValue = null)
             if (bargainLocalPrice != null) convertLocalToKr(bargainLocalPrice) else null
         } else null
@@ -532,7 +532,7 @@ class CreateListingViewModel(
                 title = s.title,
                 description = s.description,
                 imageUrls = s.imageUrls,
-                priceRc = priceInKr,
+                priceKr = priceInKr,
                 wholesalePrice = wholesalePriceInKr,
                 wholesaleMinQty = if (s.wholesaleMinQty.isNotBlank()) s.wholesaleMinQty.toIntOrNull() else null,
                 bargainEnabled = s.bargainEnabled,

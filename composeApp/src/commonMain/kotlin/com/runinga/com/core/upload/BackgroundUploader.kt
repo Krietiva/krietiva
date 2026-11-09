@@ -1,11 +1,11 @@
-﻿package com.runinga.com.core.upload
+package com.runinga.com.core.upload
 
 import io.github.vinceglb.filekit.core.PlatformFile
 
 enum class UploadType {
     SHORT,
+    POST,
     CONTEST,
-    DRIP,
     STORY
 }
 

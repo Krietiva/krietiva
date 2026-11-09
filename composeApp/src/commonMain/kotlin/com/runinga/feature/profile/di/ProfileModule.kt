@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.profile.di
+package com.runinga.feature.profile.di
 
 import com.runinga.feature.profile.data.local.ProfileLocalDataSource
 import com.runinga.feature.profile.data.local.SecureProfileLocalDataSource

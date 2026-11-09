@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.profile.data.remote
+package com.runinga.feature.profile.data.remote
 
 import com.runinga.com.core.network.NetworkResult
 import io.ktor.client.*

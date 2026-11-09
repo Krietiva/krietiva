@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.comments.data.remote
+package com.runinga.feature.comments.data.remote
 
 import com.runinga.com.core.network.ApiConstants
 import io.ktor.client.HttpClient

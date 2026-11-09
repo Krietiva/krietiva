@@ -1,4 +1,4 @@
-﻿package com.runinga.com.core.network
+package com.runinga.com.core.network
 
 import com.runinga.com.core.security.AppConfig
 
@@ -78,11 +78,6 @@ object ApiConstants {
     // Stories
     const val STORIES = "$API_VERSION/stories"
 
-    // Chama
-    const val CHAMAS = "$API_VERSION/chamas"
-    const val CHAMAS_DISCOVER = "$API_VERSION/chamas/discover"
-    const val CHAMAS_DEFAULTERS = "$API_VERSION/chamas/defaulters"
-
     // Cloudinary folder paths
     object CloudinaryFolders {
         const val PROFILE_PHOTO = "Runinga/Profile/Images"
@@ -93,11 +88,10 @@ object ApiConstants {
         const val STORIES_VIDEO = "Runinga/Stories/Videos"
         const val CONTESTS_PHOTO = "Runinga/Contests/Images"
         const val CONTESTS_VIDEO = "Runinga/Contests/Videos"
-        const val FEED_PHOTO = "Runinga/Drips/Images"
+        const val FEED_PHOTO = "Runinga/Feed/Images"
         const val SHOP_PHOTO = "Runinga/Shop/Images"
         const val CHAT_PHOTO = "Runinga/Chats/Images"
         const val CHAT_VIDEO = "Runinga/Chats/Videos"
         const val CHAT_AUDIO = "Runinga/Chats/Audio"
-        const val CHAMA_RECEIPTS = "Runinga/Chama/Receipts"
     }
 }

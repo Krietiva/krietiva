@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.chat.di
+package com.runinga.feature.chat.di
 
 import com.runinga.com.core.network.ApiConstants
 import com.runinga.feature.chat.data.local.ChatLocalDataSource

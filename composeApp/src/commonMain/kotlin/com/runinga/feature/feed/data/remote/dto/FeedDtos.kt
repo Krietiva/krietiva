@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.feed.data.remote.dto
+package com.runinga.feature.feed.data.remote.dto
 
 import kotlinx.serialization.Serializable
 

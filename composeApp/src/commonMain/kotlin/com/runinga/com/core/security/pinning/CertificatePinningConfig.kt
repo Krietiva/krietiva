@@ -1,4 +1,4 @@
-﻿package com.runinga.com.core.security.pinning
+package com.runinga.com.core.security.pinning
 
 /**
  * Certificate Pinning Configuration

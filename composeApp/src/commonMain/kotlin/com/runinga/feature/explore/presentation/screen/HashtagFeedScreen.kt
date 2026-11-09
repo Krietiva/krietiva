@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.explore.presentation.screen
+package com.runinga.feature.explore.presentation.screen
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.foundation.BorderStroke
@@ -26,8 +26,8 @@ import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import com.runinga.com.core.theme.RuningaColors
 import org.jetbrains.compose.resources.painterResource
-import runinga.composeapp.generated.resources.Res
-import runinga.composeapp.generated.resources.*
+import krieta.composeapp.generated.resources.Res
+import krieta.composeapp.generated.resources.*
 import io.ktor.client.*
 import io.ktor.client.call.*
 import io.ktor.client.request.*
@@ -177,7 +177,7 @@ class HashtagFeedScreen(private val hashtag: String) : Screen {
                     Tab(
                         selected = selectedTab == 1,
                         onClick = { selectedTab = 1 },
-                        text = { Text("Drips") }
+                        text = { Text("Posts") }
                     )
                 }
                 

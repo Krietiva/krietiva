@@ -1,4 +1,4 @@
-﻿package com.runinga.com.core.security
+package com.runinga.com.core.security
 
 /**
  * Biometric authentication interface for transaction-level security

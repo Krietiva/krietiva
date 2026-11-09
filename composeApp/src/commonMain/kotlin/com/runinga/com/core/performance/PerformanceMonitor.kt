@@ -1,4 +1,4 @@
-﻿package com.runinga.com.core.performance
+package com.runinga.com.core.performance
 
 import androidx.compose.runtime.*
 import com.runinga.com.core.util.currentTimeMillis

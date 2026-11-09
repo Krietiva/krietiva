@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.contests.domain.repository
+package com.runinga.feature.contests.domain.repository
 
 import com.runinga.com.core.network.NetworkResult
 import com.runinga.feature.contests.domain.model.Contest

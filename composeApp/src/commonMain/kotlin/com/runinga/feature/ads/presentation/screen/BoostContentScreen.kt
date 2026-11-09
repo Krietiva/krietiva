@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.ads.presentation.screen
+package com.runinga.feature.ads.presentation.screen
 
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -97,7 +97,7 @@ class BoostContentScreen : Screen {
                                 selectedContentType = "POST"
                                 selectedContent = null
                             },
-                            label = { Text("Drips") },
+                            label = { Text("Posts") },
                             leadingIcon = { Icon(Icons.Default.Image, null) }
                         )
                         FilterChip(

@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.contests.presentation.screen
+package com.runinga.feature.contests.presentation.screen
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.foundation.BorderStroke
@@ -6,8 +6,8 @@ import androidx.compose.foundation.shape.CircleShape
 
 
 import org.jetbrains.compose.resources.painterResource
-import runinga.composeapp.generated.resources.Res
-import runinga.composeapp.generated.resources.*
+import krieta.composeapp.generated.resources.Res
+import krieta.composeapp.generated.resources.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -85,7 +85,7 @@ data class SubmitContestScreen(val contestId: String) : Screen {
                         ContestInfoCard(
                             title = contest.title,
                             coverUrl = contest.coverMediaUrl,
-                            prizeRc = contest.prizeKr
+                            prizeKr = contest.prizeKr
                         )
                     }
                 }

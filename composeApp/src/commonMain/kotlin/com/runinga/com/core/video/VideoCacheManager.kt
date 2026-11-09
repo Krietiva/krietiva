@@ -1,4 +1,4 @@
-﻿package com.runinga.com.core.video
+package com.runinga.com.core.video
 
 import com.runinga.com.core.util.currentTimeMillis
 import kotlinx.coroutines.CoroutineScope

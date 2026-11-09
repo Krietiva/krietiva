@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.shorts.data.local
+package com.runinga.feature.shorts.data.local
 
 import com.runinga.db.RuningaDatabase
 import com.runinga.feature.shorts.domain.model.Short

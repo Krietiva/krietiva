@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.shorts.presentation.viewmodel
+package com.runinga.feature.shorts.presentation.viewmodel
 
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
@@ -48,11 +48,11 @@ class CreateShortViewModel(
         // Convert to Rc if valid number and exchange rate available
         val priceDouble = priceLocal.toDoubleOrNull()
         if (priceDouble != null && priceDouble > 0 && exchangeRate != null && exchangeRate > 0) {
-            // Convert local currency to Rc: Rc = localAmount / exchangeRate
+            // Convert local currency to Kr: Kr = localAmount / exchangeRate
             val krAmount = priceDouble / exchangeRate
-            _state.value = _state.value.copy(unlockPriceRc = krAmount)
+            _state.value = _state.value.copy(unlockPriceKr = krAmount)
         } else {
-            _state.value = _state.value.copy(unlockPriceRc = null)
+            _state.value = _state.value.copy(unlockPriceKr = null)
         }
     }
 
@@ -63,7 +63,7 @@ class CreateShortViewModel(
             return
         }
 
-        if (currentState.isLocked && currentState.unlockPriceRc == null) {
+        if (currentState.isLocked && currentState.unlockPriceKr == null) {
             _state.value = currentState.copy(error = "Please enter a valid unlock price")
             return
         }
@@ -78,7 +78,7 @@ class CreateShortViewModel(
                     filePath = filePath,
                     caption = currentState.caption,
                     isLocked = currentState.isLocked,
-                    unlockAmountRc = currentState.unlockPriceKr
+                    unlockAmountKr = currentState.unlockPriceKr
                 )
                 
                 _state.value = _state.value.copy(isPosting = false, success = true)

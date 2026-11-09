@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.contests.domain.validation
+package com.runinga.feature.contests.domain.validation
 
 import com.runinga.feature.contests.domain.model.Contest
 import com.runinga.feature.contests.domain.model.ParticipationType

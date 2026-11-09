@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.wallet.presentation.viewmodel
+package com.runinga.feature.wallet.presentation.viewmodel
 
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope

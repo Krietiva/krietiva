@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.ads.presentation.component
+package com.runinga.feature.ads.presentation.component
 
 /**
  * DEPRECATED: Replaced by SponsoredContentManager

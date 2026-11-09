@@ -1,8 +1,8 @@
-﻿package com.runinga.feature.marketplace.presentation.screen
+package com.runinga.feature.marketplace.presentation.screen
 
 import org.jetbrains.compose.resources.painterResource
-import runinga.composeapp.generated.resources.Res
-import runinga.composeapp.generated.resources.*
+import krieta.composeapp.generated.resources.Res
+import krieta.composeapp.generated.resources.*
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding

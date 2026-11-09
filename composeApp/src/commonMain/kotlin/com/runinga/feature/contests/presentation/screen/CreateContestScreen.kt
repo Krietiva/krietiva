@@ -1,10 +1,10 @@
-﻿package com.runinga.feature.contests.presentation.screen
+package com.runinga.feature.contests.presentation.screen
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 
 import org.jetbrains.compose.resources.painterResource
-import runinga.composeapp.generated.resources.Res
-import runinga.composeapp.generated.resources.*
+import krieta.composeapp.generated.resources.Res
+import krieta.composeapp.generated.resources.*
 /**
  * CreateContestScreen - Contest Creation Wizard
  * 

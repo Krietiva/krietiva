@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.contests.presentation.viewmodel
+package com.runinga.feature.contests.presentation.viewmodel
 
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
@@ -971,7 +971,7 @@ class CreateContestViewModel(
     }
     
     // Legacy update functions (kept for backward compatibility)
-    fun updatePrizeKr(v: String) { _state.value = _state.value.copy(prizeRc = v) }
+    fun updatePrizeKr(v: String) { _state.value = _state.value.copy(prizeKr = v) }
     fun updateCategory(v: String) { _state.value = _state.value.copy(category = v) }
 
     fun post() {
@@ -1046,11 +1046,11 @@ class CreateContestViewModel(
         
         // Check wallet balance before publishing
         val totalPrize = currentState.totalPrizePool
-        val totalCostRc = convertToKr(totalPrize, applyMargin = false)
+        val totalCostKr = convertToKr(totalPrize, applyMargin = false)
         
         println("   Total prize (fiat): $totalPrize")
-        println("   Total cost (Rc): $totalCostKr")
-        println("   Wallet balance (Rc): ${currentState.walletBalance}")
+        println("   Total cost (Kr): $totalCostKr")
+        println("   Wallet balance (Kr): ${currentState.walletBalance}")
         
         if (currentState.walletBalance < totalCostKr) {
             val errorMsg = "Insufficient Kr balance. You need ${formatKr(totalCostKr)} but only have ${formatKr(currentState.walletBalance)}. Please top up your wallet."
@@ -1121,7 +1121,7 @@ class CreateContestViewModel(
                     description = currentState.description,
                     mediaType = currentState.mediaType,
                     category = currentState.category,
-                    prizeTotalRc = convertToKr(totalPrize, applyMargin = false), // Convert total prize pool to Rc
+                    prizeTotalKr = convertToKr(totalPrize, applyMargin = false), // Convert total prize pool to Kr
                     requiredActions = requiredActions,
                     maxWinners = currentState.winnerSlots,
                     prizeDistribution = prizeDistribution,

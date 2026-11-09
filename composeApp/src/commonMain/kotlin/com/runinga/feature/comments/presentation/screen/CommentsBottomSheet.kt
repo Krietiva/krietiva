@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.comments.presentation.screen
+package com.runinga.feature.comments.presentation.screen
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -24,8 +24,8 @@ import com.runinga.feature.comments.domain.model.CommentSortType
 import com.runinga.feature.comments.presentation.viewmodel.CommentsViewModel
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
-import runinga.composeapp.generated.resources.Res
-import runinga.composeapp.generated.resources.*
+import krieta.composeapp.generated.resources.Res
+import krieta.composeapp.generated.resources.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.shorts.domain.model
+package com.runinga.feature.shorts.domain.model
 
 data class ShortCreator(
     val id: String,

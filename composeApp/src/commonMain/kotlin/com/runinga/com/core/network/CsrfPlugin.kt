@@ -1,4 +1,4 @@
-﻿package com.runinga.com.core.network
+package com.runinga.com.core.network
 
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.api.createClientPlugin

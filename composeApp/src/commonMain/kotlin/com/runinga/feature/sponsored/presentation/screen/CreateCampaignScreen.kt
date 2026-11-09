@@ -1,11 +1,11 @@
-﻿package com.runinga.feature.sponsored.presentation.screen
+package com.runinga.feature.sponsored.presentation.screen
 import com.runinga.com.core.util.SafeConversion
 import com.runinga.com.core.util.currentTimeMillis
 import com.runinga.com.core.util.formatString
 import androidx.compose.foundation.shape.CircleShape
 import org.jetbrains.compose.resources.painterResource
-import runinga.composeapp.generated.resources.Res
-import runinga.composeapp.generated.resources.*
+import krieta.composeapp.generated.resources.Res
+import krieta.composeapp.generated.resources.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -51,12 +51,12 @@ class CreateCampaignScreen : Screen {
         var errorMessage by remember { mutableStateOf<String?>(null) }
         
         // Calculate KR values in real-time
-        val budgetRc = remember(budgetFiat, exchangeRate) {
+        val budgetKr = remember(budgetFiat, exchangeRate) {
             budgetFiat.toDoubleOrNull()?.let { 
                 com.runinga.com.core.util.KrCurrencyFormatter.fiatToKr(it, exchangeRate?.baseRate ?: 0.0) 
             } ?: 0.0
         }
-        val bidAmountRc = remember(bidAmountFiat, exchangeRate) {
+        val bidAmountKr = remember(bidAmountFiat, exchangeRate) {
             bidAmountFiat.toDoubleOrNull()?.let { 
                 com.runinga.com.core.util.KrCurrencyFormatter.fiatToKr(it, exchangeRate?.baseRate ?: 0.0) 
             } ?: 0.0

@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.auth.domain.model
+package com.runinga.feature.auth.domain.model
 
 data class User(
     val id: String,

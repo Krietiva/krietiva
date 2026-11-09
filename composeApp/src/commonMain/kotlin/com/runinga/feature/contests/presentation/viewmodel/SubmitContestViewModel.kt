@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.contests.presentation.viewmodel
+package com.runinga.feature.contests.presentation.viewmodel
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf

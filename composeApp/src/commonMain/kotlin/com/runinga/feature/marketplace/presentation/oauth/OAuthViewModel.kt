@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.marketplace.presentation.oauth
+package com.runinga.feature.marketplace.presentation.oauth
 
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope

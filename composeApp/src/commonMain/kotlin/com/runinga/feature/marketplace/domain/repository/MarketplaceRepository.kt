@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.marketplace.domain.repository
+package com.runinga.feature.marketplace.domain.repository
 
 import com.runinga.com.core.network.NetworkResult
 import com.runinga.feature.marketplace.data.remote.ConnectedAccountsResponse

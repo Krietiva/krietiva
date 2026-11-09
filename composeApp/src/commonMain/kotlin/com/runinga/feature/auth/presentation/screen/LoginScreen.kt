@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.auth.presentation.screen
+package com.runinga.feature.auth.presentation.screen
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 

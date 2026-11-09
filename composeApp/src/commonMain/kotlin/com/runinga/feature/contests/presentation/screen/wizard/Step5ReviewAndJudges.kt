@@ -1,9 +1,9 @@
-﻿package com.runinga.feature.contests.presentation.screen.wizard
+package com.runinga.feature.contests.presentation.screen.wizard
 import com.runinga.com.core.util.formatString
 
 import org.jetbrains.compose.resources.painterResource
-import runinga.composeapp.generated.resources.Res
-import runinga.composeapp.generated.resources.*
+import krieta.composeapp.generated.resources.Res
+import krieta.composeapp.generated.resources.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState

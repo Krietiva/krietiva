@@ -1,4 +1,4 @@
-﻿package com.runinga.com.core.location
+package com.runinga.com.core.location
 
 object CurrencyMapper {
     private val countryToCurrency = mapOf(

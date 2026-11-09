@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.chat.data.remote
+package com.runinga.feature.chat.data.remote
 
 import com.runinga.com.core.network.ApiConstants
 import com.runinga.feature.chat.data.remote.dto.*

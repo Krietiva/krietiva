@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.ads.presentation.screen
+package com.runinga.feature.ads.presentation.screen
 
 import androidx.compose.animation.*
 import androidx.compose.foundation.*
@@ -367,10 +367,9 @@ private fun PlacementsStep(
         "CONTESTS" to "Contest Submissions",
         "DISCOVER_SHORTS" to "Discover Shorts",
         "ADMIRING_SHORTS" to "Admiring Shorts",
-        "DRIPS_FEED" to "Drips Feed",
+        "FEED" to "Feed",
         "STORIES" to "Stories",
-        "GROUP_CHATS" to "Group Chats",
-        "CHAMA_CHATS" to "Chama Chats"
+        "GROUP_CHATS" to "Group Chats"
     )
     
     LazyColumn(

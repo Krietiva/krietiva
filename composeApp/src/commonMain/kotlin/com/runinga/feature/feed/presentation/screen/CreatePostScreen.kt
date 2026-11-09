@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.feed.presentation.screen
+package com.runinga.feature.feed.presentation.screen
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.foundation.BorderStroke
@@ -6,8 +6,8 @@ import androidx.compose.foundation.shape.CircleShape
 
 
 import org.jetbrains.compose.resources.painterResource
-import runinga.composeapp.generated.resources.Res
-import runinga.composeapp.generated.resources.*
+import krieta.composeapp.generated.resources.Res
+import krieta.composeapp.generated.resources.*
 import androidx.compose.foundation.layout.*
 
 import androidx.compose.material3.*
@@ -60,7 +60,7 @@ class CreatePostScreen : Screen {
         Scaffold(
             topBar = {
                 CenterAlignedTopAppBar(
-                    title = { Text("New Drip", fontWeight = FontWeight.Bold) },
+                    title = { Text("New Post", fontWeight = FontWeight.Bold) },
                     navigationIcon = {
                         IconButton(onClick = { navigator.pop() }) {
                             Icon(painterResource(Res.drawable.ic_arrow_back), contentDescription = "Back")
@@ -145,8 +145,8 @@ class CreatePostScreen : Screen {
                                 )
                             )
 
-                            // Show Rc conversion
-                            if (state.unlockPriceRc != null) {
+                            // Show Kr conversion
+                            if (state.unlockPriceKr != null) {
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Text(
                                     "≈ ${com.runinga.com.core.util.KrCurrencyFormatter.formatKr(state.unlockPriceKr!!)}",

@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.sponsored.data.remote
+package com.runinga.feature.sponsored.data.remote
 
 import com.runinga.feature.sponsored.domain.model.*
 import io.ktor.client.*

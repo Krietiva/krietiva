@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.chat.presentation.media
+package com.runinga.feature.chat.presentation.media
 
 import androidx.compose.runtime.Composable
 

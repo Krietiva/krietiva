@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.comments.domain.repository
+package com.runinga.feature.comments.domain.repository
 
 import com.runinga.com.core.network.NetworkResult
 import com.runinga.feature.comments.domain.model.Comment

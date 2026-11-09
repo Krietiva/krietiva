@@ -1,4 +1,4 @@
-﻿package com.runinga.com.core.network
+package com.runinga.com.core.network
 
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.sync.Mutex

@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.auth.data.repository
+package com.runinga.feature.auth.data.repository
 
 import com.runinga.com.core.network.NetworkResult
 import com.runinga.com.core.network.safeApiCall

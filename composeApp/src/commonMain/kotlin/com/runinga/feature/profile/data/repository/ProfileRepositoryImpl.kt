@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.profile.data.repository
+package com.runinga.feature.profile.data.repository
 
 import com.runinga.com.core.network.NetworkResult
 import com.runinga.com.core.network.safeApiCall
@@ -162,7 +162,7 @@ class ProfileRepositoryImpl(
         description = description,
         requirementType = requirementType,
         requirementValue = requirementValue,
-        rewardRc = rewardKr,
+        rewardKr = rewardKr,
         isCompleted = isCompleted,
         completedByUsername = completedBy?.username
     )

@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.comments.di
+package com.runinga.feature.comments.di
 
 import com.runinga.feature.comments.data.remote.CommentsApi
 import com.runinga.feature.comments.data.repository.CommentsRepositoryImpl

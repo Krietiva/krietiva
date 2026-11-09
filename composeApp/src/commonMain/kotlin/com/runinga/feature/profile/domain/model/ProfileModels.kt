@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.profile.domain.model
+package com.runinga.feature.profile.domain.model
 
 data class ProfileStats(
     val admirers: Int,

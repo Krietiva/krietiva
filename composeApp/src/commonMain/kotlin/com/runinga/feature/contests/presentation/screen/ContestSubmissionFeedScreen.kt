@@ -1,8 +1,8 @@
-﻿package com.runinga.feature.contests.presentation.screen
+package com.runinga.feature.contests.presentation.screen
 
 import org.jetbrains.compose.resources.painterResource
-import runinga.composeapp.generated.resources.Res
-import runinga.composeapp.generated.resources.*
+import krieta.composeapp.generated.resources.Res
+import krieta.composeapp.generated.resources.*
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -265,7 +265,7 @@ class ContestSubmissionFeedScreen : Screen {
             // Contest banner
             ContestBanner(
                 title = "Dance Challenge",
-                prizeRc = 5000.0,
+                prizeKr = 5000.0,
                 currencyProvider = currencyProvider,
                 onJoin = onContestClick,
                 modifier = Modifier

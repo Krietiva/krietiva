@@ -1,4 +1,4 @@
-﻿package com.runinga.com.core.pagination
+package com.runinga.com.core.pagination
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

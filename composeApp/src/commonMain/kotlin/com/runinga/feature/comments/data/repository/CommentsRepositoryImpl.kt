@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.comments.data.repository
+package com.runinga.feature.comments.data.repository
 
 import com.runinga.com.core.network.NetworkResult
 import com.runinga.com.core.network.safeApiCall

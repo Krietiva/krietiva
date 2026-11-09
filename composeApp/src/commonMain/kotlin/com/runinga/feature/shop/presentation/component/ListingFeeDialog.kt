@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.shop.presentation.component
+package com.runinga.feature.shop.presentation.component
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*

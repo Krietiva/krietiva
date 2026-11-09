@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.shorts.data.remote
+package com.runinga.feature.shorts.data.remote
 
 import com.runinga.com.core.network.ApiConstants
 import com.runinga.feature.shorts.data.remote.dto.CommentsResponseDto

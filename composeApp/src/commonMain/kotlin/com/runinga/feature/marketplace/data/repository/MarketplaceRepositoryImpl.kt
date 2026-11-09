@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.marketplace.data.repository
+package com.runinga.feature.marketplace.data.repository
 
 import com.runinga.com.core.network.NetworkResult
 import com.runinga.feature.marketplace.data.remote.*
@@ -56,7 +56,7 @@ class MarketplaceRepositoryImpl(
                 type = "SPONSORED_POST",
                 targetTiers = tiers,
                 targetCategories = categories,
-                budgetRc = budget,
+                budgetKr = budget,
                 compensationPerInfluencer = budget,
                 maxInfluencers = 1,
                 contentGuidelines = requirements,

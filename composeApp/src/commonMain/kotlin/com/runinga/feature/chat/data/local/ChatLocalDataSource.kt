@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.chat.data.local
+package com.runinga.feature.chat.data.local
 
 import com.runinga.db.RuningaDatabase
 import com.runinga.feature.chat.domain.model.Chat

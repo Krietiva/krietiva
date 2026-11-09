@@ -1,4 +1,4 @@
-﻿package com.runinga.com.core.di
+package com.runinga.com.core.di
 
 import com.runinga.com.core.location.UserCurrencyProvider
 import com.runinga.com.core.network.KtorClientFactory

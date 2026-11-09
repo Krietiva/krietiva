@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.feed.data.repository
+package com.runinga.feature.feed.data.repository
 
 import com.runinga.com.core.network.NetworkResult
 import com.runinga.com.core.network.safeApiCall
@@ -8,7 +8,6 @@ import com.runinga.com.core.offline.MediaCacheManager
 import com.runinga.com.core.offline.MediaType
 import com.runinga.com.core.offline.OfflineActionQueue
 import com.runinga.com.core.util.currentTimeMillis
-import com.runinga.feature.feed.data.local.DripLocalDataSource
 import com.runinga.feature.feed.data.remote.FeedApi
 import com.runinga.feature.feed.data.remote.dto.PostDto
 import com.runinga.feature.feed.domain.model.Post
@@ -24,7 +23,6 @@ import kotlinx.coroutines.coroutineScope
 
 class FeedRepositoryImpl(
     private val api: FeedApi,
-    private val localDataSource: DripLocalDataSource,
     private val offlineQueue: OfflineActionQueue,
     private val mediaCache: MediaCacheManager
 ) : FeedRepository {
@@ -51,25 +49,17 @@ class FeedRepositoryImpl(
     }
 
     override suspend fun toggleLike(postId: String): NetworkResult<Boolean> {
-        // Update cache optimistically
-        val cachedDrip = localDataSource.getCachedDripById(postId)
-        if (cachedDrip != null) {
-            val newLikeState = !cachedDrip.isLiked
-            val newCount = if (newLikeState) cachedDrip.likesCount + 1 else cachedDrip.likesCount - 1
-            localDataSource.updateDripLike(postId, newLikeState, newCount)
-        }
-        
         return when (val result = safeApiCall { api.toggleLike(postId).liked }) {
             is NetworkResult.Success -> result
             is NetworkResult.Error -> {
                 // Queue for later if offline
                 offlineQueue.queueAction(
-                    actionType = if (cachedDrip?.isLiked == true) ActionType.UNLIKE else ActionType.LIKE,
-                    entityType = EntityType.DRIP,
+                    actionType = ActionType.LIKE,
+                    entityType = EntityType.POST,
                     entityId = postId,
                     payload = emptyMap()
                 )
-                NetworkResult.Success(cachedDrip?.isLiked?.not() ?: true)
+                NetworkResult.Success(true)
             }
             is NetworkResult.Loading -> result
         }
@@ -82,7 +72,7 @@ class FeedRepositoryImpl(
                 // Queue for later if offline
                 offlineQueue.queueAction(
                     actionType = ActionType.COMMENT,
-                    entityType = EntityType.DRIP,
+                    entityType = EntityType.POST,
                     entityId = postId,
                     payload = mapOf("text" to text)
                 )

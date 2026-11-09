@@ -1,4 +1,4 @@
-﻿package com.runinga.com.core.navigation
+package com.runinga.com.core.navigation
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -11,8 +11,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import org.jetbrains.compose.resources.painterResource
-import runinga.composeapp.generated.resources.Res
-import runinga.composeapp.generated.resources.*
+import krieta.composeapp.generated.resources.Res
+import krieta.composeapp.generated.resources.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -741,8 +741,8 @@ private fun SearchResultRow(result: SearchResult, onClick: () -> Unit) {
     }
 }
 
-// ─── NOTE: Old DripsScreen placeholder and ContestsTab removed ───
-// DripsTab now lives above. Contests accessed via Explore card.
+// ─── NOTE: Old DripsTab and ContestsTab removed ───
+// Contests accessed via Explore card.
 
 // ─── PROFILE TAB ──────────────────────────────────────────────────
 object ProfileTab : Tab {

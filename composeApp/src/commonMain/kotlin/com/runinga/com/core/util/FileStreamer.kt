@@ -1,4 +1,4 @@
-﻿package com.runinga.com.core.util
+package com.runinga.com.core.util
 
 import io.github.vinceglb.filekit.core.PlatformFile
 

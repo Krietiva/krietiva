@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.stories.presentation.components
+package com.runinga.feature.stories.presentation.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border

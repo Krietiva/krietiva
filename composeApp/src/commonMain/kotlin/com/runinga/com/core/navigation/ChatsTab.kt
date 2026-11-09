@@ -1,8 +1,8 @@
-﻿package com.runinga.com.core.navigation
+package com.runinga.com.core.navigation
 
 import org.jetbrains.compose.resources.painterResource
-import runinga.composeapp.generated.resources.Res
-import runinga.composeapp.generated.resources.*
+import krieta.composeapp.generated.resources.Res
+import krieta.composeapp.generated.resources.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 

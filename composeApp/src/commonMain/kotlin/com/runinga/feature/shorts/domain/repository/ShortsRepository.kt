@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.shorts.domain.repository
+package com.runinga.feature.shorts.domain.repository
 
 import com.runinga.com.core.network.NetworkResult
 import com.runinga.feature.shorts.domain.model.Short

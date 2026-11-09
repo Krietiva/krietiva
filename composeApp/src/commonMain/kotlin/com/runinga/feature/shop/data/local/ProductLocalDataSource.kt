@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.shop.data.local
+package com.runinga.feature.shop.data.local
 
 import com.runinga.db.RuningaDatabase
 import com.runinga.feature.shop.domain.model.Product
@@ -81,7 +81,7 @@ class ProductLocalDataSource(private val database: RuningaDatabase) {
         title = entity.title,
         description = entity.description,
         imageUrls = images,
-        priceRc = entity.price,
+        priceKr = entity.price,
         currency = entity.currency,
         category = entity.category,
         condition = entity.condition,

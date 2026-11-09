@@ -1,4 +1,4 @@
-﻿package com.runinga.com.core.theme
+package com.runinga.com.core.theme
 
 import androidx.compose.ui.graphics.Color
 

@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.stories.domain.model
+package com.runinga.feature.stories.domain.model
 
 import kotlinx.datetime.Instant
 

@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.sponsored.presentation.viewmodel
+package com.runinga.feature.sponsored.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

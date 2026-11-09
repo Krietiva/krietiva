@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.contests.presentation.screen.wizard
+package com.runinga.feature.contests.presentation.screen.wizard
 
 import com.runinga.com.core.util.SafeConversion
 import com.runinga.com.core.util.formatString

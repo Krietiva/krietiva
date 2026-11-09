@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.chat.domain.repository
+package com.runinga.feature.chat.domain.repository
 
 import com.runinga.com.core.network.NetworkResult
 import com.runinga.feature.chat.domain.model.Chat

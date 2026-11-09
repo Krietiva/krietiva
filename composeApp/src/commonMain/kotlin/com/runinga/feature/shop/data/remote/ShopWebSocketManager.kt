@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.shop.data.remote
+package com.runinga.feature.shop.data.remote
 
 import com.runinga.feature.shop.domain.model.Product
 import io.ktor.client.*

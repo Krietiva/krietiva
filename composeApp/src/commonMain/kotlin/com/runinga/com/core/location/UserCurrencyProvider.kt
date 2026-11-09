@@ -1,4 +1,4 @@
-﻿package com.runinga.com.core.location
+package com.runinga.com.core.location
 
 import com.runinga.com.core.network.NetworkResult
 import com.runinga.feature.wallet.domain.model.ExchangeRate

@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.shorts.data.repository
+package com.runinga.feature.shorts.data.repository
 
 import com.runinga.com.core.network.NetworkResult
 import com.runinga.com.core.network.safeApiCall
@@ -182,7 +182,7 @@ class ShortsRepositoryImpl(
                     videoUrl = videoUrl,
                     caption = caption,
                     isLocked = isLocked,
-                    unlockAmountRc = unlockAmountKr
+                    unlockAmountKr = unlockAmountKr
                 )
             )
             dto.toDomain()
@@ -207,7 +207,7 @@ class ShortsRepositoryImpl(
             contestId = contestId,
             collectionId = collectionId,
             linkedProduct = linkedProduct?.let {
-                LinkedProduct(id = it.id, title = it.title, imageUrl = it.imageUrl, priceRc = it.priceKr)
+                LinkedProduct(id = it.id, title = it.title, imageUrl = it.imageUrl, priceKr = it.priceKr)
             },
             isLocked = isLocked,
             requiredTier = requiredTier,

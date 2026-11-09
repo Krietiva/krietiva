@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.contests.data.repository
+package com.runinga.feature.contests.data.repository
 
 import com.runinga.com.core.network.NetworkResult
 import com.runinga.com.core.network.safeApiCall
@@ -139,9 +139,9 @@ class ContestsRepositoryImpl(
         description = description,
         mediaType = parseMediaType(mediaType),
         contestCategory = parseCategory(contestCategory),
-        prizeRc = prizeKr,
-        platformFeeRc = platformFeeKr,
-        totalChargedRc = totalChargedKr,
+        prizeKr = prizeKr,
+        platformFeeKr = platformFeeKr,
+        totalChargedKr = totalChargedKr,
         rules = rules,
         requiredActions = requiredActions.map { RequiredAction(it.type, it.targetUrl, it.label) },
         maxWinners = maxWinners,

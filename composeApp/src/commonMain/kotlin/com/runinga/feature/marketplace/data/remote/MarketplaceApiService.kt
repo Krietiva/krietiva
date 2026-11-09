@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.marketplace.data.remote
+package com.runinga.feature.marketplace.data.remote
 
 import com.runinga.feature.marketplace.domain.model.*
 import io.ktor.client.*

@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.wallet.presentation.screen
+package com.runinga.feature.wallet.presentation.screen
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*

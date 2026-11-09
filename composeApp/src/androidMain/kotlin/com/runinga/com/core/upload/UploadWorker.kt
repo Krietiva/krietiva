@@ -102,23 +102,22 @@ class UploadWorker(
                         }
                     }
                 }
-                UploadType.DRIP -> {
+                UploadType.POST -> {
                     updateProgress(type, 10, "Preparing upload...")
                     when (val result = cloudinaryUploader.uploadMedia(ApiConstants.CloudinaryFolders.FEED_PHOTO, filePath, isVideo = false)) {
                         is NetworkResult.Success -> {
                             updateProgress(type, 70, "Creating post...")
                             val createResult = feedRepository.createPost(
-                                caption = caption,
                                 imageUrls = listOf(result.data),
+                                caption = caption,
                                 isLocked = isLocked,
                                 unlockAmountKr = unlockAmountKr
                             )
                             if (createResult is NetworkResult.Success) {
                                 updateProgress(type, 100, "Upload complete!")
-                                showCompletionNotification("Drip Uploaded Successfully!")
-                                // Notify that upload is complete so the feed can refresh
+                                showCompletionNotification("Post Uploaded Successfully!")
                                 UploadCompletionNotifier.notifyUploadComplete(
-                                    type = UploadType.DRIP,
+                                    type = UploadType.POST,
                                     contentId = createResult.data.id,
                                     success = true
                                 )
@@ -126,7 +125,7 @@ class UploadWorker(
                             } else {
                                 showCompletionNotification("Failed to create post. Please try again.")
                                 UploadCompletionNotifier.notifyUploadComplete(
-                                    type = UploadType.DRIP,
+                                    type = UploadType.POST,
                                     contentId = "",
                                     success = false
                                 )
@@ -136,7 +135,7 @@ class UploadWorker(
                         is NetworkResult.Error -> {
                             showCompletionNotification("Upload failed: ${result.message}")
                             UploadCompletionNotifier.notifyUploadComplete(
-                                type = UploadType.DRIP,
+                                type = UploadType.POST,
                                 contentId = "",
                                 success = false
                             )
@@ -145,7 +144,7 @@ class UploadWorker(
                         else -> {
                             showCompletionNotification("Upload failed. Please try again.")
                             UploadCompletionNotifier.notifyUploadComplete(
-                                type = UploadType.DRIP,
+                                type = UploadType.POST,
                                 contentId = "",
                                 success = false
                             )

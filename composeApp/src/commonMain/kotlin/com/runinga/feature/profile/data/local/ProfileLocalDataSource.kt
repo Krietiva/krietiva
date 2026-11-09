@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.profile.data.local
+package com.runinga.feature.profile.data.local
 
 import com.runinga.db.RuningaDatabase
 import com.runinga.feature.profile.domain.model.*

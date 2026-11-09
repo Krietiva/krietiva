@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.shop.data.remote
+package com.runinga.feature.shop.data.remote
 
 import com.runinga.com.core.network.NetworkResult
 import com.runinga.com.core.network.safeApiCall

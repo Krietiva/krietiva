@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.wallet.data.remote
+package com.runinga.feature.wallet.data.remote
 
 import com.runinga.com.core.network.ApiConstants
 import com.runinga.feature.wallet.data.remote.dto.ExchangeRateResponseDto

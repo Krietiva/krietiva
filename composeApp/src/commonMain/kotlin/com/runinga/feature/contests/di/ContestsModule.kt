@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.contests.di
+package com.runinga.feature.contests.di
 
 import com.runinga.feature.contests.data.remote.ContestsApi
 import com.runinga.feature.contests.data.repository.ContestsRepositoryImpl

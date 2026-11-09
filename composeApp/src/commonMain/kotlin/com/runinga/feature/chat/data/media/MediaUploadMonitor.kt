@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.chat.data.media
+package com.runinga.feature.chat.data.media
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

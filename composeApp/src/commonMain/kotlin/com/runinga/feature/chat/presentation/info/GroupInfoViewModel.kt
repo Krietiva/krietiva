@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.chat.presentation.info
+package com.runinga.feature.chat.presentation.info
 
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope

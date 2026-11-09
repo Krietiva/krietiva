@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.wallet.data.repository
+package com.runinga.feature.wallet.data.repository
 
 import com.runinga.com.core.network.NetworkResult
 import com.runinga.com.core.network.safeApiCall

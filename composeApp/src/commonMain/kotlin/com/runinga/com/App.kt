@@ -1,4 +1,4 @@
-﻿package com.runinga.com
+package com.runinga.com
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box

@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.shop.data.repository
+package com.runinga.feature.shop.data.repository
 
 import com.runinga.com.core.network.NetworkResult
 import com.runinga.com.core.network.safeApiCall
@@ -81,7 +81,7 @@ class ShopRepositoryImpl(
                 title = title,
                 description = description,
                 imageUrls = imageUrls,
-                priceRc = priceKr,
+                priceKr = priceKr,
                 category = category ?: "OTHER",
                 whatsappNumber = whatsappNumber,
                 brand = null,
@@ -113,7 +113,7 @@ class ShopRepositoryImpl(
                 title = title,
                 description = description,
                 imageUrls = imageUrls,
-                priceRc = priceKr,
+                priceKr = priceKr,
                 wholesalePrice = wholesalePrice,
                 wholesaleMinQty = wholesaleMinQty,
                 bargainEnabled = bargainEnabled,
@@ -187,7 +187,7 @@ class ShopRepositoryImpl(
         title = title,
         description = description,
         imageUrls = imageUrls,
-        priceRc = priceKr,
+        priceKr = priceKr,
         category = category,
         whatsappNumber = whatsappNumber,
         status = status,

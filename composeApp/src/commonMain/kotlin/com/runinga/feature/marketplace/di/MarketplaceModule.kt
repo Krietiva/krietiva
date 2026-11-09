@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.marketplace.di
+package com.runinga.feature.marketplace.di
 
 import com.runinga.feature.marketplace.data.remote.MarketplaceApiService
 import com.runinga.feature.marketplace.data.repository.MarketplaceRepositoryImpl

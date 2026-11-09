@@ -1,8 +1,8 @@
-﻿package com.runinga.feature.marketplace.presentation.screen
+package com.runinga.feature.marketplace.presentation.screen
 import com.runinga.com.core.util.SafeConversion
 import org.jetbrains.compose.resources.painterResource
-import runinga.composeapp.generated.resources.Res
-import runinga.composeapp.generated.resources.*
+import krieta.composeapp.generated.resources.Res
+import krieta.composeapp.generated.resources.*
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn

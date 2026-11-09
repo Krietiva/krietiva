@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.analytics.di
+package com.runinga.feature.analytics.di
 
 import com.runinga.feature.analytics.data.remote.AnalyticsApi
 import com.runinga.feature.analytics.data.repository.AnalyticsRepositoryImpl

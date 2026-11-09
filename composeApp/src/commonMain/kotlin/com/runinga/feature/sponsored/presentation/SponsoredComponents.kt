@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.sponsored.presentation
+package com.runinga.feature.sponsored.presentation
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*

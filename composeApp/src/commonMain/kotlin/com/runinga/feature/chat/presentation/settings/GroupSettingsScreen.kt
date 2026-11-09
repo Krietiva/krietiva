@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.chat.presentation.settings
+package com.runinga.feature.chat.presentation.settings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable

@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.wallet.domain.model
+package com.runinga.feature.wallet.domain.model
 
 data class WalletBalance(
     val krBalance: Double,

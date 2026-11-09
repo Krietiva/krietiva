@@ -1,4 +1,4 @@
-﻿package com.runinga.com.core.offline
+package com.runinga.com.core.offline
 
 import com.runinga.db.RuningaDatabase
 import kotlinx.coroutines.*
@@ -31,7 +31,7 @@ enum class ActionType {
 }
 
 enum class EntityType {
-    DRIP, SHORT, PRODUCT, CONVERSATION, POST
+    SHORT, PRODUCT, CONVERSATION, POST
 }
 
 enum class ActionStatus {

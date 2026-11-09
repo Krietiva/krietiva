@@ -1,4 +1,4 @@
-﻿package com.runinga.com.core.security
+package com.runinga.com.core.security
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO

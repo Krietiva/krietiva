@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.shorts.presentation.viewmodel
+package com.runinga.feature.shorts.presentation.viewmodel
 
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope

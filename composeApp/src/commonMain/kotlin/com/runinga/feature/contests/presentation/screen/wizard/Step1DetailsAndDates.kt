@@ -1,8 +1,8 @@
-﻿package com.runinga.feature.contests.presentation.screen.wizard
+package com.runinga.feature.contests.presentation.screen.wizard
 
 import org.jetbrains.compose.resources.painterResource
-import runinga.composeapp.generated.resources.Res
-import runinga.composeapp.generated.resources.*
+import krieta.composeapp.generated.resources.Res
+import krieta.composeapp.generated.resources.*
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border

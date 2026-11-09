@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.shop.presentation.screen
+package com.runinga.feature.shop.presentation.screen
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -16,8 +16,8 @@ import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import coil3.compose.AsyncImage
-import runinga.composeapp.generated.resources.Res
-import runinga.composeapp.generated.resources.ic_close
+import krieta.composeapp.generated.resources.Res
+import krieta.composeapp.generated.resources.ic_close
 import org.jetbrains.compose.resources.painterResource
 
 class ImageViewerScreen(

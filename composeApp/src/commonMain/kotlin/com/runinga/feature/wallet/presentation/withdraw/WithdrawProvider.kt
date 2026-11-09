@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.wallet.presentation.withdraw
+package com.runinga.feature.wallet.presentation.withdraw
 
 enum class WithdrawProvider(val displayName: String, val id: String) {
     MPESA("M-Pesa", "mpesa"),

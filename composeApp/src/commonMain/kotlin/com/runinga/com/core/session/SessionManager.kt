@@ -1,4 +1,4 @@
-﻿package com.runinga.com.core.session
+package com.runinga.com.core.session
 
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow

@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.shop.presentation.screen
+package com.runinga.feature.shop.presentation.screen
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape

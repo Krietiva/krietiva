@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.shorts.data.remote.dto
+package com.runinga.feature.shorts.data.remote.dto
 
 import kotlinx.serialization.Serializable
 

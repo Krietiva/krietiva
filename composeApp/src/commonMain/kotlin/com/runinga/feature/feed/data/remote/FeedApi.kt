@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.feed.data.remote
+package com.runinga.feature.feed.data.remote
 
 import com.runinga.com.core.network.ApiConstants
 import com.runinga.feature.feed.data.remote.dto.FeedResponseDto

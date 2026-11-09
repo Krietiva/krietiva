@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.shorts.presentation.screen
+package com.runinga.feature.shorts.presentation.screen
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.foundation.BorderStroke
@@ -6,8 +6,8 @@ import androidx.compose.foundation.shape.CircleShape
 
 
 import org.jetbrains.compose.resources.painterResource
-import runinga.composeapp.generated.resources.Res
-import runinga.composeapp.generated.resources.*
+import krieta.composeapp.generated.resources.Res
+import krieta.composeapp.generated.resources.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -146,8 +146,8 @@ class CreateShortScreen : Screen {
                                 )
                             )
 
-                            // Show Rc conversion
-                            if (state.unlockPriceRc != null) {
+                            // Show Kr conversion
+                            if (state.unlockPriceKr != null) {
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Text(
                                     "≈ ${com.runinga.com.core.util.KrCurrencyFormatter.formatKr(state.unlockPriceKr!!)}",

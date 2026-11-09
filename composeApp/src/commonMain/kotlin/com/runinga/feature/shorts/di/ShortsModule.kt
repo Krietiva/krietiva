@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.shorts.di
+package com.runinga.feature.shorts.di
 
 import com.runinga.feature.shorts.data.local.ShortLocalDataSource
 import com.runinga.feature.shorts.data.remote.ShortsApi

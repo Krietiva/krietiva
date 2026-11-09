@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.wallet.di
+package com.runinga.feature.wallet.di
 
 import com.runinga.com.core.location.LocationProvider
 import com.runinga.feature.wallet.data.remote.WalletApi

@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.contests.data.remote.dto
+package com.runinga.feature.contests.data.remote.dto
 
 import com.runinga.feature.contests.domain.model.ContestSummary
 import com.runinga.feature.contests.domain.model.JudgeInvite
@@ -29,6 +29,6 @@ fun ContestSummaryDto.toDomain(): ContestSummary {
         creatorUsername = creatorUsername,
         creatorDisplayName = creatorDisplayName,
         deadline = deadline,
-        prizeRc = prizeKr
+        prizeKr = prizeKr
     )
 }

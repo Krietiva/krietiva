@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.analytics.data.remote.dto
+package com.runinga.feature.analytics.data.remote.dto
 
 import kotlinx.serialization.Serializable
 

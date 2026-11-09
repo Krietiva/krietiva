@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.comments.data.remote
+package com.runinga.feature.comments.data.remote
 
 import kotlinx.serialization.Serializable
 

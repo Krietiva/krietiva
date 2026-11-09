@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.shop.presentation.screen
+package com.runinga.feature.shop.presentation.screen
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -28,8 +28,8 @@ import io.github.vinceglb.filekit.core.PickerType
 import io.github.vinceglb.filekit.core.PickerMode
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
-import runinga.composeapp.generated.resources.Res
-import runinga.composeapp.generated.resources.*
+import krieta.composeapp.generated.resources.Res
+import krieta.composeapp.generated.resources.*
 
 class CreateListingScreen : Screen {
     @OptIn(ExperimentalMaterial3Api::class)

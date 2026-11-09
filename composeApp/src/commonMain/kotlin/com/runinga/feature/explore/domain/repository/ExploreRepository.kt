@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.explore.domain.repository
+package com.runinga.feature.explore.domain.repository
 
 import com.runinga.feature.explore.domain.model.*
 

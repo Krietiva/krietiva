@@ -1,4 +1,4 @@
-﻿package com.runinga.com.core.security
+package com.runinga.com.core.security
 
 expect object SecureConfig {
     val TRANSACTION_SIGNING_SECRET: String

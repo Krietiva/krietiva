@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.ads.presentation.component
+package com.runinga.feature.ads.presentation.component
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier

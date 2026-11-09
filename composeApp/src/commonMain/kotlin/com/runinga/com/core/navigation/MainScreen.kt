@@ -1,4 +1,4 @@
-﻿package com.runinga.com.core.navigation
+package com.runinga.com.core.navigation
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.foundation.BorderStroke
@@ -6,8 +6,8 @@ import androidx.compose.foundation.shape.CircleShape
 
 
 import org.jetbrains.compose.resources.painterResource
-import runinga.composeapp.generated.resources.Res
-import runinga.composeapp.generated.resources.*
+import krieta.composeapp.generated.resources.Res
+import krieta.composeapp.generated.resources.*
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
 
@@ -198,7 +198,7 @@ private fun CreateBottomSheet(onDismiss: () -> Unit) {
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceEvenly
             ) {
-                CreateOption("Drip", "📸", RuningaColors.Primary) {
+                CreateOption("Post", "📸", RuningaColors.Primary) {
                     navigator.push(com.runinga.feature.feed.presentation.screen.CreatePostScreen())
                     onDismiss()
                 }

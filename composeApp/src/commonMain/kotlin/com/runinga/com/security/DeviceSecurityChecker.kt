@@ -1,4 +1,4 @@
-﻿package com.runinga.com.security
+package com.runinga.com.security
 
 data class DeviceSecurityStatus(
     val isRooted: Boolean,

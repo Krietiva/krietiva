@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.feed.presentation.components
+package com.runinga.feature.feed.presentation.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures

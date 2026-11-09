@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.chat.presentation.list
+package com.runinga.feature.chat.presentation.list
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -64,10 +64,8 @@ class ChatListScreen : Screen {
         val navigator = LocalNavigator.currentOrThrow
         val viewModel = koinScreenModel<ChatListViewModel>()
         val storiesViewModel = koinScreenModel<StoriesViewModel>()
-        val chamaViewModel = koinScreenModel<com.runinga.feature.chama.presentation.ChamaListViewModel>()
         val state by viewModel.state.collectAsState()
         val storiesState by storiesViewModel.state.collectAsState()
-        val chamaState by chamaViewModel.state.collectAsState()
         val scope = rememberCoroutineScope()
         
         // Use LaunchedEffect with a key that changes when returning from other screens
@@ -75,7 +73,6 @@ class ChatListScreen : Screen {
         LaunchedEffect(navigator.lastItem) {
             viewModel.refreshChats()
             storiesViewModel.refresh()
-            chamaViewModel.loadMyChamas()
         }
         
         // Additional delayed refresh for stories uploaded in background
@@ -182,10 +179,6 @@ class ChatListScreen : Screen {
                     onNewGroup = {
                         navigator.push(com.runinga.feature.chat.presentation.screen.CreateGroupScreen())
                         showChatMenu = false
-                    },
-                    onNewChama = {
-                        navigator.push(com.runinga.feature.chama.presentation.wizard.CreateChamaScreen())
-                        showChatMenu = false
                     }
                 )
             }
@@ -246,18 +239,14 @@ class ChatListScreen : Screen {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator()
                     }
-                } else if (state.chats.isEmpty() && chamaState.myChamas.isEmpty()) {
+                } else if (state.chats.isEmpty()) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Text("No chats yet.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 } else {
-                    val allChats = buildList {
-                        addAll(state.chats.map { ChatListItem.RegularChat(it) })
-                        addAll(chamaState.myChamas.map { ChatListItem.ChamaChat(it) })
-                    }.sortedByDescending { item ->
+                    val allChats = state.chats.map { ChatListItem.RegularChat(it) }.sortedByDescending { item ->
                         when (item) {
                             is ChatListItem.RegularChat -> item.chat.updatedAt
-                            is ChatListItem.ChamaChat -> Instant.parse(item.chama.createdAt)
                         }
                     }
 
@@ -269,11 +258,9 @@ class ChatListScreen : Screen {
                         ChatTab.GROUP -> allChats.filter { 
                             it is ChatListItem.RegularChat && it.chat.type == ChatType.GROUP 
                         }
-                        ChatTab.CHAMA -> allChats.filter { it is ChatListItem.ChamaChat }
                         ChatTab.UNREAD -> allChats.filter { item ->
                             when (item) {
                                 is ChatListItem.RegularChat -> item.chat.latestMessage?.status != "read"
-                                is ChatListItem.ChamaChat -> false
                             }
                         }
                         ChatTab.ARCHIVED -> allChats.filter { false }
@@ -292,10 +279,6 @@ class ChatListScreen : Screen {
                                     chatName.contains(searchQuery, ignoreCase = true) || 
                                     username.contains(searchQuery, ignoreCase = true)
                                 }
-                                is ChatListItem.ChamaChat -> {
-                                    item.chama.name.contains(searchQuery, ignoreCase = true) ||
-                                    item.chama.description?.contains(searchQuery, ignoreCase = true) == true
-                                }
                             }
                         }
                     }
@@ -308,7 +291,6 @@ class ChatListScreen : Screen {
                                         ChatTab.ALL -> "No chats found"
                                         ChatTab.DIRECT -> "No direct chats found"
                                         ChatTab.GROUP -> "No groups found"
-                                        ChatTab.CHAMA -> "No chama groups found"
                                         ChatTab.UNREAD -> "No unread chats"
                                         ChatTab.ARCHIVED -> "No archived chats"
                                         ChatTab.FAVORITES -> "No favorite chats"
@@ -325,7 +307,6 @@ class ChatListScreen : Screen {
                             items(filteredChats, key = { 
                                 when (it) {
                                     is ChatListItem.RegularChat -> "chat_${it.chat.id}"
-                                    is ChatListItem.ChamaChat -> "chama_${it.chama.id}"
                                 }
                             }) { item ->
                                 when (item) {
@@ -342,11 +323,6 @@ class ChatListScreen : Screen {
                                             ))
                                         }
                                     }
-                                    is ChatListItem.ChamaChat -> {
-                                        ChamaGroupItem(chama = item.chama) {
-                                            navigator.push(com.runinga.feature.chama.presentation.dashboard.ChamaDashboardScreen(item.chama.id))
-                                        }
-                                    }
                                 }
                             }
                         }
@@ -361,7 +337,6 @@ enum class ChatTab(val title: String) {
     ALL("All"),
     DIRECT("Direct"),
     GROUP("Groups"),
-    CHAMA("Chama"),
     UNREAD("Unread"),
     ARCHIVED("Archived"),
     FAVORITES("Favorites")
@@ -369,7 +344,6 @@ enum class ChatTab(val title: String) {
 
 sealed class ChatListItem {
     data class RegularChat(val chat: Chat) : ChatListItem()
-    data class ChamaChat(val chama: com.runinga.feature.chama.data.remote.dto.ChamaDto) : ChatListItem()
 }
 
 @Composable
@@ -481,71 +455,6 @@ fun ChatItem(chat: Chat, hasActiveStory: Boolean = false, onClick: () -> Unit) {
     }
 }
 
-@Composable
-fun ChamaGroupItem(chama: com.runinga.feature.chama.data.remote.dto.ChamaDto, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Surface(
-            modifier = Modifier.size(52.dp).clip(CircleShape),
-            color = MaterialTheme.colorScheme.tertiaryContainer
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Text("🏦", fontSize = 24.sp)
-            }
-        }
-        
-        Spacer(modifier = Modifier.width(16.dp))
-        
-        Column(modifier = Modifier.weight(1f)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = chama.name,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 16.sp,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f)
-                )
-                
-                Text(
-                    text = "${chama.members.size} members",
-                    fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-            
-            Spacer(modifier = Modifier.height(4.dp))
-            
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                Text(
-                    "🏦",
-                    fontSize = 12.sp
-                )
-                Text(
-                    text = chama.description ?: "Chama group",
-                    fontSize = 14.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
-    }
-}
-
 private fun formatTime(instant: Instant): String {
     if (instant == Instant.DISTANT_PAST) return ""
     val dateTime = instant.toLocalDateTime(TimeZone.currentSystemDefault())
@@ -560,8 +469,7 @@ fun ChatFloatingActionMenu(
     expanded: Boolean,
     onExpandChange: (Boolean) -> Unit,
     onNewDirectChat: () -> Unit,
-    onNewGroup: () -> Unit,
-    onNewChama: () -> Unit
+    onNewGroup: () -> Unit
 ) {
     Column(
         horizontalAlignment = Alignment.End,
@@ -576,12 +484,6 @@ fun ChatFloatingActionMenu(
                 horizontalAlignment = Alignment.End,
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                ChatMenuOption(
-                    icon = "🏦",
-                    label = "New Chama",
-                    onClick = onNewChama
-                )
-                
                 ChatMenuOption(
                     icon = "👥",
                     label = "New Group",

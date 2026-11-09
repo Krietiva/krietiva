@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.profile.domain.repository
+package com.runinga.feature.profile.domain.repository
 
 import com.runinga.com.core.network.NetworkResult
 import com.runinga.feature.profile.domain.model.*

@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.ads.presentation.screen
+package com.runinga.feature.ads.presentation.screen
 
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
@@ -164,7 +164,7 @@ private fun DisplayAdsTab(onCreateCampaign: () -> Unit) {
         item {
             PlacementCard(
                 icon = Icons.Default.Newspaper,
-                title = "Drips Feed",
+                title = "Feed",
                 description = "Native ads in post feed",
                 cpmRange = "KES 40-150"
             )
@@ -182,7 +182,7 @@ private fun DisplayAdsTab(onCreateCampaign: () -> Unit) {
         item {
             PlacementCard(
                 icon = Icons.AutoMirrored.Filled.Chat,
-                title = "Group & Chama Chats",
+                title = "Group Chats",
                 description = "Targeted ads in niche communities",
                 cpmRange = "KES 60-200"
             )
@@ -250,8 +250,8 @@ private fun SponsoredContentTab(onCreateCampaign: () -> Unit) {
         item {
             SponsoredTypeCard(
                 icon = Icons.Default.Image,
-                title = "Drips (Posts)",
-                description = "Your posts appear in Drips feed as native sponsored content"
+                title = "Posts",
+                description = "Your posts appear in feed as native sponsored content"
             )
         }
 
@@ -339,7 +339,7 @@ private fun BoostContentTab() {
         item {
             BoostTypeCard(
                 icon = Icons.Default.Image,
-                title = "Drips (Posts)",
+                title = "Posts",
                 description = "Boost your posts to appear more frequently in followers' feeds"
             )
         }

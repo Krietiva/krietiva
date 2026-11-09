@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.analytics.data.remote
+package com.runinga.feature.analytics.data.remote
 
 import com.runinga.com.core.network.ApiConstants
 import com.runinga.feature.analytics.data.remote.dto.AnalyticsResponseDto

@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.shop.di
+package com.runinga.feature.shop.di
 
 import com.runinga.com.core.security.AppConfig
 import com.runinga.feature.shop.data.local.ProductLocalDataSource

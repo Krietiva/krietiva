@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.chat.presentation.info
+package com.runinga.feature.chat.presentation.info
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -27,8 +27,8 @@ import coil3.compose.AsyncImage
 import com.runinga.feature.chat.domain.model.Chat
 import com.runinga.feature.chat.domain.model.ChatParticipant
 import org.jetbrains.compose.resources.painterResource
-import runinga.composeapp.generated.resources.Res
-import runinga.composeapp.generated.resources.*
+import krieta.composeapp.generated.resources.Res
+import krieta.composeapp.generated.resources.*
 import org.koin.core.parameter.parametersOf
 import kotlinx.coroutines.runBlocking
 

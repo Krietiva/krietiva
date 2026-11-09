@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.feed.presentation.components
+package com.runinga.feature.feed.presentation.components
 
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
@@ -26,8 +26,8 @@ import com.runinga.com.core.util.currentTimeMillis
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
-import runinga.composeapp.generated.resources.Res
-import runinga.composeapp.generated.resources.*
+import krieta.composeapp.generated.resources.Res
+import krieta.composeapp.generated.resources.*
 
 data class ImmersiveContent(
     val id: String,

@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.auth.di
+package com.runinga.feature.auth.di
 
 import com.runinga.feature.auth.data.remote.AuthApi
 import com.runinga.feature.auth.data.repository.AuthRepositoryImpl

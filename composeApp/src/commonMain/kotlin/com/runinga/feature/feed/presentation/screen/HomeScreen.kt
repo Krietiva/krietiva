@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.feed.presentation.screen
+package com.runinga.feature.feed.presentation.screen
 
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState

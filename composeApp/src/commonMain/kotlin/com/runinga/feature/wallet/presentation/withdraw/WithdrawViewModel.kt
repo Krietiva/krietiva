@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.wallet.presentation.withdraw
+package com.runinga.feature.wallet.presentation.withdraw
 import com.runinga.com.core.util.SafeConversion
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope

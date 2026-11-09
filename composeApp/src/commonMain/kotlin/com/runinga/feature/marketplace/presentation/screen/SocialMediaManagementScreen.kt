@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.marketplace.presentation.screen
+package com.runinga.feature.marketplace.presentation.screen
 import com.runinga.com.core.util.parseColor
 import com.runinga.com.core.util.formatString
 import androidx.compose.material.icons.Icons
@@ -8,8 +8,8 @@ import androidx.compose.foundation.shape.CircleShape
 
 
 import org.jetbrains.compose.resources.painterResource
-import runinga.composeapp.generated.resources.Res
-import runinga.composeapp.generated.resources.*
+import krieta.composeapp.generated.resources.Res
+import krieta.composeapp.generated.resources.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*

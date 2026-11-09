@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.contests.data.remote.dto
+package com.runinga.feature.contests.data.remote.dto
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable

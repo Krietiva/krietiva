@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.sponsored.presentation.viewmodel
+package com.runinga.feature.sponsored.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -56,8 +56,8 @@ class CreateCampaignViewModel(
         viewModelScope.launch {
             _state.value = CreateCampaignState.Creating
             try {
-                val budgetRc = budgetFiat.toDoubleOrNull()?.let { fiatToKr(it) } ?: 0.0
-                val bidAmountRc = bidAmountFiat.toDoubleOrNull()?.let { fiatToKr(it) } ?: 0.0
+                val budgetKr = budgetFiat.toDoubleOrNull()?.let { fiatToKr(it) } ?: 0.0
+                val bidAmountKr = bidAmountFiat.toDoubleOrNull()?.let { fiatToKr(it) } ?: 0.0
                 
                 val request = CreateSponsoredCampaignRequest(
                     contentType = SponsoredContentType.valueOf(contentType.uppercase()),

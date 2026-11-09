@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.marketplace.presentation.viewmodel
+package com.runinga.feature.marketplace.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope

@@ -69,27 +69,26 @@ object IosUploadProcessor : KoinComponent {
                         }
                     }
                 }
-                UploadType.DRIP -> {
+                UploadType.POST -> {
                     when (val result = cloudinaryUploader.uploadMedia(ApiConstants.CloudinaryFolders.FEED_PHOTO, filePath, isVideo = false)) {
                         is NetworkResult.Success -> {
                             val createResult = feedRepository.createPost(
-                                caption = caption,
                                 imageUrls = listOf(result.data),
+                                caption = caption,
                                 isLocked = isLocked,
                                 unlockAmountKr = unlockAmountKr
                             )
                             if (createResult is NetworkResult.Success) {
-                                println("IosUploadProcessor: Drip uploaded successfully!")
-                                // Notify that upload is complete so the feed can refresh
+                                println("IosUploadProcessor: Post uploaded successfully!")
                                 UploadCompletionNotifier.notifyUploadComplete(
-                                    type = UploadType.DRIP,
+                                    type = UploadType.POST,
                                     contentId = createResult.data.id,
                                     success = true
                                 )
                                 return@withContext true
                             } else {
                                 UploadCompletionNotifier.notifyUploadComplete(
-                                    type = UploadType.DRIP,
+                                    type = UploadType.POST,
                                     contentId = "",
                                     success = false
                                 )
@@ -97,14 +96,14 @@ object IosUploadProcessor : KoinComponent {
                         }
                         is NetworkResult.Error -> {
                             UploadCompletionNotifier.notifyUploadComplete(
-                                type = UploadType.DRIP,
+                                type = UploadType.POST,
                                 contentId = "",
                                 success = false
                             )
                         }
                         else -> {
                             UploadCompletionNotifier.notifyUploadComplete(
-                                type = UploadType.DRIP,
+                                type = UploadType.POST,
                                 contentId = "",
                                 success = false
                             )

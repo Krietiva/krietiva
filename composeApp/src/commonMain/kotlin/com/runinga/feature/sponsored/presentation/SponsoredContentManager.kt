@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.sponsored.presentation
+package com.runinga.feature.sponsored.presentation
 
 import com.runinga.feature.sponsored.data.remote.SponsoredApi
 import com.runinga.feature.sponsored.domain.model.SponsoredContent
