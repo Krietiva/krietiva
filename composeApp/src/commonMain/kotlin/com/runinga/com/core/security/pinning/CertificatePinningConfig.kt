@@ -23,17 +23,20 @@ object CertificatePinningConfig {
     /**
      * Certificate pins (SHA-256 hashes of public keys)
      * 
+     * Updated for current Railway deployment (appu-app-production.up.railway.app)
+     * Generated on: 2026-11-09
+     * 
      * Best practice: Pin at least 2 certificates
      * - Leaf certificate (your domain)
      * - Intermediate CA (backup for rotation)
-     * - Root CA (optional, emergency backup)
+     * - Root CA (emergency backup)
      * 
      * Format: "sha256/BASE64_ENCODED_HASH"
      */
     val CERTIFICATE_PINS = listOf(
-        "sha256/sGDbTDZa6e6YT2TE9XG0KNYPBuV/4YoqFrebzjQs1Ss=",  // Railway leaf certificate (OLD - UPDATE ME)
-        "sha256/v7xVm0TVJNahMr2sZydE2jQH8SquXV9yLF9seROHHHU=",  // Let's Encrypt intermediate (OLD - UPDATE ME)
-        "sha256/Q5+lpZ7tcVwmwQIMcRtPbsQtWLABXhQzejna0wHFr8M="   // ISRG Root X1 (OLD - UPDATE ME)
+        "sha256/MR4Uzp29vHVhAYSeAaJoVTf6CfcJr9Nyd3GTAXVWB0g=",  // *.up.railway.app (leaf certificate)
+        "sha256/uVnyjs8i8IbTN0j/dhQYuoLYVYfhIa0bczhBt2SP4GQ=",  // YE2 (Let's Encrypt intermediate)
+        "sha256/C5+lpZ7tcVwmwQIMcRtPbsQtWLABXhQzejna0wHFr8M="   // ISRG Root X1 (root CA - long-lived backup)
     )
     
     /**
@@ -56,5 +59,5 @@ object CertificatePinningConfig {
      * Certificate expiry monitoring (manual tracking)
      * Update this date when you rotate certificates
      */
-    const val CERTIFICATE_EXPIRY_NOTE = "Railway cert - expiry unknown, UPDATE for production"
+    const val CERTIFICATE_EXPIRY_NOTE = "Railway Let's Encrypt cert - Updated 2026-11-09, expires ~90 days"
 }
