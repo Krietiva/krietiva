@@ -24,12 +24,14 @@ data class UploadSignatureResponse(
 
 @Serializable
 data class UploadParams(
-    val signature: String,
-    val timestamp: Long,
-    val folder: String,
-    val resourceType: String,
-    val apiKey: String,
-    val cloudName: String
+    val signature: String = "",
+    val timestamp: Long = 0L,
+    val folder: String = "",
+    val resourceType: String = "",
+    val apiKey: String = "",
+    val cloudName: String = "",
+    val uploadUrl: String? = null,
+    val publicUrl: String? = null
 )
 
 @Serializable
@@ -147,6 +149,18 @@ class ChatMediaUploadService(
         uploadParams: UploadParams,
         onProgress: suspend (Long, Long) -> Unit
     ): String {
+        // Direct Cloudflare R2 Upload via Presigned PUT URL
+        if (!uploadParams.uploadUrl.isNullOrBlank()) {
+            val r2Response: HttpResponse = httpClient.put(uploadParams.uploadUrl) {
+                header(HttpHeaders.ContentType, mimeType)
+                setBody(fileBytes)
+            }
+            if (!r2Response.status.isSuccess()) {
+                throw Exception("Direct R2 upload failed with HTTP ${r2Response.status.value}")
+            }
+            return uploadParams.publicUrl ?: uploadParams.uploadUrl.substringBefore("?")
+        }
+
         val response: HttpResponse = httpClient.post(
             "https://api.cloudinary.com/v1_1/${uploadParams.cloudName}/${uploadParams.resourceType}/upload"
         ) {

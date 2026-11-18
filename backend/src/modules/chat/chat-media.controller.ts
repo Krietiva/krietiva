@@ -1,6 +1,6 @@
-﻿import { Response, NextFunction } from 'express';
+import { Response, NextFunction } from 'express';
 import { AuthRequest } from '../../middleware/auth.js';
-import { generateUploadSignature, CLOUDINARY_FOLDERS } from '../../config/cloudinary.js';
+import { generateUploadSignature, R2_FOLDERS } from '../../config/r2.js';
 import { validateMediaUrl, validateExternalLink } from '../../utils/media-validator.js';
 import { prisma } from '../../config/database.js';
 
@@ -39,26 +39,26 @@ export class ChatMediaController {
         return;
       }
 
-      // Determine Cloudinary folder based on chat type and media type
+      // Determine R2 folder based on chat type and media type
       let folder: string;
       
       if (chat.type === 'DIRECT') {
         folder = resourceType === 'video' 
-          ? CLOUDINARY_FOLDERS.CHAT_DIRECT_VIDEOS 
-          : CLOUDINARY_FOLDERS.CHAT_DIRECT_IMAGES;
+          ? R2_FOLDERS.CHAT_DIRECT_VIDEOS 
+          : R2_FOLDERS.CHAT_DIRECT_IMAGES;
       } else if (chat.type === 'GROUP') {
         folder = resourceType === 'video'
-          ? CLOUDINARY_FOLDERS.CHAT_GROUP_VIDEOS
-          : CLOUDINARY_FOLDERS.CHAT_GROUP_IMAGES;
+          ? R2_FOLDERS.CHAT_GROUP_VIDEOS
+          : R2_FOLDERS.CHAT_GROUP_IMAGES;
       } else {
         // GROUP type - default to group folders
         folder = resourceType === 'video'
-          ? CLOUDINARY_FOLDERS.CHAT_GROUP_VIDEOS
-          : CLOUDINARY_FOLDERS.CHAT_GROUP_IMAGES;
+          ? R2_FOLDERS.CHAT_GROUP_VIDEOS
+          : R2_FOLDERS.CHAT_GROUP_IMAGES;
       }
 
       // Generate signed upload parameters
-      const uploadParams = generateUploadSignature(
+      const uploadParams = await generateUploadSignature(
         folder as any,
         resourceType === 'video' ? 'video' : 'image'
       );
@@ -91,16 +91,10 @@ export class ChatMediaController {
         return;
       }
 
-      // Additional validation: Check if URL is from allowed Cloudinary folders
-      const allowedFolders = [
-        CLOUDINARY_FOLDERS.CHAT_DIRECT_IMAGES,
-        CLOUDINARY_FOLDERS.CHAT_DIRECT_VIDEOS,
-        CLOUDINARY_FOLDERS.CHAT_GROUP_IMAGES,
-        CLOUDINARY_FOLDERS.CHAT_GROUP_VIDEOS,
-      ];
-
-      const isFromAllowedFolder = allowedFolders.some(folder => 
-        media_url.includes(folder.replace('Runinga/', ''))
+      // Additional validation: Check if URL is from allowed chat folders
+      const allowedPatterns = ['chat', 'chats', 'direct', 'group', 'avatar'];
+      const isFromAllowedFolder = allowedPatterns.some(pattern => 
+        media_url.toLowerCase().includes(pattern)
       );
 
       if (!isFromAllowedFolder) {
@@ -178,8 +172,8 @@ export class ChatMediaController {
       }
 
       // Generate signed upload parameters for group avatar
-      const uploadParams = generateUploadSignature(
-        CLOUDINARY_FOLDERS.CHAT_GROUP_AVATAR_IMAGES,
+      const uploadParams = await generateUploadSignature(
+        R2_FOLDERS.CHAT_GROUP_AVATAR_IMAGES,
         'image'
       );
 

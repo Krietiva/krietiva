@@ -3,6 +3,7 @@ package com.runinga.feature.profile.presentation.viewmodel
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
 import com.runinga.com.core.network.CloudinaryUploader
+import com.runinga.com.core.network.ApiConstants
 import com.runinga.com.core.network.NetworkResult
 import com.runinga.feature.profile.domain.model.UserProfile
 import com.runinga.feature.profile.domain.repository.ProfileRepository
@@ -77,7 +78,7 @@ class EditProfileViewModel(
         screenModelScope.launch {
             _state.value = _state.value.copy(isUploadingAvatar = true, error = null)
             try {
-                val url = cloudinaryUploader.uploadImage(filePath, "Runinga/Profile/Images")
+                val url = cloudinaryUploader.uploadImage(filePath, ApiConstants.StorageFolders.PROFILE_PHOTO)
                 _state.value = _state.value.copy(avatarUrl = url, isUploadingAvatar = false)
             } catch (e: Exception) {
                 _state.value = _state.value.copy(isUploadingAvatar = false, error = e.message)
@@ -89,7 +90,7 @@ class EditProfileViewModel(
         screenModelScope.launch {
             _state.value = _state.value.copy(isUploadingBanner = true, error = null)
             try {
-                val url = cloudinaryUploader.uploadImage(filePath, "Runinga/Profile/Images")
+                val url = cloudinaryUploader.uploadImage(filePath, ApiConstants.StorageFolders.PROFILE_BANNER)
                 _state.value = _state.value.copy(coverPhotoUrl = url, isUploadingBanner = false)
             } catch (e: Exception) {
                 _state.value = _state.value.copy(isUploadingBanner = false, error = e.message)

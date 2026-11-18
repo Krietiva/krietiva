@@ -1,0 +1,7 @@
+{
+  "task_id": "task-fix-r2-uploads",
+  "task_description": "Fix all media upload failures after Cloudinary to Cloudflare R2 migration by configuring bucket CORS and improving diagnostics",
+  "status": "pending",
+  "feature_order": ["FEAT-001", "FEAT-002", "FEAT-003"],
+  "blocked_reason": null
+}

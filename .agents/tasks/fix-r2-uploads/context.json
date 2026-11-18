@@ -1,0 +1,28 @@
+{
+  "project_type": "Full-stack: Node.js/Express backend (TypeScript) + Kotlin Multiplatform mobile app + PostgreSQL",
+  "language": "TypeScript (backend), Kotlin (mobile client)",
+  "build_system": "npm for backend, Gradle for Kotlin multiplatform app",
+  "test_framework": "Jest with supertest for backend integration tests, no mobile tests configured",
+  "build_command": "cd backend && npm install",
+  "test_command": "cd backend && npm test",
+  "verification_instructions": "Run backend tests with 'npm test', start backend with 'npm run dev', test presign endpoint with curl, verify CORS with OPTIONS request to presigned URL",
+  "snapshot_or_generated_files": "Prisma client generated at runtime by 'prisma generate'. No snapshot files to commit.",
+  "environment_constraints": "Backend runs on Railway (production). R2 credentials in .env must not be committed. CORS_ORIGIN=* in development. Backend listens on PORT=4000 in dev.",
+  "contribution_requirements": "No AGENTS.md or CONTRIBUTING.md found. Follow existing TypeScript patterns. Run tests before committing. Use zod for validation schemas.",
+  "key_patterns": "Backend uses Express routers in src/modules/{module}/{module}.routes.ts. Auth middleware required for all upload endpoints. Rate limiting applied. R2 client initialized in src/lib/r2.ts. Folder normalization in src/config/r2.ts. Kotlin app uses NetworkResult<T> wrapper for API responses. R2Uploader in composeApp/src/commonMain/kotlin/com/runinga/com/core/network/R2Uploader.kt handles presigned URL flow.",
+  "relevant_files": [
+    "backend/src/lib/r2.ts",
+    "backend/src/config/r2.ts",
+    "backend/src/config/env.ts",
+    "backend/src/modules/uploads/uploads.routes.ts",
+    "backend/src/modules/media/media.routes.ts",
+    "backend/src/modules/entries/entries.routes.ts",
+    "backend/src/__tests__/routes.test.ts",
+    "backend/src/__tests__/r2.test.ts",
+    "backend/.env",
+    "composeApp/src/commonMain/kotlin/com/runinga/com/core/network/R2Uploader.kt",
+    "composeApp/src/commonMain/kotlin/com/runinga/com/core/network/CloudinaryUploader.kt",
+    "composeApp/src/commonMain/kotlin/com/runinga/com/core/network/ApiConstants.kt"
+  ],
+  "directory_structure": "backend/src/modules/ contains feature modules (uploads, media, entries, stories, shop, contests, etc.). backend/src/lib/ has shared utilities (r2.ts for AWS SDK client). backend/src/config/ has configuration (env.ts, r2.ts folder mappings, security.ts). backend/src/__tests__/ for tests. composeApp/src/commonMain/kotlin/com/runinga/ is KMP shared code organized by feature/ and com/core/."
+}

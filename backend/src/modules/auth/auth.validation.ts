@@ -41,13 +41,35 @@ export const oauthSchema = z.object({
 });
 
 export const refreshTokenSchema = z.object({
-  refresh_token: z.string().min(1, 'Refresh token is required'),
-  device_id: z.string().min(1, 'Device ID is required'),
+  refresh_token: z.string().min(1).optional(),
+  refreshToken: z.string().min(1).optional(),
+  device_id: z.string().min(1).optional(),
+  deviceId: z.string().min(1).optional(),
+}).transform(data => {
+  const token = data.refresh_token || data.refreshToken;
+  const devId = data.device_id || data.deviceId;
+  if (!token) throw new z.ZodError([{ code: z.ZodIssueCode.custom, message: "Refresh token is required", path: ["refresh_token"] }]);
+  if (!devId) throw new z.ZodError([{ code: z.ZodIssueCode.custom, message: "Device ID is required", path: ["device_id"] }]);
+  return {
+    refresh_token: token,
+    device_id: devId
+  };
 });
 
 export const logoutSchema = z.object({
-  refresh_token: z.string().min(1, 'Refresh token is required'),
-  device_id: z.string().min(1, 'Device ID is required'),
+  refresh_token: z.string().min(1).optional(),
+  refreshToken: z.string().min(1).optional(),
+  device_id: z.string().min(1).optional(),
+  deviceId: z.string().min(1).optional(),
+}).transform(data => {
+  const token = data.refresh_token || data.refreshToken;
+  const devId = data.device_id || data.deviceId;
+  if (!token) throw new z.ZodError([{ code: z.ZodIssueCode.custom, message: "Refresh token is required", path: ["refresh_token"] }]);
+  if (!devId) throw new z.ZodError([{ code: z.ZodIssueCode.custom, message: "Device ID is required", path: ["device_id"] }]);
+  return {
+    refresh_token: token,
+    device_id: devId
+  };
 });
 
 export const checkUsernameSchema = z.object({

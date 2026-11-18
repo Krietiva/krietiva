@@ -62,7 +62,6 @@ class MainScreen : Screen {
         var showCreateSheet by remember { mutableStateOf(false) }
         var backPressedOnce by remember { mutableStateOf(false) }
         var homeRefreshKey by remember { mutableStateOf(0) }
-        var showFAB by remember { mutableStateOf(true) }
         val scope = rememberCoroutineScope()
 
         TabNavigator(
@@ -71,11 +70,6 @@ class MainScreen : Screen {
         ) {
             val tabNavigator = LocalTabNavigator.current
             val currentTab = tabNavigator.current
-            
-            // Smart FAB visibility: hide on Home (immersive videos), show on others
-            LaunchedEffect(currentTab) {
-                showFAB = currentTab != HomeTab
-            }
             
             BackHandler {
                 when (currentTab) {
@@ -106,8 +100,7 @@ class MainScreen : Screen {
                 contentWindowInsets = WindowInsets(0, 0, 0, 0),
                 bottomBar = { 
                     RuningaBottomBar(
-                        onCreateClick = { showCreateSheet = true },
-                        showFAB = showFAB
+                        onCreateClick = { showCreateSheet = true }
                     ) 
                 },
                 content = { innerPadding ->
@@ -136,7 +129,7 @@ class MainScreen : Screen {
 }
 
 @Composable
-private fun RuningaBottomBar(onCreateClick: () -> Unit, showFAB: Boolean) {
+private fun RuningaBottomBar(onCreateClick: () -> Unit) {
     NavigationBar(
         containerColor = RuningaColors.BackgroundElevated,
         contentColor = RuningaColors.OnSurface,
@@ -144,29 +137,27 @@ private fun RuningaBottomBar(onCreateClick: () -> Unit, showFAB: Boolean) {
         TabItem(HomeTab)
         TabItem(ExploreTab)
         
-        // Smart FAB: appears/disappears based on context
-        if (showFAB) {
+        // Consistent Center Action Button across all tabs
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .padding(vertical = 12.dp),
+            contentAlignment = Alignment.Center
+        ) {
             Box(
                 modifier = Modifier
-                    .weight(1f)
-                    .padding(vertical = 12.dp),
+                    .size(44.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(RuningaColors.Primary)
+                    .clickable { onCreateClick() },
                 contentAlignment = Alignment.Center
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(44.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(RuningaColors.Primary)
-                        .clickable { onCreateClick() },
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        painter = painterResource(Res.drawable.ic_add),
-                        contentDescription = "Create",
-                        tint = RuningaColors.Background,
-                        modifier = Modifier.size(28.dp)
-                    )
-                }
+                Icon(
+                    painter = painterResource(Res.drawable.ic_add),
+                    contentDescription = "Create",
+                    tint = RuningaColors.Background,
+                    modifier = Modifier.size(28.dp)
+                )
             }
         }
         

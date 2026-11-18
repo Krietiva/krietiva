@@ -67,7 +67,7 @@ object ExploreTab : Tab {
     override val options: TabOptions
         @Composable get() {
             val icon = painterResource(Res.drawable.ic_search)
-            return remember { TabOptions(index = 2u, title = "Explore", icon = icon) }
+            return remember { TabOptions(index = 1u, title = "Explore", icon = icon) }
         }
 
     @OptIn(ExperimentalMaterial3Api::class)

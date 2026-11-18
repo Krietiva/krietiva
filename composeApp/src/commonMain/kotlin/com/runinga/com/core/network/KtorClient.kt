@@ -84,7 +84,14 @@ object KtorClientFactory {
                         
                         try {
                             val response = client.post(ApiConstants.AUTH_REFRESH) {
-                                setBody(mapOf("refreshToken" to refresh, "deviceId" to deviceId))
+                                setBody(
+                                    mapOf(
+                                        "refreshToken" to refresh,
+                                        "refresh_token" to refresh,
+                                        "deviceId" to deviceId,
+                                        "device_id" to deviceId
+                                    )
+                                )
                             }
                             
                             if (response.status.value == 200) {
@@ -119,13 +126,16 @@ object KtorClientFactory {
                         val path = request.url.encodedPath
                         val host = request.url.host
                         
-                        val isCloudinary = host.contains("cloudinary.com")
+                        val isExternalStorage = host.contains("r2.cloudflarestorage.com") ||
+                                                host.contains("r2.dev") ||
+                                                host.contains("stokika.com") ||
+                                                host.contains("cloudinary.com")
                         val isAuthRoute = path.contains("/auth/login") || 
                                           path.contains("/auth/register") || 
                                           path.contains("/auth/refresh")
                                           
-                        // Send auth eagerly ONLY if it's NOT a cloudinary request and NOT an auth route
-                        !isCloudinary && !isAuthRoute
+                        // Send auth eagerly ONLY if it's NOT an external storage upload and NOT an auth route
+                        !isExternalStorage && !isAuthRoute
                     }
                 }
             }

@@ -1,4 +1,4 @@
-﻿import 'dotenv/config';
+import 'dotenv/config';
 import { z } from 'zod';
 
 const envSchema = z.object({
@@ -26,10 +26,17 @@ const envSchema = z.object({
   JWT_ACCESS_EXPIRY: z.string().default('30d'),
   JWT_REFRESH_EXPIRY: z.string().default('365d'),
 
-  // Cloudinary
-  CLOUDINARY_CLOUD_NAME: z.string().trim().min(1),
-  CLOUDINARY_API_KEY: z.string().trim().min(1),
-  CLOUDINARY_API_SECRET: z.string().trim().min(1),
+  // Cloudflare R2 Storage (S3 API Compatible)
+  R2_ACCOUNT_ID: z.string().trim().default('placeholder-account-id'),
+  R2_ACCESS_KEY_ID: z.string().trim().default('placeholder-access-key-id'),
+  R2_SECRET_ACCESS_KEY: z.string().trim().default('placeholder-secret-access-key'),
+  R2_BUCKET_NAME: z.string().trim().default('runinga-media'),
+  R2_PUBLIC_BASE_URL: z.string().trim().default('https://media.stokika.com'),
+
+  // Optional legacy Cloudinary (non-blocking for pre-launch development)
+  CLOUDINARY_CLOUD_NAME: z.string().trim().optional(),
+  CLOUDINARY_API_KEY: z.string().trim().optional(),
+  CLOUDINARY_API_SECRET: z.string().trim().optional(),
   CLOUDINARY_UPLOAD_PRESET: z.string().trim().optional(),
 
   // PayPal

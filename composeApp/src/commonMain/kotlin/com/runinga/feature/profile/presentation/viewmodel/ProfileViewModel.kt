@@ -49,6 +49,10 @@ class ProfileViewModel(
     companion object {
         // Cache profile data to prevent "Unknown User" on tab switch
         private var cachedOwnProfile: UserProfile? = null
+
+        fun clearStaticCache() {
+            cachedOwnProfile = null
+        }
     }
 
     init { 
@@ -86,7 +90,7 @@ class ProfileViewModel(
             authRepository.logout()
             // Clear cached profile data
             cachedOwnProfile = null
-            _state.value = ProfileState()
+            _state.value = ProfileState(profile = null, isLoading = false)
             onSuccess()
         }
     }
@@ -96,7 +100,7 @@ class ProfileViewModel(
             authRepository.logout()
             // Clear cached profile data
             cachedOwnProfile = null
-            _state.value = ProfileState()
+            _state.value = ProfileState(profile = null, isLoading = false)
             onSuccess()
         }
     }

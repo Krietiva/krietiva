@@ -1,0 +1,29 @@
+{
+  "id": "FEAT-003",
+  "type": "test",
+  "description": "Add comprehensive integration tests for upload flow and document the R2 upload architecture. Independent of FEAT-001 and FEAT-002.",
+  "status": "pending",
+  "steps": [
+    "Create backend/src/__tests__/uploads.integration.test.ts testing: presign endpoint for all upload types (profile photo, banner, contest media, shop images, stories, shorts), folder normalization (profile → profile/media/photo, contests → contests/media/video), file size limit enforcement (reject >10MB images, >40MB videos), dual upload (video+thumbnail) presign generation, entries endpoint saving URLs after upload",
+    "Mock S3Client in tests using jest.mock('@aws-sdk/client-s3') to avoid real R2 calls in CI",
+    "Create backend/docs/R2_UPLOAD_FLOW.md with: sequence diagram showing Client → Backend presign → R2 direct upload → Backend save URL flow, table of all upload types and their folder mappings (profile/media/photo, contests/media/image, etc.), CORS requirements and setup reference, environment variables required (R2_ACCOUNT_ID, R2_BUCKET_NAME, etc.)",
+    "Create backend/docs/TROUBLESHOOTING_UPLOADS.md documenting: CORS errors (403, preflight failure) → check bucket CORS config, credential errors (403, invalid signature) → verify R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY, network timeouts → check client network, file size errors → frontend should validate before upload, curl test commands for manual verification",
+    "Add test for normalizeFolder function covering all upload types in backend/src/__tests__/r2.test.ts"
+  ],
+  "acceptance_criteria": [
+    "npm test passes all tests in uploads.integration.test.ts",
+    "Tests cover: presign for 7 upload types (profile, contests, shop, stories, shorts, feed, chat), file size limits, dual upload, entries save endpoint",
+    "backend/docs/R2_UPLOAD_FLOW.md exists with complete sequence diagram and folder mapping table",
+    "backend/docs/TROUBLESHOOTING_UPLOADS.md lists 5+ common issues with solutions",
+    "All test mocks prevent actual AWS SDK calls (no real uploads in CI)"
+  ],
+  "verification": [
+    "cd backend && npm test -- uploads.integration.test.ts (all tests pass)",
+    "npm test (full test suite passes)",
+    "Review backend/docs/R2_UPLOAD_FLOW.md for completeness and accuracy",
+    "Review backend/docs/TROUBLESHOOTING_UPLOADS.md for common upload failure scenarios",
+    "Verify test coverage includes folder normalization for all R2_FOLDERS constants"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

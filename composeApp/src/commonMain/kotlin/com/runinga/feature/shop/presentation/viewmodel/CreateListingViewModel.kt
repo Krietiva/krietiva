@@ -13,6 +13,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.JsonObject
+import com.runinga.com.core.network.ApiConstants
 
 enum class ProductCategory(val displayName: String, val backendValue: String) {
     VEHICLES("Vehicles", "VEHICLES"),
@@ -447,17 +448,14 @@ class CreateListingViewModel(
         if (current.size < 10) {
             screenModelScope.launch {
                 _state.value = _state.value.copy(isSaving = true, error = null)
-                when (val result = cloudinaryUploader.uploadMedia(com.runinga.com.core.network.ApiConstants.CloudinaryFolders.SHOP_PHOTO, filePath, isVideo = false)) {
-                    is NetworkResult.Success -> {
-                        _state.value = _state.value.copy(
-                            imageUrls = current + result.data,
-                            isSaving = false
-                        )
-                    }
-                    is NetworkResult.Error -> {
-                        _state.value = _state.value.copy(isSaving = false, error = "Failed to upload image: ${result.message}")
-                    }
-                    is NetworkResult.Loading -> {}
+                try {
+                    val url = cloudinaryUploader.uploadImage(filePath, ApiConstants.StorageFolders.SHOP_PHOTO)
+                    _state.value = _state.value.copy(
+                        imageUrls = current + url,
+                        isSaving = false
+                    )
+                } catch (e: Exception) {
+                    _state.value = _state.value.copy(isSaving = false, error = "Failed to upload image: ${e.message}")
                 }
             }
         }

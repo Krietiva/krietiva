@@ -217,6 +217,8 @@ class AuthRepositoryImpl(
     private suspend fun clearSession() {
         tokenManager.clearTokens()
         _currentUser.value = null
+        // Clear in-memory static cache
+        com.runinga.feature.profile.presentation.viewmodel.ProfileViewModel.clearStaticCache()
         // Clear all cached profile data
         try {
             profileLocalDataSource.clearCache()

@@ -78,20 +78,57 @@ object ApiConstants {
     // Stories
     const val STORIES = "$API_VERSION/stories"
 
-    // Cloudinary folder paths
+    // Cloudflare R2 Uploads & Entries
+    const val UPLOADS_PRESIGN = "$API_VERSION/uploads/presign"
+    const val ENTRIES = "$API_VERSION/entries"
+
+    // Storage folder paths (Cloudflare R2) - Hierarchical: {module}/media/{type}
+    object StorageFolders {
+        const val PROFILE_PHOTO = "profile/media/photo"
+        const val PROFILE_AVATAR = "profile/media/photo"
+        const val PROFILE_BANNER = "profile/media/banner"
+        const val PROFILE_GIF = "profile/media/gif"
+        const val PROFILE_VIDEO = "profile/media/video"
+
+        const val ENTRIES_VIDEO = "entries/media/video"
+        const val ENTRIES_THUMBNAIL = "entries/media/thumbnails"
+        const val THUMBNAILS = "thumbnails"
+
+        const val SHORTS_VIDEO = "shorts/media/video"
+        const val SHORTS_PHOTO = "shorts/media/image"
+
+        const val CONTESTS_PHOTO = "contests/media/image"
+        const val CONTESTS_VIDEO = "contests/media/video"
+
+        const val STORIES_IMAGE = "stories/media/image"
+        const val STORIES_VIDEO = "stories/media/video"
+
+        const val FEED_PHOTO = "feed/media/image"
+        const val SHOP_PHOTO = "shop/media/image"
+
+        const val CHAT_PHOTO = "chats/direct/media/image"
+        const val CHAT_VIDEO = "chats/direct/media/video"
+        const val CHAT_AUDIO = "chats/direct/media/audio"
+        const val CHAT_GROUP_PHOTO = "chats/group/media/image"
+        const val CHAT_GROUP_VIDEO = "chats/group/media/video"
+        const val CHAT_GROUP_AVATAR = "chats/group/media/avatar"
+    }
+
+    // Backward compatibility alias for legacy references
     object CloudinaryFolders {
-        const val PROFILE_PHOTO = "Runinga/Profile/Images"
-        const val PROFILE_VIDEO = "Runinga/Profile/Videos"
-        const val SHORTS_VIDEO = "Runinga/Shorts/Videos"
-        const val SHORTS_PHOTO = "Runinga/Shorts/Images"
-        const val STORIES_IMAGE = "Runinga/Stories/Images"
-        const val STORIES_VIDEO = "Runinga/Stories/Videos"
-        const val CONTESTS_PHOTO = "Runinga/Contests/Images"
-        const val CONTESTS_VIDEO = "Runinga/Contests/Videos"
-        const val FEED_PHOTO = "Runinga/Feed/Images"
-        const val SHOP_PHOTO = "Runinga/Shop/Images"
-        const val CHAT_PHOTO = "Runinga/Chats/Images"
-        const val CHAT_VIDEO = "Runinga/Chats/Videos"
-        const val CHAT_AUDIO = "Runinga/Chats/Audio"
+        const val PROFILE_PHOTO = StorageFolders.PROFILE_PHOTO
+        const val PROFILE_VIDEO = StorageFolders.PROFILE_VIDEO
+        const val SHORTS_VIDEO = StorageFolders.SHORTS_VIDEO
+        const val SHORTS_PHOTO = StorageFolders.SHORTS_PHOTO
+        const val STORIES_IMAGE = StorageFolders.STORIES_IMAGE
+        const val STORIES_VIDEO = StorageFolders.STORIES_VIDEO
+        const val CONTESTS_PHOTO = StorageFolders.CONTESTS_PHOTO
+        const val CONTESTS_VIDEO = StorageFolders.CONTESTS_VIDEO
+        const val FEED_PHOTO = StorageFolders.FEED_PHOTO
+        const val SHOP_PHOTO = StorageFolders.SHOP_PHOTO
+        const val CHAT_PHOTO = StorageFolders.CHAT_PHOTO
+        const val CHAT_VIDEO = StorageFolders.CHAT_VIDEO
+        const val CHAT_AUDIO = StorageFolders.CHAT_AUDIO
+        const val CHAT_GROUP_AVATAR_IMAGES = StorageFolders.CHAT_GROUP_AVATAR
     }
 }

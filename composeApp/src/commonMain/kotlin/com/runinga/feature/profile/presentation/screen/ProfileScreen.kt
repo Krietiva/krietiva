@@ -58,7 +58,6 @@ import androidx.compose.ui.graphics.Brush
 
 
 class ProfileScreen(val userId: String? = null) : Screen {
-    override val key = "ProfileScreen:${userId ?: "me"}"
     
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
@@ -88,6 +87,13 @@ class ProfileScreen(val userId: String? = null) : Screen {
         val profile = profileState.profile
         val isLoading = profileState.isLoading
         val error = profileState.error
+
+        // Ensure profile loads whenever screen is entered or if state has no profile
+        LaunchedEffect(userId, profile == null) {
+            if (profile == null) {
+                profileViewModel.refreshProfile()
+            }
+        }
 
         // Handle navigation events
         LaunchedEffect(Unit) {

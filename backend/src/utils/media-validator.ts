@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import { URL } from 'url';
+import { env } from '../config/env.js';
 
 // Allowed MIME types for chat media
 const ALLOWED_MIME_TYPES = {
@@ -95,11 +96,24 @@ export function validateMediaUrl(url: string): MediaValidationResult {
   try {
     const parsedUrl = new URL(url);
 
-    // Only allow Cloudinary URLs
-    if (!parsedUrl.hostname.includes('cloudinary.com')) {
+    // Allow Cloudflare R2 / Custom CDN, and retain legacy Cloudinary in read-only mode
+    let expectedHost = '';
+    try {
+      expectedHost = new URL(env.R2_PUBLIC_BASE_URL).hostname.toLowerCase();
+    } catch {}
+
+    const host = parsedUrl.hostname.toLowerCase();
+    const isAllowedHost =
+      (expectedHost && host === expectedHost) ||
+      host.endsWith('.r2.dev') ||
+      host.endsWith('.r2.cloudflarestorage.com') ||
+      host.includes('cloudinary.com') ||
+      (env.NODE_ENV !== 'production' && (host === 'localhost' || host === '127.0.0.1'));
+
+    if (!isAllowedHost) {
       return {
         isValid: false,
-        error: 'Only Cloudinary URLs are allowed',
+        error: 'Media URL host is not authorized',
       };
     }
 

@@ -1,0 +1,27 @@
+{
+  "id": "FEAT-002",
+  "type": "feat",
+  "description": "Add R2 upload health check endpoint and enhance client-side error diagnostics. Independent of FEAT-001 but provides monitoring after CORS is fixed.",
+  "status": "pending",
+  "steps": [
+    "Create backend/src/modules/uploads/uploads.health.ts with function checkR2Health() that: generates test presigned URL, validates URL format, checks R2 client connectivity, returns {status, r2Connected, bucketName, corsConfigured, publicBaseUrl}",
+    "Add GET /health endpoint to backend/src/modules/uploads/uploads.routes.ts (no auth required for health checks) that calls checkR2Health()",
+    "In composeApp/src/commonMain/kotlin/com/runinga/com/core/network/R2Uploader.kt, enhance uploadVideoToR2 function: add logging of HTTP status code, detect CORS errors (status 0 or 403), log presigned URL domain (without query params), add user-friendly error messages",
+    "Add Ktor client interceptor in R2Uploader to log request/response headers for debugging",
+    "Update backend/src/modules/uploads/uploads.routes.ts to export health endpoint at /api/v1/uploads/health"
+  ],
+  "acceptance_criteria": [
+    "GET /api/v1/uploads/health returns JSON: {status:'healthy', r2Connected:true, bucketName:'runinga-media', corsConfigured:true, publicBaseUrl:'https://media.stokika.com'}",
+    "R2Uploader.kt logs detailed error on upload failure: 'R2StorageHttp: Response status: 403, CORS error detected'",
+    "Health endpoint returns 503 if R2 connection fails",
+    "uploadVideoToR2 throws descriptive exceptions: 'Failed to upload to R2: CORS policy blocked request (status 0)' instead of generic 'Upload failed'"
+  ],
+  "verification": [
+    "cd backend && npm run dev",
+    "curl http://localhost:4000/api/v1/uploads/health (should return healthy status)",
+    "In Android Studio, run app and attempt profile avatar upload, check Logcat for detailed R2 upload logs",
+    "Simulate CORS error (remove CORS config), verify client logs: 'CORS error detected - bucket may lack CORS configuration'"
+  ],
+  "blocked_reason": null,
+  "findings": ""
+}

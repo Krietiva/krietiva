@@ -1,4 +1,4 @@
-﻿import express from 'express';
+import express from 'express';
 import cookieParser from 'cookie-parser';
 import { createServer } from 'http';
 import { env } from './config/env.js';
@@ -28,7 +28,8 @@ import adManagementRoutes from './modules/ads/adManagement.routes.js';
 import sponsoredRoutes from './modules/sponsored/sponsored.routes.js';
 import cacheRoutes from './modules/cache/cache.routes.js';
 import mediaRoutes from './modules/media/media.routes.js';
-import cloudinaryWebhookRoutes from './modules/media/cloudinary-webhook.routes.js';
+import uploadsRoutes from './modules/uploads/uploads.routes.js';
+import entriesRoutes from './modules/entries/entries.routes.js';
 import commentsRoutes from './modules/comments/comments.routes.js';
 import teamsRoutes from './modules/teams/teams.routes.js';
 import chatRoutes from './modules/chat/chat.routes.js';
@@ -147,7 +148,7 @@ app.use('/api/v1/*', (req, res, next) => {
     return next();
   }
   // Skip RLS for webhooks (system operations)
-  if (req.path.startsWith('/webhooks/') || req.path.startsWith('/media/cloudinary-webhook')) {
+  if (req.path.startsWith('/webhooks/')) {
     return next();
   }
   // Apply new RLS context middleware
@@ -169,7 +170,10 @@ app.use('/api/v1/admin/ads', adManagementRoutes);
 app.use('/api/v1/sponsored', sponsoredRoutes);
 app.use('/api/v1/cache', cacheRoutes);
 app.use('/api/v1/media', mediaRoutes);
-app.use('/api/v1/media', cloudinaryWebhookRoutes);
+app.use('/api/uploads', uploadsRoutes);
+app.use('/api/v1/uploads', uploadsRoutes);
+app.use('/api/entries', entriesRoutes);
+app.use('/api/v1/entries', entriesRoutes);
 app.use('/api/v1/comments', commentsRoutes);
 app.use('/api/v1/teams', teamsRoutes);
 app.use('/api/v1/chat', chatRoutes);
