@@ -90,13 +90,13 @@ export function validateMediaFile(
 
 /**
  * Validate and sanitize media URL
- * Ensures URL is from Cloudinary and hasn't been tampered with
+ * Ensures URL is from Cloudflare R2 CDN and hasn't been tampered with
  */
 export function validateMediaUrl(url: string): MediaValidationResult {
   try {
     const parsedUrl = new URL(url);
 
-    // Allow Cloudflare R2 / Custom CDN, and retain legacy Cloudinary in read-only mode
+    // Allow Cloudflare R2 / Custom CDN only
     let expectedHost = '';
     try {
       expectedHost = new URL(env.R2_PUBLIC_BASE_URL).hostname.toLowerCase();
@@ -107,7 +107,6 @@ export function validateMediaUrl(url: string): MediaValidationResult {
       (expectedHost && host === expectedHost) ||
       host.endsWith('.r2.dev') ||
       host.endsWith('.r2.cloudflarestorage.com') ||
-      host.includes('cloudinary.com') ||
       (env.NODE_ENV !== 'production' && (host === 'localhost' || host === '127.0.0.1'));
 
     if (!isAllowedHost) {

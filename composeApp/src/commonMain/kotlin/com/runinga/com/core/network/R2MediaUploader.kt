@@ -4,30 +4,18 @@ import io.ktor.client.HttpClient
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class CloudinarySignatureDto(
-    val signature: String = "r2_presigned",
-    val timestamp: Long = 0L,
-    val folder: String = "",
-    val resourceType: String = "image",
-    val apiKey: String = "",
-    val cloudName: String = "cloudflare-r2",
-    val uploadUrl: String? = null,
-    val publicUrl: String? = null
-)
-
-@Serializable
-data class CloudinaryUploadResponse(
+data class R2UploadResponse(
     val secure_url: String,
     val public_id: String = ""
 )
 
 /**
- * Migration Facade: CloudinaryUploader -> R2Uploader
+ * R2MediaUploader - Direct Cloudflare R2 Storage Service
  *
- * All media upload calls across KMP now route directly to Cloudflare R2
- * using 15-minute S3 presigned URLs without streaming video through the backend.
+ * All media upload calls use Cloudflare R2 directly
+ * using 15-minute S3 presigned URLs without streaming through the backend.
  */
-class CloudinaryUploader(authenticatedClient: HttpClient) {
+class R2MediaUploader(authenticatedClient: HttpClient) {
 
     private val r2Uploader = R2Uploader(authenticatedClient)
 
@@ -42,9 +30,6 @@ class CloudinaryUploader(authenticatedClient: HttpClient) {
         return r2Uploader.uploadMedia(folder, filePath, isVideo)
     }
 
-    /**
-     * Upload image directly to Cloudflare R2
-     */
     /**
      * Upload an image to Cloudflare R2.
      * Delegates to uploadMedia with isVideo = false for consistent error handling.

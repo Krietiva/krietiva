@@ -22,7 +22,6 @@ export const helmetConfig = helmet({
         "'self'",
         'data:',
         'blob:',
-        'https://res.cloudinary.com',
         env.R2_PUBLIC_BASE_URL,
         'https://*.r2.dev',
         'https://*.r2.cloudflarestorage.com',
@@ -38,7 +37,6 @@ export const helmetConfig = helmet({
       mediaSrc: [
         "'self'",
         'blob:',
-        'https://res.cloudinary.com',
         env.R2_PUBLIC_BASE_URL,
         'https://*.r2.dev',
         'https://*.r2.cloudflarestorage.com',

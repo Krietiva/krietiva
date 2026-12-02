@@ -2,7 +2,7 @@ package com.runinga.feature.contests.presentation.viewmodel
 
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
-import com.runinga.com.core.network.CloudinaryUploader
+import com.runinga.com.core.network.R2MediaUploader
 import com.runinga.com.core.network.NetworkResult
 import com.runinga.com.core.network.ApiConstants
 import com.runinga.com.core.util.SafeConversion
@@ -253,7 +253,7 @@ data class CreateContestState(
 @OptIn(ExperimentalTime::class)
 class CreateContestViewModel(
     private val repository: ContestsRepository,
-    private val cloudinaryUploader: CloudinaryUploader,
+    private val r2MediaUploader: R2MediaUploader,
     private val currencyProvider: com.runinga.com.core.location.UserCurrencyProvider,
     private val profileRepository: com.runinga.feature.profile.domain.repository.ProfileRepository,
     private val walletRepository: com.runinga.feature.wallet.domain.repository.WalletRepository

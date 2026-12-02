@@ -2,7 +2,7 @@
 
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
-import com.runinga.com.core.network.CloudinaryUploader
+import com.runinga.com.core.network.R2MediaUploader
 import com.runinga.feature.shorts.domain.repository.ShortsRepository
 import com.runinga.feature.feed.domain.repository.FeedRepository
 import com.runinga.com.core.network.NetworkResult
@@ -12,7 +12,7 @@ import kotlinx.coroutines.withContext
 
 object IosUploadProcessor : KoinComponent {
 
-    private val cloudinaryUploader: CloudinaryUploader by inject()
+    private val r2MediaUploader: R2MediaUploader by inject()
     private val shortsRepository: ShortsRepository by inject()
     private val feedRepository: FeedRepository by inject()
 
@@ -28,7 +28,7 @@ object IosUploadProcessor : KoinComponent {
         try {
             when (type) {
                 UploadType.SHORT -> {
-                    when (val result = cloudinaryUploader.uploadMedia(ApiConstants.CloudinaryFolders.SHORTS_VIDEO, filePath, isVideo = true)) {
+                    when (val result = r2MediaUploader.uploadMedia(ApiConstants.CloudinaryFolders.SHORTS_VIDEO, filePath, isVideo = true)) {
                         is NetworkResult.Success -> {
                             val createResult = shortsRepository.createShort(
                                 videoUrl = result.data,
@@ -70,7 +70,7 @@ object IosUploadProcessor : KoinComponent {
                     }
                 }
                 UploadType.POST -> {
-                    when (val result = cloudinaryUploader.uploadMedia(ApiConstants.CloudinaryFolders.FEED_PHOTO, filePath, isVideo = false)) {
+                    when (val result = r2MediaUploader.uploadMedia(ApiConstants.CloudinaryFolders.FEED_PHOTO, filePath, isVideo = false)) {
                         is NetworkResult.Success -> {
                             val createResult = feedRepository.createPost(
                                 imageUrls = listOf(result.data),

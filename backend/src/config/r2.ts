@@ -53,8 +53,8 @@ export const R2_FOLDERS = {
 
 export type R2Folder = (typeof R2_FOLDERS)[keyof typeof R2_FOLDERS];
 
-// Backward compatibility map for legacy folder strings
-export const CLOUDINARY_FOLDERS = {
+// Backward compatibility map for legacy folder strings (deprecated - for reference only)
+const LEGACY_FOLDER_MAP = {
   PROFILE_IMAGES: 'Runinga/Profile/Images',
   PROFILE_VIDEOS: 'Runinga/Profile/Videos',
   SHORTS_VIDEOS: 'Runinga/Shorts/Videos',
@@ -70,8 +70,6 @@ export const CLOUDINARY_FOLDERS = {
   STORIES_IMAGES: 'Runinga/Stories/Images',
   STORIES_VIDEOS: 'Runinga/Stories/Videos',
 } as const;
-
-export type CloudinaryFolder = string;
 
 /**
  * Normalizes any legacy or custom folder path to standard R2 folder hierarchy:

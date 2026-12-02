@@ -9,7 +9,7 @@ import android.app.NotificationManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.work.WorkManager
-import com.runinga.com.core.network.CloudinaryUploader
+import com.runinga.com.core.network.R2MediaUploader
 import com.runinga.feature.shorts.domain.repository.ShortsRepository
 import com.runinga.feature.feed.domain.repository.FeedRepository
 import com.runinga.feature.stories.domain.repository.StoryRepository
@@ -30,7 +30,7 @@ class UploadWorker(
     params: WorkerParameters
 ) : CoroutineWorker(appContext, params) {
 
-    private val cloudinaryUploader: CloudinaryUploader = org.koin.core.context.GlobalContext.get().get()
+    private val r2MediaUploader: R2MediaUploader = org.koin.core.context.GlobalContext.get().get()
     private val shortsRepository: ShortsRepository = org.koin.core.context.GlobalContext.get().get()
     private val feedRepository: FeedRepository = org.koin.core.context.GlobalContext.get().get()
     private val storyRepository: StoryRepository = org.koin.core.context.GlobalContext.get().get()
@@ -53,7 +53,7 @@ class UploadWorker(
             when (type) {
                 UploadType.SHORT -> {
                     updateProgress(type, 10, "Preparing upload...")
-                    when (val result = cloudinaryUploader.uploadMedia(ApiConstants.CloudinaryFolders.SHORTS_VIDEO, filePath, isVideo = true)) {
+                    when (val result = r2MediaUploader.uploadMedia(ApiConstants.CloudinaryFolders.SHORTS_VIDEO, filePath, isVideo = true)) {
                         is NetworkResult.Success -> {
                             updateProgress(type, 70, "Creating short...")
                             val createResult = shortsRepository.createShort(
@@ -104,7 +104,7 @@ class UploadWorker(
                 }
                 UploadType.POST -> {
                     updateProgress(type, 10, "Preparing upload...")
-                    when (val result = cloudinaryUploader.uploadMedia(ApiConstants.CloudinaryFolders.FEED_PHOTO, filePath, isVideo = false)) {
+                    when (val result = r2MediaUploader.uploadMedia(ApiConstants.CloudinaryFolders.FEED_PHOTO, filePath, isVideo = false)) {
                         is NetworkResult.Success -> {
                             updateProgress(type, 70, "Creating post...")
                             val createResult = feedRepository.createPost(
@@ -165,7 +165,7 @@ class UploadWorker(
                     val isVideo = mediaType == "video"
                     val folder = if (isVideo) ApiConstants.CloudinaryFolders.STORIES_VIDEO else ApiConstants.CloudinaryFolders.STORIES_IMAGE
                     
-                    when (val result = cloudinaryUploader.uploadMedia(folder, filePath, isVideo = isVideo)) {
+                    when (val result = r2MediaUploader.uploadMedia(folder, filePath, isVideo = isVideo)) {
                         is NetworkResult.Success -> {
                             updateProgress(type, 70, "Creating story...")
                             val storyPrivacy = try { StoryPrivacy.valueOf(privacy) } catch(e:Exception) { StoryPrivacy.PUBLIC }

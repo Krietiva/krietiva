@@ -245,7 +245,7 @@ data class CreateListingState(
 
 class CreateListingViewModel(
     private val repository: ShopRepository,
-    private val cloudinaryUploader: com.runinga.com.core.network.CloudinaryUploader,
+    private val r2MediaUploader: com.runinga.com.core.network.R2MediaUploader,
     private val currencyProvider: com.runinga.com.core.location.UserCurrencyProvider
 ) : ScreenModel {
 
@@ -449,7 +449,7 @@ class CreateListingViewModel(
             screenModelScope.launch {
                 _state.value = _state.value.copy(isSaving = true, error = null)
                 try {
-                    val url = cloudinaryUploader.uploadImage(filePath, ApiConstants.StorageFolders.SHOP_PHOTO)
+                    val url = r2MediaUploader.uploadImage(filePath, ApiConstants.StorageFolders.SHOP_PHOTO)
                     _state.value = _state.value.copy(
                         imageUrls = current + url,
                         isSaving = false

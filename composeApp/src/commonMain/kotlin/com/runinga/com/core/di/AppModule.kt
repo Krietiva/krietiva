@@ -37,7 +37,7 @@ val coreModule = module {
     single<HttpClient> { KtorClientFactory.create(get<TokenManager>(), get<DeviceSecurity>(), get<SessionManager>()) }
     single { WebSocketService(get(), get()) }
     single { com.runinga.com.core.network.R2Uploader(get()) }
-    single { com.runinga.com.core.network.CloudinaryUploader(get()) }
+    single { com.runinga.com.core.network.R2MediaUploader(get()) }
     single<com.runinga.com.core.upload.UploadApi> { com.runinga.com.core.upload.UploadApiImpl(get()) }
     single { SessionManager() }
     single { UserCurrencyProvider(get(), get()) }

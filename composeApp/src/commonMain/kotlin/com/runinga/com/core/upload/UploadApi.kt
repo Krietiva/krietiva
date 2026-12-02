@@ -1,6 +1,6 @@
 package com.runinga.com.core.upload
 
-import com.runinga.com.core.network.CloudinaryUploader
+import com.runinga.com.core.network.R2MediaUploader
 import com.runinga.com.core.network.ApiConstants
 import com.runinga.com.core.network.NetworkResult
 import io.ktor.client.HttpClient
@@ -32,7 +32,7 @@ interface UploadApi {
 }
 
 class UploadApiImpl(private val client: HttpClient) : UploadApi {
-    private val uploader = CloudinaryUploader(client)
+    private val uploader = R2MediaUploader(client)
     
     override suspend fun uploadImage(filePath: String, folder: String): NetworkResult<String> {
         return uploader.uploadMedia(folder, filePath, isVideo = false)

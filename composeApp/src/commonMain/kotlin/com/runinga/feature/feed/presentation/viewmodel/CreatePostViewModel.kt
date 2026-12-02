@@ -2,7 +2,7 @@ package com.runinga.feature.feed.presentation.viewmodel
 
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
-import com.runinga.com.core.network.CloudinaryUploader
+import com.runinga.com.core.network.R2MediaUploader
 import com.runinga.com.core.network.NetworkResult
 import com.runinga.com.core.network.ApiConstants
 import com.runinga.feature.feed.domain.repository.FeedRepository
@@ -24,7 +24,7 @@ data class CreatePostState(
 
 class CreatePostViewModel(
     private val repository: FeedRepository,
-    private val cloudinaryUploader: CloudinaryUploader
+    private val r2MediaUploader: R2MediaUploader
 ) : ScreenModel {
 
     private val _state = MutableStateFlow(CreatePostState())

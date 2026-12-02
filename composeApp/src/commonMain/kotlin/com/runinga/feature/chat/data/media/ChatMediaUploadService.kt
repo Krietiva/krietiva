@@ -48,7 +48,7 @@ data class ValidateMediaResponse(
 )
 
 @Serializable
-data class CloudinaryUploadResponse(
+data class R2UploadResponse(
     val secure_url: String,
     val public_id: String,
     val format: String,
@@ -106,7 +106,7 @@ class ChatMediaUploadService(
             
             emit(UploadProgress.Uploading(0f, 0, processedBytes.size.toLong()))
             
-            val cloudinaryUrl = uploadToCloudinary(
+            val r2Url = uploadToR2(
                 fileBytes = processedBytes,
                 fileName = fileName,
                 mimeType = mimeType,
@@ -118,7 +118,7 @@ class ChatMediaUploadService(
             )
             
             emit(UploadProgress.Validating)
-            val validatedUrl = validateMediaUrl(cloudinaryUrl, validation.mediaType!!)
+            val validatedUrl = validateMediaUrl(r2Url, validation.mediaType!!)
             
             emit(UploadProgress.Success(validatedUrl))
             
@@ -142,7 +142,7 @@ class ChatMediaUploadService(
         return Json.decodeFromString<UploadSignatureResponse>(response.bodyAsText())
     }
     
-    private suspend fun uploadToCloudinary(
+    private suspend fun uploadToR2(
         fileBytes: ByteArray,
         fileName: String,
         mimeType: String,
@@ -150,39 +150,20 @@ class ChatMediaUploadService(
         onProgress: suspend (Long, Long) -> Unit
     ): String {
         // Direct Cloudflare R2 Upload via Presigned PUT URL
-        if (!uploadParams.uploadUrl.isNullOrBlank()) {
-            val r2Response: HttpResponse = httpClient.put(uploadParams.uploadUrl) {
-                header(HttpHeaders.ContentType, mimeType)
-                setBody(fileBytes)
-            }
-            if (!r2Response.status.isSuccess()) {
-                throw Exception("Direct R2 upload failed with HTTP ${r2Response.status.value}")
-            }
-            return uploadParams.publicUrl ?: uploadParams.uploadUrl.substringBefore("?")
+        if (uploadParams.uploadUrl.isNullOrBlank()) {
+            throw Exception("Backend did not return R2 upload URL. Upload parameters: ${uploadParams}")
         }
 
-        val response: HttpResponse = httpClient.post(
-            "https://api.cloudinary.com/v1_1/${uploadParams.cloudName}/${uploadParams.resourceType}/upload"
-        ) {
-            setBody(
-                MultiPartFormDataContent(
-                    formData {
-                        append("file", fileBytes, Headers.build {
-                            append(HttpHeaders.ContentType, mimeType)
-                            append(HttpHeaders.ContentDisposition, "filename=\"$fileName\"")
-                        })
-                        append("signature", uploadParams.signature)
-                        append("timestamp", uploadParams.timestamp.toString())
-                        append("folder", uploadParams.folder)
-                        append("api_key", uploadParams.apiKey)
-                    }
-                )
-            )
+        val r2Response: HttpResponse = httpClient.put(uploadParams.uploadUrl) {
+            header(HttpHeaders.ContentType, mimeType)
+            setBody(fileBytes)
         }
         
-        val responseBody = response.bodyAsText()
-        val cloudinaryResponse = Json.decodeFromString<CloudinaryUploadResponse>(responseBody)
-        return cloudinaryResponse.secure_url
+        if (!r2Response.status.isSuccess()) {
+            throw Exception("R2 upload failed with HTTP ${r2Response.status.value}")
+        }
+        
+        return uploadParams.publicUrl ?: uploadParams.uploadUrl.substringBefore("?")
     }
     
     private suspend fun validateMediaUrl(
