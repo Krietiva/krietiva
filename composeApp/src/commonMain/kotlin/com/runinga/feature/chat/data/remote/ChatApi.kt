@@ -117,6 +117,10 @@ class ChatApi(private val httpClient: HttpClient) {
         }.body()
     }
 
+    suspend fun markAsRead(chatId: String): ActionResponse {
+        return httpClient.post("${ApiConstants.CHAT}/$chatId/mark-read").body()
+    }
+
     suspend fun deleteGroup(chatId: String): ActionResponse {
         return httpClient.delete("${ApiConstants.CHAT}/$chatId").body()
     }

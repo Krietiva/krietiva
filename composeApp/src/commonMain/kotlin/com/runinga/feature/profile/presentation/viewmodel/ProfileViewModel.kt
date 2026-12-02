@@ -53,6 +53,10 @@ class ProfileViewModel(
         fun clearStaticCache() {
             cachedOwnProfile = null
         }
+
+        fun updateStaticCache(profile: UserProfile) {
+            cachedOwnProfile = profile
+        }
     }
 
     init { 

@@ -264,8 +264,8 @@ class ContestSubmissionFeedScreen : Screen {
 
             // Contest banner
             ContestBanner(
-                title = "Dance Challenge",
-                prizeKr = 5000.0,
+                title = submission.contestTitle ?: "Contest Entry",
+                prizeKr = submission.contestPrizeKr ?: 0.0,
                 currencyProvider = currencyProvider,
                 onJoin = onContestClick,
                 modifier = Modifier

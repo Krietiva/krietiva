@@ -43,6 +43,7 @@ data class Chat(
     val name: String? = null,
     val description: String? = null,
     val avatarUrl: String? = null,
+    val unreadCount: Int = 0,
     val participants: List<ChatParticipant>,
     val latestMessage: ChatMessage? = null,
     val createdAt: Instant,

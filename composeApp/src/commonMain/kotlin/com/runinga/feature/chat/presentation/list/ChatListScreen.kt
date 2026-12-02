@@ -1,7 +1,8 @@
 package com.runinga.feature.chat.presentation.list
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import org.jetbrains.compose.resources.painterResource
+import krieta.composeapp.generated.resources.Res
+import krieta.composeapp.generated.resources.*
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CircleShape
@@ -120,7 +121,7 @@ class ChatListScreen : Screen {
                                         searchQuery = ""
                                         isSearchExpanded = false
                                     }) {
-                                        Icon(Icons.Default.Close, contentDescription = "Close search")
+                                        Icon(painterResource(Res.drawable.ic_close), contentDescription = "Close search")
                                     }
                                 },
                                 textStyle = MaterialTheme.typography.bodyMedium
@@ -141,7 +142,7 @@ class ChatListScreen : Screen {
                                     }
                                 }
                             ) {
-                                Icon(Icons.Default.Search, "Search")
+                                Text("🔍", fontSize = 18.sp)
                             }
                         }
                         IconButton(
@@ -162,7 +163,7 @@ class ChatListScreen : Screen {
                                     strokeWidth = 2.dp
                                 )
                             } else {
-                                Icon(Icons.Default.Refresh, "Refresh")
+                                Text("🔄", fontSize = 18.sp)
                             }
                         }
                     }
@@ -260,7 +261,7 @@ class ChatListScreen : Screen {
                         }
                         ChatTab.UNREAD -> allChats.filter { item ->
                             when (item) {
-                                is ChatListItem.RegularChat -> item.chat.latestMessage?.status != "read"
+                                is ChatListItem.RegularChat -> item.chat.unreadCount > 0
                             }
                         }
                         ChatTab.ARCHIVED -> allChats.filter { false }
@@ -274,8 +275,12 @@ class ChatListScreen : Screen {
                             when (item) {
                                 is ChatListItem.RegularChat -> {
                                     val chat = item.chat
-                                    val chatName = chat.name ?: chat.participants.firstOrNull()?.user?.displayName ?: ""
-                                    val username = chat.participants.firstOrNull()?.user?.username ?: ""
+                                    val otherPart = if (chat.type == ChatType.DIRECT) {
+                                        chat.participants.firstOrNull { it.userId != state.currentUserId && it.user?.id != state.currentUserId }
+                                            ?: chat.participants.firstOrNull()
+                                    } else null
+                                    val chatName = if (chat.type == ChatType.GROUP) (chat.name ?: "") else (otherPart?.user?.displayName ?: chat.name ?: "")
+                                    val username = otherPart?.user?.username ?: ""
                                     chatName.contains(searchQuery, ignoreCase = true) || 
                                     username.contains(searchQuery, ignoreCase = true)
                                 }
@@ -311,15 +316,27 @@ class ChatListScreen : Screen {
                             }) { item ->
                                 when (item) {
                                     is ChatListItem.RegularChat -> {
+                                        val otherParticipant = if (item.chat.type == ChatType.DIRECT) {
+                                            item.chat.participants.firstOrNull { it.userId != state.currentUserId && it.user?.id != state.currentUserId }
+                                                ?: item.chat.participants.firstOrNull { it.userId != state.currentUserId }
+                                                ?: item.chat.participants.firstOrNull()
+                                        } else null
+
+                                        val title = if (item.chat.type == ChatType.GROUP) 
+                                            (item.chat.name ?: "Group Chat") 
+                                        else 
+                                            (otherParticipant?.user?.displayName ?: item.chat.name ?: "Chat")
+
                                         ChatItem(
                                             chat = item.chat,
+                                            currentUserId = state.currentUserId,
                                             hasActiveStory = item.chat.participants.any { p ->
                                                 p.user?.id in storyCreatorIds
                                             }
                                         ) {
                                             navigator.push(ChatRoomScreen(
                                                 item.chat.id, 
-                                                item.chat.name ?: item.chat.participants.firstOrNull()?.user?.displayName ?: "Chat"
+                                                title
                                             ))
                                         }
                                     }
@@ -347,11 +364,17 @@ sealed class ChatListItem {
 }
 
 @Composable
-fun ChatItem(chat: Chat, hasActiveStory: Boolean = false, onClick: () -> Unit) {
+fun ChatItem(chat: Chat, currentUserId: String, hasActiveStory: Boolean = false, onClick: () -> Unit) {
     val storyRingColor = Color(0xFFFFCC00) // Yellow ring for active stories
-    val avatarUrl = chat.avatarUrl ?: chat.participants.firstOrNull()?.user?.avatarUrl
-    val displayName = chat.name ?: chat.participants.firstOrNull()?.user?.displayName ?: "Unknown"
-    val username = chat.participants.firstOrNull()?.user?.username ?: ""
+    val otherParticipant = if (chat.type == ChatType.DIRECT) {
+        chat.participants.firstOrNull { it.userId != currentUserId && it.user?.id != currentUserId }
+            ?: chat.participants.firstOrNull { it.userId != currentUserId }
+            ?: chat.participants.firstOrNull()
+    } else null
+
+    val avatarUrl = if (chat.type == ChatType.GROUP) chat.avatarUrl else (otherParticipant?.user?.avatarUrl ?: chat.avatarUrl)
+    val displayName = if (chat.type == ChatType.GROUP) (chat.name ?: "Group Chat") else (otherParticipant?.user?.displayName ?: chat.name ?: "Chat")
+    val username = otherParticipant?.user?.username ?: ""
     
     Row(
         modifier = Modifier
@@ -435,21 +458,44 @@ fun ChatItem(chat: Chat, hasActiveStory: Boolean = false, onClick: () -> Unit) {
             
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier.fillMaxWidth()
             ) {
-                if (chat.type == ChatType.GROUP) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    if (chat.type == ChatType.GROUP) {
+                        Text(
+                            "👥",
+                            fontSize = 12.sp
+                        )
+                    }
                     Text(
-                        "👥",
-                        fontSize = 12.sp
+                        text = chat.latestMessage?.payload ?: "Started a chat",
+                        fontSize = 14.sp,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
-                Text(
-                    text = chat.latestMessage?.payload ?: "Started a chat",
-                    fontSize = 14.sp,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
+
+                if (chat.unreadCount > 0) {
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Box(
+                        modifier = Modifier
+                            .background(MaterialTheme.colorScheme.primary, CircleShape)
+                            .padding(horizontal = 8.dp, vertical = 2.dp)
+                    ) {
+                        Text(
+                            text = if (chat.unreadCount > 99) "99+" else chat.unreadCount.toString(),
+                            color = MaterialTheme.colorScheme.onPrimary,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
             }
         }
     }
@@ -503,7 +549,7 @@ fun ChatFloatingActionMenu(
             containerColor = androidx.compose.ui.graphics.Color(0xFFFFCC00)
         ) {
             Icon(
-                imageVector = if (expanded) Icons.Default.Close else Icons.Default.Add,
+                painter = painterResource(if (expanded) Res.drawable.ic_close else Res.drawable.ic_add),
                 contentDescription = if (expanded) "Close menu" else "Open menu",
                 tint = androidx.compose.ui.graphics.Color.Black
             )

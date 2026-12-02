@@ -46,6 +46,7 @@ data class ChatDto(
     val name: String? = null,
     val description: String? = null,
     val avatarUrl: String? = null,
+    val unreadCount: Int = 0,
     val participants: List<ChatParticipantDto> = emptyList(),
     val messages: List<MessageDto> = emptyList(),
     val createdAt: String,

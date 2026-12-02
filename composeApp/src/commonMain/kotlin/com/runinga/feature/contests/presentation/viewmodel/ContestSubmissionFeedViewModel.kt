@@ -39,9 +39,7 @@ class ContestSubmissionFeedViewModel(
             val result = if (contestId != null) {
                 repository.getSubmissions(contestId, null)
             } else {
-                // Load from all active contests - this would need a new API endpoint
-                // For now, we'll use a placeholder
-                NetworkResult.Success(com.runinga.feature.contests.domain.repository.SubmissionsResult(emptyList(), null))
+                repository.getAllSubmissionsFeed(null)
             }
 
             when (result) {
@@ -73,7 +71,7 @@ class ContestSubmissionFeedViewModel(
             val result = if (contestId != null) {
                 repository.getSubmissions(contestId, cursor)
             } else {
-                NetworkResult.Success(com.runinga.feature.contests.domain.repository.SubmissionsResult(emptyList(), null))
+                repository.getAllSubmissionsFeed(cursor)
             }
 
             when (result) {

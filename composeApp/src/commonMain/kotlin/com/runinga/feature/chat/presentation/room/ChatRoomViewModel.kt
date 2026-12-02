@@ -36,6 +36,7 @@ data class SelectedMedia(
 data class ChatRoomState(
     val messages: List<ChatMessage> = emptyList(),
     val currentUserId: String = "",
+    val chat: com.runinga.feature.chat.domain.model.Chat? = null,
     val chatType: com.runinga.feature.chat.domain.model.ChatType? = null,
     val replyingTo: ChatMessage? = null,
     val selectedMessage: ChatMessage? = null,
@@ -74,7 +75,10 @@ class ChatRoomViewModel(
         screenModelScope.launch {
             when (val result = repository.getChatById(chatId)) {
                 is NetworkResult.Success -> {
-                    _state.value = _state.value.copy(chatType = result.data.type)
+                    _state.value = _state.value.copy(
+                        chat = result.data,
+                        chatType = result.data.type
+                    )
                 }
                 is NetworkResult.Error -> {}
                 is NetworkResult.Loading -> {}
@@ -82,24 +86,10 @@ class ChatRoomViewModel(
         }
     }
 
-    @OptIn(ExperimentalEncodingApi::class)
     private fun loadCurrentUserId() {
         screenModelScope.launch {
-            val token = tokenManager.getAccessToken()
-            if (token != null) {
-                try {
-                    val parts = token.split(".")
-                    if (parts.size == 3) {
-                        val payload = parts[1]
-                        val decodedBytes = Base64.UrlSafe.decode(payload)
-                        val decodedJson = decodedBytes.decodeToString()
-                        val userId = decodedJson.substringAfter("\"userId\":\"").substringBefore("\"")
-                        _state.value = _state.value.copy(currentUserId = userId)
-                    }
-                } catch (e: Exception) {
-                    println("Error decoding token: ${e.message}")
-                }
-            }
+            val userId = tokenManager.getUserId() ?: tokenManager.getUserSession()?.userId ?: ""
+            _state.value = _state.value.copy(currentUserId = userId)
         }
     }
 
@@ -109,12 +99,20 @@ class ChatRoomViewModel(
             when (val result = repository.getMessages(chatId, page = 1)) {
                 is NetworkResult.Success -> {
                     _state.value = _state.value.copy(messages = result.data, isLoading = false)
+                    markChatAsRead()
                 }
                 is NetworkResult.Loading -> {}
                 is NetworkResult.Error -> {
                     _state.value = _state.value.copy(isLoading = false, error = result.message)
                 }
             }
+        }
+    }
+
+    private fun markChatAsRead() {
+        screenModelScope.launch {
+            repository.markAsRead(chatId)
+            eventBus.emit(ChatEvent.ChatRead(chatId))
         }
     }
 
@@ -144,7 +142,7 @@ class ChatRoomViewModel(
                     }
                 }
             }
-        } catch (e: SecurityException) {
+        } catch (e: Exception) {
             _state.value = _state.value.copy(error = e.message ?: "Invalid message content")
         }
     }

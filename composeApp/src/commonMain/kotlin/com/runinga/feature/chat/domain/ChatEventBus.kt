@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 sealed class ChatEvent {
     data class MessageSent(val chatId: String) : ChatEvent()
     data class MessageReceived(val chatId: String) : ChatEvent()
+    data class ChatRead(val chatId: String) : ChatEvent()
 }
 
 class ChatEventBus {

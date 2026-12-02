@@ -72,6 +72,8 @@ data class ContestSubmission(
     val id: String,
     val user: ContestCreator,
     val contestId: String,
+    val contestTitle: String? = null,
+    val contestPrizeKr: Double? = null,
     val mediaUrl: String,
     val mediaType: String,
     val proofScreenshots: List<String>,

@@ -21,4 +21,5 @@ interface ChatRepository {
     suspend fun leaveGroup(chatId: String): NetworkResult<Boolean>
     suspend fun searchGroups(query: String): NetworkResult<List<Chat>>
     suspend fun sendTypingIndicator(chatId: String, isTyping: Boolean): NetworkResult<Boolean>
+    suspend fun markAsRead(chatId: String): NetworkResult<Boolean>
 }

@@ -60,8 +60,9 @@ router.get('/me', authMiddleware, async (req: AuthRequest, res: Response) => {
 router.put('/me', authMiddleware, preventSensitiveFieldModification, sanitizeProfileUpdate, async (req: AuthRequest, res: Response) => {
   try {
     const data = updateProfileSchema.parse(req.body);
-    const updated = await UserService.updateProfile(req.userId!, data);
-    res.status(200).json(updated);
+    await UserService.updateProfile(req.userId!, data);
+    const fullProfile = await UserService.getProfile(req.userId!, req.userId!);
+    res.status(200).json(fullProfile);
   } catch (error: any) {
     if (error.name === 'ZodError') {
       res.status(400).json({ error: 'Validation failed', details: error.errors });

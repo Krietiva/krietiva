@@ -78,6 +78,16 @@ class ContestsRepositoryImpl(
         }
     }
 
+    override suspend fun getAllSubmissionsFeed(cursor: String?): NetworkResult<SubmissionsResult> {
+        return safeApiCall {
+            val dto = api.getAllSubmissionsFeed(cursor)
+            SubmissionsResult(
+                items = dto.items.map { it.toDomain() },
+                nextCursor = dto.nextCursor
+            )
+        }
+    }
+
     override suspend fun getLeaderboard(contestId: String): NetworkResult<List<ContestSubmission>> {
         return safeApiCall { api.getLeaderboard(contestId).map { it.toDomain() } }
     }
@@ -165,13 +175,15 @@ class ContestsRepositoryImpl(
     private fun ContestSubmissionDto.toDomain(): ContestSubmission = ContestSubmission(
         id = id,
         user = ContestCreator(user.id, user.username, user.displayName, user.avatarUrl),
-        contestId = contestId,
-        mediaUrl = mediaUrl,
-        mediaType = mediaType,
-        proofScreenshots = proofScreenshots,
+        contestId = effectiveContestId,
+        contestTitle = contest?.title,
+        contestPrizeKr = contest?.prizeTotalKr,
+        mediaUrl = effectiveMediaUrl,
+        mediaType = effectiveMediaType,
+        proofScreenshots = effectiveProofScreenshots,
         votes = votes,
         rank = rank,
-        createdAt = createdAt
+        createdAt = effectiveCreatedAt
     )
 
     private fun parseMediaType(value: String) = try {

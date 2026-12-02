@@ -1,14 +1,12 @@
 package com.runinga.feature.chat.presentation.room
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Reply
-import androidx.compose.material.icons.automirrored.filled.Forward
-import androidx.compose.material.icons.filled.*
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
+import coil3.compose.AsyncImage
+import androidx.compose.ui.layout.ContentScale
 
 
 import org.jetbrains.compose.resources.painterResource
@@ -85,26 +83,57 @@ class ChatRoomScreen(private val chatId: String, private val chatTitle: String) 
             )
         }
 
+        val otherParticipant = if (state.chatType == com.runinga.feature.chat.domain.model.ChatType.DIRECT) {
+            state.chat?.participants?.firstOrNull { it.userId != state.currentUserId && it.user?.id != state.currentUserId }
+                ?: state.chat?.participants?.firstOrNull { it.userId != state.currentUserId }
+        } else null
+
+        val displayTitle = if (state.chatType == com.runinga.feature.chat.domain.model.ChatType.DIRECT && otherParticipant?.user != null) {
+            otherParticipant.user.displayName.ifBlank { otherParticipant.user.username }
+        } else {
+            chatTitle
+        }
+
         Scaffold(
             topBar = {
                 TopAppBar(
                     title = { 
-                        Column(modifier = Modifier.clickable {
-                            if (state.chatType == com.runinga.feature.chat.domain.model.ChatType.GROUP) {
-                                navigator.push(com.runinga.feature.chat.presentation.info.GroupInfoScreen(chatId))
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.clickable {
+                                if (state.chatType == com.runinga.feature.chat.domain.model.ChatType.GROUP) {
+                                    navigator.push(com.runinga.feature.chat.presentation.info.GroupInfoScreen(chatId))
+                                }
                             }
-                        }) {
-                            Text(chatTitle, fontWeight = FontWeight.Bold)
-                            if (state.typingUsers.isNotEmpty()) {
-                                Text(
-                                    text = when (state.typingUsers.size) {
-                                        1 -> "${state.typingUsers[0].displayName} is typing..."
-                                        2 -> "${state.typingUsers[0].displayName} and ${state.typingUsers[1].displayName} are typing..."
-                                        else -> "${state.typingUsers.size} people are typing..."
-                                    },
-                                    fontSize = 12.sp,
-                                    color = MaterialTheme.colorScheme.primary
+                        ) {
+                            if (state.chatType == com.runinga.feature.chat.domain.model.ChatType.DIRECT && otherParticipant?.user?.avatarUrl != null) {
+                                AsyncImage(
+                                    model = otherParticipant.user.avatarUrl,
+                                    contentDescription = displayTitle,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.size(36.dp).clip(CircleShape)
                                 )
+                                Spacer(modifier = Modifier.width(12.dp))
+                            }
+                            Column {
+                                Text(displayTitle, fontWeight = FontWeight.Bold)
+                                if (state.typingUsers.isNotEmpty()) {
+                                    Text(
+                                        text = when (state.typingUsers.size) {
+                                            1 -> "${state.typingUsers[0].displayName} is typing..."
+                                            2 -> "${state.typingUsers[0].displayName} and ${state.typingUsers[1].displayName} are typing..."
+                                            else -> "${state.typingUsers.size} people are typing..."
+                                        },
+                                        fontSize = 12.sp,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                } else if (state.chatType == com.runinga.feature.chat.domain.model.ChatType.DIRECT && otherParticipant?.user?.username != null) {
+                                    Text(
+                                        text = "@${otherParticipant.user.username}",
+                                        fontSize = 11.sp,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
                             }
                         }
                     },
@@ -128,11 +157,7 @@ class ChatRoomScreen(private val chatId: String, private val chatTitle: String) 
                                 modifier = Modifier.fillMaxWidth().padding(8.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Icon(
-                                    Icons.AutoMirrored.Filled.Reply,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(20.dp)
-                                )
+                                Text("↩", fontSize = 18.sp)
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
@@ -148,7 +173,7 @@ class ChatRoomScreen(private val chatId: String, private val chatTitle: String) 
                                     )
                                 }
                                 IconButton(onClick = { viewModel.setReplyTo(null) }) {
-                                    Icon(Icons.Default.Close, contentDescription = "Cancel reply")
+                                    Icon(painterResource(Res.drawable.ic_close), contentDescription = "Cancel reply")
                                 }
                             }
                         }
@@ -299,12 +324,7 @@ fun ChatBubble(
                                         .background(Color.Gray.copy(alpha = 0.2f))
                                 ) {
                                     // AsyncImage would go here
-                                    Icon(
-                                        Icons.Default.Image,
-                                        contentDescription = "Image",
-                                        modifier = Modifier.size(48.dp).align(Alignment.Center),
-                                        tint = textColor.copy(alpha = 0.5f)
-                                    )
+                                    Text("🖼️", fontSize = 36.sp, modifier = Modifier.align(Alignment.Center))
                                 }
                                 if (message.payload.isNotEmpty()) {
                                     Spacer(modifier = Modifier.height(8.dp))
@@ -318,12 +338,7 @@ fun ChatBubble(
                                         .clip(RoundedCornerShape(8.dp))
                                         .background(Color.Gray.copy(alpha = 0.2f))
                                 ) {
-                                    Icon(
-                                        Icons.Default.PlayCircle,
-                                        contentDescription = "Video",
-                                        modifier = Modifier.size(48.dp).align(Alignment.Center),
-                                        tint = textColor.copy(alpha = 0.5f)
-                                    )
+                                    Text("▶️", fontSize = 36.sp, modifier = Modifier.align(Alignment.Center))
                                 }
                                 if (message.payload.isNotEmpty()) {
                                     Spacer(modifier = Modifier.height(8.dp))
@@ -338,12 +353,7 @@ fun ChatBubble(
                                         .padding(12.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    Icon(
-                                        Icons.Default.AttachFile,
-                                        contentDescription = "Document",
-                                        modifier = Modifier.size(24.dp),
-                                        tint = textColor
-                                    )
+                                    Text("📎", fontSize = 18.sp)
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Text(
                                         text = "Document",
@@ -403,7 +413,7 @@ fun ChatBubble(
                         onReply()
                         showMenu = false
                     },
-                    leadingIcon = { Icon(Icons.AutoMirrored.Filled.Reply, contentDescription = null) }
+                    leadingIcon = { Text("↩", fontSize = 16.sp) }
                 )
                 if (isMine) {
                     DropdownMenuItem(
@@ -412,7 +422,7 @@ fun ChatBubble(
                             onDelete()
                             showMenu = false
                         },
-                        leadingIcon = { Icon(Icons.Default.Delete, contentDescription = null) }
+                        leadingIcon = { Text("🗑️", fontSize = 16.sp) }
                     )
                 }
                 DropdownMenuItem(
@@ -421,7 +431,7 @@ fun ChatBubble(
                         onForward()
                         showMenu = false
                     },
-                    leadingIcon = { Icon(Icons.AutoMirrored.Filled.Forward, contentDescription = null) }
+                    leadingIcon = { Text("↪", fontSize = 16.sp) }
                 )
             }
         }
@@ -495,30 +505,9 @@ fun ReplyPreview(
                         .background(Color.Gray.copy(alpha = 0.3f))
                 ) {
                     when (message.mediaType) {
-                        "image" -> {
-                            Icon(
-                                Icons.Default.Image,
-                                contentDescription = "Image",
-                                modifier = Modifier.size(20.dp).align(Alignment.Center),
-                                tint = textColor.copy(alpha = 0.6f)
-                            )
-                        }
-                        "video" -> {
-                            Icon(
-                                Icons.Default.PlayCircle,
-                                contentDescription = "Video",
-                                modifier = Modifier.size(20.dp).align(Alignment.Center),
-                                tint = textColor.copy(alpha = 0.6f)
-                            )
-                        }
-                        "document" -> {
-                            Icon(
-                                Icons.Default.AttachFile,
-                                contentDescription = "Document",
-                                modifier = Modifier.size(20.dp).align(Alignment.Center),
-                                tint = textColor.copy(alpha = 0.6f)
-                            )
-                        }
+                        "image" -> Text("🖼️", fontSize = 16.sp, modifier = Modifier.align(Alignment.Center))
+                        "video" -> Text("▶️", fontSize = 16.sp, modifier = Modifier.align(Alignment.Center))
+                        else -> Text("📎", fontSize = 16.sp, modifier = Modifier.align(Alignment.Center))
                     }
                 }
                 Spacer(modifier = Modifier.width(8.dp))
@@ -545,12 +534,7 @@ fun ReplyPreview(
                     color = textColor.copy(alpha = 0.6f)
                 )
             }
-            Icon(
-                Icons.Default.ChevronRight,
-                contentDescription = "Navigate to reply",
-                modifier = Modifier.size(16.dp),
-                tint = textColor.copy(alpha = 0.5f)
-            )
+            Text("›", fontSize = 18.sp, color = textColor.copy(alpha = 0.5f))
         }
     }
 }
@@ -573,7 +557,7 @@ fun ChatInputBar(
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onAttachClick, enabled = enabled) {
-                Icon(Icons.Default.AttachFile, contentDescription = "Attach")
+                Text("📎", fontSize = 20.sp)
             }
             TextField(
                 value = text,

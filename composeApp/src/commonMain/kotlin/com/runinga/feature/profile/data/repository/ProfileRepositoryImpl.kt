@@ -27,11 +27,14 @@ class ProfileRepositoryImpl(
             is NetworkResult.Success -> {
                 val profile = result.data.toDomain()
                 localDataSource.cacheProfile(profile)
+                _profileUpdates.tryEmit(profile)
+                com.runinga.feature.profile.presentation.viewmodel.ProfileViewModel.updateStaticCache(profile)
                 NetworkResult.Success(profile)
             }
             is NetworkResult.Error -> {
                 if (cachedProfile != null) {
                     println("✅ ProfileRepositoryImpl: Using cached profile (offline mode)")
+                    _profileUpdates.tryEmit(cachedProfile)
                     NetworkResult.Success(cachedProfile)
                 } else {
                     result
@@ -127,11 +130,26 @@ class ProfileRepositoryImpl(
     // ─── MAPPERS ──────────────────────────────────
 
     private fun UserProfileDto.toDomain(): UserProfile {
+        val rawFirstName = firstName?.trim() ?: ""
+        val rawLastName = lastName?.trim() ?: ""
+        val rawDisplayName = displayName?.trim() ?: ""
+
+        val (derivedFirstName, derivedLastName) = if (rawFirstName.isEmpty() && rawLastName.isEmpty() && rawDisplayName.isNotEmpty()) {
+            val parts = rawDisplayName.split(" ")
+            val first = parts.firstOrNull() ?: ""
+            val last = parts.drop(1).joinToString(" ")
+            Pair(first, last)
+        } else {
+            Pair(rawFirstName, rawLastName)
+        }
+
+        val finalUsername = username?.takeIf { it.isNotBlank() && it != "user" && it != "username" } ?: "user"
+
         return UserProfile(
             id = id ?: "",
-            username = username ?: "user",
-            firstName = firstName ?: "",
-            lastName = lastName ?: "",
+            username = finalUsername,
+            firstName = derivedFirstName,
+            lastName = derivedLastName,
             avatarUrl = avatarUrl,
             coverPhotoUrl = coverPhotoUrl,
             bio = bio,

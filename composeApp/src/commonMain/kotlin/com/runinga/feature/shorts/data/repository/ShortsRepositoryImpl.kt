@@ -22,9 +22,6 @@ class ShortsRepositoryImpl(
 ) : ShortsRepository {
 
     override suspend fun getFeed(tab: String, cursor: String?): NetworkResult<ShortsFeedResult> {
-        // Load from cache first
-        val cachedShorts = localDataSource.getCachedShorts()
-        
         return when (val result = safeApiCall {
             val dto = api.getFeed(tab, cursor)
             ShortsFeedResult(
@@ -33,14 +30,19 @@ class ShortsRepositoryImpl(
             )
         }) {
             is NetworkResult.Success -> {
-                // Cache fresh data
-                localDataSource.cacheShorts(result.data.items)
+                if (tab == "discover" && cursor == null) {
+                    localDataSource.cacheShorts(result.data.items)
+                }
                 result
             }
             is NetworkResult.Error -> {
-                // Return cached data if available
-                if (cachedShorts.isNotEmpty()) {
-                    NetworkResult.Success(ShortsFeedResult(cachedShorts, null))
+                if (tab == "discover" && cursor == null) {
+                    val cachedShorts = localDataSource.getCachedShorts()
+                    if (cachedShorts.isNotEmpty()) {
+                        NetworkResult.Success(ShortsFeedResult(cachedShorts, null))
+                    } else {
+                        result
+                    }
                 } else {
                     result
                 }

@@ -62,17 +62,37 @@ data class ContestListResponseDto(
 )
 
 @Serializable
+data class ContestSummaryInfoDto(
+    val id: String? = null,
+    val title: String? = null,
+    val prizeTotalKr: Double? = null,
+    val status: String? = null
+)
+
+@Serializable
 data class ContestSubmissionDto(
     val id: String,
     val user: ContestCreatorDto,
-    val contestId: String,
-    val mediaUrl: String,
-    val mediaType: String,
+    @kotlinx.serialization.SerialName("contest_id") val contestIdSnake: String? = null,
+    @kotlinx.serialization.SerialName("contestId") val contestIdCamel: String? = null,
+    val contest: ContestSummaryInfoDto? = null,
+    @kotlinx.serialization.SerialName("media_url") val mediaUrlSnake: String? = null,
+    @kotlinx.serialization.SerialName("mediaUrl") val mediaUrlCamel: String? = null,
+    @kotlinx.serialization.SerialName("media_type") val mediaTypeSnake: String? = null,
+    @kotlinx.serialization.SerialName("mediaType") val mediaTypeCamel: String? = null,
+    @kotlinx.serialization.SerialName("proof_urls") val proofUrls: List<String>? = null,
     val proofScreenshots: List<String> = emptyList(),
     val votes: Int = 0,
     val rank: Int? = null,
-    val createdAt: String
-)
+    @kotlinx.serialization.SerialName("created_at") val createdAtSnake: String? = null,
+    @kotlinx.serialization.SerialName("createdAt") val createdAtCamel: String? = null
+) {
+    val effectiveContestId: String get() = contestIdSnake ?: contestIdCamel ?: contest?.id ?: ""
+    val effectiveMediaUrl: String get() = mediaUrlSnake ?: mediaUrlCamel ?: ""
+    val effectiveMediaType: String get() = mediaTypeSnake ?: mediaTypeCamel ?: "VIDEO"
+    val effectiveCreatedAt: String get() = createdAtSnake ?: createdAtCamel ?: ""
+    val effectiveProofScreenshots: List<String> get() = proofScreenshots.ifEmpty { proofUrls ?: emptyList() }
+}
 
 @Serializable
 data class SubmissionsResponseDto(

@@ -39,6 +39,13 @@ class ContestsApi(private val httpClient: HttpClient) {
         }.body()
     }
 
+    suspend fun getAllSubmissionsFeed(cursor: String? = null, limit: Int = 20): SubmissionsResponseDto {
+        return httpClient.get("${ApiConstants.CONTESTS}/submissions/feed") {
+            cursor?.let { parameter("cursor", it) }
+            parameter("limit", limit)
+        }.body()
+    }
+
     suspend fun getLeaderboard(contestId: String): List<ContestSubmissionDto> {
         return httpClient.get("${ApiConstants.CONTESTS}/$contestId/leaderboard").body()
     }

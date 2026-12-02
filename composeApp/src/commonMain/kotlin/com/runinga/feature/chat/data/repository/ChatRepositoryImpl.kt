@@ -85,7 +85,7 @@ class ChatRepositoryImpl(
                 )
                 // Return optimistic result
                 NetworkResult.Success(ChatMessage(
-                    id = "temp_${System.currentTimeMillis()}",
+                    id = "temp_${com.runinga.com.core.util.currentTimeMillis()}",
                     chatId = chatId,
                     senderId = "",
                     sender = null,
@@ -96,7 +96,7 @@ class ChatRepositoryImpl(
                     status = "PENDING",
                     replyTo = null,
                     forwardedFrom = null,
-                    createdAt = Instant.fromEpochMilliseconds(System.currentTimeMillis())
+                    createdAt = Instant.fromEpochMilliseconds(com.runinga.com.core.util.currentTimeMillis())
                 ))
             }
             is NetworkResult.Loading -> result
@@ -175,6 +175,12 @@ class ChatRepositoryImpl(
         }
     }
 
+    override suspend fun markAsRead(chatId: String): NetworkResult<Boolean> {
+        return safeApiCall {
+            api.markAsRead(chatId).success
+        }
+    }
+
     private fun ChatDto.toDomain(): Chat {
         return Chat(
             id = id,
@@ -182,6 +188,7 @@ class ChatRepositoryImpl(
             name = name,
             description = description,
             avatarUrl = avatarUrl,
+            unreadCount = unreadCount,
             participants = participants.map { it.toDomain() },
             latestMessage = messages.firstOrNull()?.toDomain(),
             createdAt = parseInstant(createdAt),

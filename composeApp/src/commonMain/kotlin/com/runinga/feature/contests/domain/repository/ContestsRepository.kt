@@ -14,6 +14,7 @@ interface ContestsRepository {
     suspend fun getContestById(contestId: String): NetworkResult<Contest>
     suspend fun joinContest(contestId: String): NetworkResult<Unit>
     suspend fun getSubmissions(contestId: String, cursor: String?): NetworkResult<SubmissionsResult>
+    suspend fun getAllSubmissionsFeed(cursor: String?): NetworkResult<SubmissionsResult>
     suspend fun getLeaderboard(contestId: String): NetworkResult<List<ContestSubmission>>
     suspend fun createContest(request: com.runinga.feature.contests.data.remote.dto.CreateContestRequestDto): NetworkResult<String>
     suspend fun getContestRequirements(contestId: String): NetworkResult<ContestRequirements>

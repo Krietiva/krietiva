@@ -73,7 +73,7 @@ class ShortsScreen(private val feedType: ShortsFeedType = ShortsFeedType.DISCOVE
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
-        val viewModel = koinScreenModel<ShortsViewModel>()
+        val viewModel = koinScreenModel<ShortsViewModel> { parametersOf(feedType) }
         val walletViewModel = koinScreenModel<WalletViewModel>()
         val walletRepository = koinInject<WalletRepository>()
         val profileRepository = koinInject<ProfileRepository>()

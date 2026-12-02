@@ -315,9 +315,15 @@ export class AuthService {
         id: user.id,
         username: user.username,
         email: user.email,
+        first_name: user.first_name,
+        last_name: user.last_name,
         display_name: user.display_name,
+        country: user.country,
+        currency: user.currency,
         account_type: user.account_type,
-        is_wallet_unlocked: user.is_wallet_unlocked
+        is_verified: user.is_verified,
+        is_wallet_unlocked: user.is_wallet_unlocked,
+        createdAt: user.created_at.toISOString()
       },
       accessToken,
       refreshToken,

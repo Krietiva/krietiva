@@ -42,7 +42,7 @@ data class UserProfile(
     val customNiches: List<String> = emptyList(),
     val createdAt: String
 ) {
-    val displayName: String get() = "$firstName $lastName".trim()
+    val displayName: String get() = "$firstName $lastName".trim().ifBlank { username }
 }
 
 data class SocialUser(

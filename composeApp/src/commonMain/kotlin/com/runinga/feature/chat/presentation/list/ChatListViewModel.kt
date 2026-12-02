@@ -24,8 +24,11 @@ import kotlinx.datetime.Instant
 import kotlinx.serialization.json.Json
 import com.runinga.com.core.util.currentTimeMillis
 
+import com.runinga.com.core.security.TokenManager
+
 data class ChatListState(
     val chats: List<Chat> = emptyList(),
+    val currentUserId: String = "",
     val isLoading: Boolean = false,
     val error: String? = null
 )
@@ -33,7 +36,8 @@ data class ChatListState(
 class ChatListViewModel(
     private val repository: ChatRepository,
     private val webSocketService: WebSocketService,
-    private val eventBus: ChatEventBus
+    private val eventBus: ChatEventBus,
+    private val tokenManager: TokenManager
 ) : ScreenModel {
 
     private val _state = MutableStateFlow(ChatListState(isLoading = true))
@@ -45,6 +49,7 @@ class ChatListViewModel(
     private val minRefreshInterval = 3000L // 3 seconds minimum between refreshes
 
     init {
+        loadCurrentUserId()
         loadChats()
         observeWebSocketEvents()
         observeChatEvents()
@@ -56,6 +61,13 @@ class ChatListViewModel(
         pollingJob?.cancel()
     }
 
+    private fun loadCurrentUserId() {
+        screenModelScope.launch {
+            val userId = tokenManager.getUserId() ?: tokenManager.getUserSession()?.userId ?: ""
+            _state.value = _state.value.copy(currentUserId = userId)
+        }
+    }
+
     private fun loadChats(showLoading: Boolean = true) {
         screenModelScope.launch {
             if (showLoading) {
@@ -63,11 +75,11 @@ class ChatListViewModel(
             }
             when (val result = repository.getChats()) {
                 is NetworkResult.Success -> {
-                    _state.value = ChatListState(chats = result.data, isLoading = false)
+                    _state.value = _state.value.copy(chats = result.data, isLoading = false)
                 }
                 is NetworkResult.Loading -> {}
                 is NetworkResult.Error -> {
-                    _state.value = ChatListState(isLoading = false, error = result.message)
+                    _state.value = _state.value.copy(isLoading = false, error = result.message)
                 }
             }
         }
@@ -119,7 +131,7 @@ class ChatListViewModel(
         screenModelScope.launch {
             eventBus.events.collect { event ->
                 when (event) {
-                    is ChatEvent.MessageSent, is ChatEvent.MessageReceived -> {
+                    is ChatEvent.MessageSent, is ChatEvent.MessageReceived, is ChatEvent.ChatRead -> {
                         refreshChats()
                     }
                 }

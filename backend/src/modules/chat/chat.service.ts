@@ -16,6 +16,7 @@ export class ChatService {
       name: chat.name,
       description: chat.description,
       avatarUrl: chat.avatar_url,
+      unreadCount: chat.unreadCount !== undefined ? chat.unreadCount : 0,
       participants: chat.chat_participant?.map((p: any) => ({
         id: p.id,
         chatId: p.chat_id,
@@ -192,33 +193,26 @@ export class ChatService {
       take: limit,
     });
 
-    if (!unreadOnly) {
-      return chats.map(chat => this.transformChat(chat));
-    }
-
-    // Filter for unread chats
-    const unreadChats = [];
+    const resultChats = [];
     for (const chat of chats) {
-      const participant = await prisma.chat_participant.findUnique({
-        where: { chat_id_user_id: { chat_id: chat.id, user_id: userId } },
-      });
-
-      if (!participant) continue;
+      const participant = chat.chat_participant.find((p: any) => p.user_id === userId);
+      const lastRead = participant?.lastRead || new Date(0);
 
       const unreadCount = await prisma.messages.count({
         where: {
           chat_id: chat.id,
           sender_id: { not: userId },
-          created_at: { gt: participant.lastRead },
+          created_at: { gt: lastRead },
         },
       });
 
-      if (unreadCount > 0) {
-        unreadChats.push(this.transformChat(chat));
+      const transformed = this.transformChat({ ...chat, unreadCount });
+      if (!unreadOnly || unreadCount > 0) {
+        resultChats.push(transformed);
       }
     }
 
-    return unreadChats;
+    return resultChats;
   }
 
   /**
@@ -753,6 +747,9 @@ export class ChatService {
       where: { chat_id_user_id: { chat_id, user_id: userId } },
       data: { lastRead: new Date() },
     });
+
+    // Notify user's socket room that chat is read
+    io.to(`user:${userId}`).emit('chat:read', { chatId: chat_id });
 
     return { success: true, message: 'Messages marked as read' };
   }

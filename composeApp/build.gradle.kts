@@ -44,8 +44,8 @@ kotlin {
         androidMain.dependencies {
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.androidx.activity.compose)
-            implementation("androidx.work:work-runtime-ktx:2.9.0")
-            implementation("androidx.core:core-ktx:1.13.1")
+            implementation("androidx.work:work-runtime-ktx:2.12.0")
+            implementation(libs.androidx.core.ktx)
 
             // Ktor Android engine
             implementation(libs.ktor.client.okhttp)
@@ -68,10 +68,10 @@ kotlin {
             implementation("androidx.biometric:biometric:1.2.0-alpha05")
             
             // Fragment (required for BiometricPrompt)
-            implementation("androidx.fragment:fragment-ktx:1.6.2")
+            implementation("androidx.fragment:fragment-ktx:1.9.1")
             
             // Browser (for OAuth)
-            implementation("androidx.browser:browser:1.8.0")
+            implementation("androidx.browser:browser:1.10.0")
             
             // Location
             implementation(libs.play.services.location)
@@ -80,19 +80,18 @@ kotlin {
             implementation(libs.kotlinx.coroutines.android)
 
             // CameraX
-            implementation("androidx.camera:camera-core:1.4.1")
-            implementation("androidx.camera:camera-camera2:1.4.1")
-            implementation("androidx.camera:camera-lifecycle:1.4.1")
-            implementation("androidx.camera:camera-video:1.4.1")
-            implementation("androidx.camera:camera-view:1.4.1")
+            implementation("androidx.camera:camera-core:1.7.0")
+            implementation("androidx.camera:camera-camera2:1.7.0")
+            implementation("androidx.camera:camera-lifecycle:1.7.0")
+            implementation("androidx.camera:camera-video:1.7.0")
+            implementation("androidx.camera:camera-view:1.7.0")
         }
 
         commonMain.dependencies {
             // Compose
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
-            implementation(compose.material3)
-            implementation(compose.materialIconsExtended)
+            implementation("org.jetbrains.compose.material3:material3:${libs.versions.composeMultiplatform.get()}")
             implementation(libs.compose.ui)
             implementation(libs.compose.components.resources)
             implementation(libs.compose.uiToolingPreview)
@@ -136,7 +135,7 @@ kotlin {
             implementation(libs.datastore.preferences)
 
             // Kermit Logger
-            implementation("co.touchlab:kermit:2.0.2")
+            implementation("co.touchlab:kermit:2.2.0")
 
             // FileKit - Cross Platform File Picker
             implementation("io.github.vinceglb:filekit-compose:0.8.8")

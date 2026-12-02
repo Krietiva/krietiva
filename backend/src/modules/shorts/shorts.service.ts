@@ -11,16 +11,16 @@ export class ShortsService {
    * Get shorts feed based on type
    * 
    * ADMIRING TAB:
-   * - Shows YOUR own shorts + shorts from people YOU admire who DON'T admire you back (one-way, is_lovers: false)
+   * - Shows shorts from creators YOU admire who DON'T admire you back (one-way, is_lovers: false)
    * - Does NOT include lovers (they're in Lovers tab)
    * 
    * LOVERS TAB:
    * - Shows shorts from mutual admirers ONLY (both users admire each other, is_lovers: true)
    * 
    * DISCOVER TAB:
-   * - Shows shorts from everyone else you don't admire
-   * - Excludes: your own shorts + anyone YOU admire (whether mutual or one-way)
-   * - INCLUDES: Complete strangers + people who admire YOU but you don't admire back
+   * - Shows shorts from creators you don't admire + YOUR OWN SHORTS/POSTS
+   * - Excludes creators YOU admire (who belong in Admiring or Lovers tabs)
+   * - Includes your own published shorts so your content appears in your feed
    */
   static async getFeed(type: string, cursor?: string, limit = 20, userId?: string) {
     let whereClause: any = {};
@@ -28,14 +28,12 @@ export class ShortsService {
 
     if (userId) {
       if (type === 'lovers') {
-        // FIXED: Get mutual lovers by checking BOTH directions have is_lovers: true
-        // Query both where user admires someone AND that person admires user back
+        // Get mutual lovers by checking BOTH directions have is_lovers: true
         const myAdmires = await prisma.admires.findMany({
           where: { admirer_id: userId, is_lovers: true },
           select: { admired_id: true }
         });
         
-        // Double-check mutual relationship exists in reverse direction
         const mutualAdmires = await prisma.admires.findMany({
           where: {
             admirer_id: { in: myAdmires.map(a => a.admired_id) },
@@ -49,13 +47,10 @@ export class ShortsService {
 
         if (loversIds.length > 0) {
           whereClause.user_id = { in: loversIds };
-          // Lovers tab: All time, chronologically (most recent first)
         } else {
-          // No lovers, return empty by querying impossible condition
           whereClause.id = 'impossible-id-no-lovers';
         }
       } else if (type === 'admiring') {
-        // Get all people you're admiring
         const admiringList = await prisma.admires.findMany({
           where: { admirer_id: userId },
           select: { admired_id: true, is_lovers: true }
@@ -66,33 +61,35 @@ export class ShortsService {
           .filter((a: { admired_id: string; is_lovers: boolean }) => !a.is_lovers)
           .map((a: { admired_id: string }) => a.admired_id);
 
-        // Include own shorts + people you admire (non-mutual)
-        const includeIds = [userId, ...nonMutualIds];
-        
-        if (includeIds.length > 1 || includeIds[0] === userId) {
-          whereClause.user_id = { in: includeIds };
+        if (nonMutualIds.length > 0) {
+          whereClause.user_id = { in: nonMutualIds };
         } else {
-          // Only yourself, still show your shorts
-          whereClause.user_id = userId;
+          whereClause.id = 'impossible-id-no-admiring';
         }
-        
-        // Admiring tab: All time, chronologically (most recent first)
       } else if (type === 'discover') {
-        // Get all people YOU are admiring
-        // Discover should exclude: your own shorts + people you admire
-        // Discover SHOULD include: people who admire you but you don't admire back (strangers/stalkers)
+        // Exclude creators YOU are admiring (they belong in Admiring or Lovers tabs)
+        // BUT KEEP user's own shorts (user_id = userId) in Discover feed!
         const admiringList = await prisma.admires.findMany({
           where: { admirer_id: userId },
           select: { admired_id: true }
         });
         const admiringIds = admiringList.map((a: { admired_id: string }) => a.admired_id);
 
-        // Exclude own shorts and anyone YOU are admiring
-        const excludeIds = [userId, ...admiringIds];
-        whereClause.user_id = { notIn: excludeIds };
+        if (admiringIds.length > 0) {
+          whereClause.user_id = { notIn: admiringIds };
+        }
         
-        // Order by engagement + recency for viral content discovery
-        // No time restriction to ensure new users see content
+        orderByClause = [
+          { likes_count: 'desc' },
+          { views: 'desc' },
+          { created_at: 'desc' }
+        ];
+      }
+    } else {
+      // Guest mode (unauthenticated users have no lovers or admiring subscriptions)
+      if (type === 'lovers' || type === 'admiring') {
+        whereClause.id = 'impossible-id-unauthenticated';
+      } else {
         orderByClause = [
           { likes_count: 'desc' },
           { views: 'desc' },
@@ -100,7 +97,6 @@ export class ShortsService {
         ];
       }
     }
-    // If no userId, show all shorts (guest mode)
 
     const shorts = await prisma.shorts.findMany({
       where: whereClause,

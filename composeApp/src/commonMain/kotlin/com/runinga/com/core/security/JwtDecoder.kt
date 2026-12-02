@@ -1,13 +1,15 @@
 package com.runinga.com.core.security
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.json.Json
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
 
 @Serializable
 data class JwtPayload(
-    val userId: String,
+    @SerialName("user_id") val userId: String = "",
+    @SerialName("userId") val altUserId: String = "",
     val deviceId: String? = null,
     val isAdmin: Boolean? = null,
     val isWalletUnlocked: Boolean? = null,
@@ -17,7 +19,7 @@ data class JwtPayload(
 )
 
 object JwtDecoder {
-    private val json = Json { ignoreUnknownKeys = true }
+    private val json = Json { ignoreUnknownKeys = true; isLenient = true }
     
     @OptIn(ExperimentalEncodingApi::class)
     fun decodePayload(token: String): JwtPayload? {
@@ -37,6 +39,24 @@ object JwtDecoder {
     }
     
     fun getUserId(token: String): String? {
-        return decodePayload(token)?.userId
+        val payload = decodePayload(token)
+        val uid = payload?.userId?.ifEmpty { payload.altUserId }
+        if (!uid.isNullOrEmpty()) return uid
+        
+        // Manual string parsing fallback
+        return try {
+            val parts = token.split(".")
+            if (parts.size == 3) {
+                @OptIn(ExperimentalEncodingApi::class)
+                val decoded = Base64.UrlSafe.decode(parts[1]).decodeToString()
+                if (decoded.contains("\"user_id\":")) {
+                    decoded.substringAfter("\"user_id\":\"").substringBefore("\"")
+                } else if (decoded.contains("\"userId\":")) {
+                    decoded.substringAfter("\"userId\":\"").substringBefore("\"")
+                } else null
+            } else null
+        } catch (_: Exception) {
+            null
+        }
     }
 }

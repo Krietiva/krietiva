@@ -30,7 +30,7 @@ val chatModule = module {
         )
     }
     
-    factory { ChatListViewModel(get(), get(), get()) }
+    factory { ChatListViewModel(get(), get(), get(), get()) }
     factory { (chatId: String) -> ChatRoomViewModel(chatId, get(), get(), get(), get(), get()) }
     factory { (chatId: String) -> GroupSettingsViewModel(chatId, get(), get(), get()) }
     factory { UserSearchViewModel(get()) }

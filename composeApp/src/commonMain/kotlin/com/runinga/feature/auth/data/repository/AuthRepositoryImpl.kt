@@ -86,15 +86,7 @@ class AuthRepositoryImpl(
             val user = response.user?.let { mapUser(it) }
                 ?: throw IllegalStateException("Login failed: Invalid server response")
             
-            // Save user session for quick access
-            tokenManager.saveUserSession(
-                UserSession(
-                    userId = user.id,
-                    username = user.username,
-                    displayName = user.displayName,
-                    avatarUrl = user.avatarUrl
-                )
-            )
+            saveInitialUserSessionAndProfile(user)
             
             _currentUser.value = user
             user
@@ -125,15 +117,7 @@ class AuthRepositoryImpl(
             val user = response.user?.let { mapUser(it) }
                 ?: throw IllegalStateException("Login failed: Invalid server response")
             
-            // Save user session for quick access
-            tokenManager.saveUserSession(
-                UserSession(
-                    userId = user.id,
-                    username = user.username,
-                    displayName = user.displayName,
-                    avatarUrl = user.avatarUrl
-                )
-            )
+            saveInitialUserSessionAndProfile(user)
             
             _currentUser.value = user
             user
@@ -164,18 +148,56 @@ class AuthRepositoryImpl(
 
             val user = mapUser(response.user)
             
-            // Save user session for quick access
-            tokenManager.saveUserSession(
-                UserSession(
-                    userId = user.id,
-                    username = user.username,
-                    displayName = user.displayName,
-                    avatarUrl = user.avatarUrl
-                )
-            )
+            saveInitialUserSessionAndProfile(user)
             
             _currentUser.value = user
             user
+        }
+    }
+
+    private suspend fun saveInitialUserSessionAndProfile(user: User) {
+        val effectiveDisplayName = user.displayName.ifBlank {
+            "${user.firstName} ${user.lastName}".trim().ifBlank { user.username }
+        }
+
+        tokenManager.saveUserSession(
+            UserSession(
+                userId = user.id,
+                username = user.username,
+                displayName = effectiveDisplayName,
+                avatarUrl = user.avatarUrl
+            )
+        )
+        
+        val initialProfile = com.runinga.feature.profile.domain.model.UserProfile(
+            id = user.id,
+            username = user.username,
+            firstName = user.firstName,
+            lastName = user.lastName,
+            avatarUrl = user.avatarUrl,
+            coverPhotoUrl = user.coverPhotoUrl,
+            bio = user.bio,
+            country = user.country,
+            currency = user.currency,
+            accountType = try {
+                com.runinga.feature.profile.domain.model.AccountType.valueOf(user.accountType)
+            } catch (_: Exception) {
+                com.runinga.feature.profile.domain.model.AccountType.CREATOR
+            },
+            isVerified = user.isVerified,
+            isWalletUnlocked = user.isWalletUnlocked,
+            bioLinks = emptyList(),
+            stats = com.runinga.feature.profile.domain.model.ProfileStats(0, 0, 0, 0),
+            relationshipStatus = com.runinga.feature.profile.domain.model.RelationshipStatus.NONE,
+            createdAt = user.createdAt ?: ""
+        )
+        
+        try {
+            profileLocalDataSource.cacheProfile(initialProfile)
+            com.runinga.feature.profile.presentation.viewmodel.ProfileViewModel.updateStaticCache(initialProfile)
+            println("✅ Cached initial profile for user: ${user.username}")
+        } catch (e: Exception) {
+            println("⚠️ Failed to cache initial profile: ${e.message}")
         }
     }
 

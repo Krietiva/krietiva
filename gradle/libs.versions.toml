@@ -1,56 +1,76 @@
 [versions]
-agp = "8.7.3"
-android-compileSdk = "36"
+agp = "9.5.3"
+android-compileSdk = "37"
 android-minSdk = "24"
-android-targetSdk = "36"
-androidx-activity = "1.9.3"
-androidx-appcompat = "1.7.0"
-androidx-core = "1.15.0"
+android-targetSdk = "37"
+androidx-activity = "1.13.0"
+androidx-appcompat = "1.8.0"
+androidx-core = "1.19.1"
 androidx-espresso = "3.7.0"
-androidx-lifecycle = "2.10.0"
+androidx-lifecycle = "2.11.0"
 androidx-testExt = "1.3.0"
-buildconfig = "5.3.5"
-composeMultiplatform = "1.10.3"
+biometric = "1.2.0-alpha05"
+browser = "1.10.0"
+buildconfig = "6.1.2"
+cameraCore = "1.7.0"
+composeMultiplatform = "1.13.0"
+easycrop = "0.1.1"
+filekitCompose = "0.8.8"
+fragmentKtx = "1.9.1"
 junit = "4.13.2"
-kotlin = "2.2.20"
+kermit = "2.2.0"
+kotlin = "2.5.0"
 
 # Networking
-ktor = "3.0.2"
+ktor = "3.6.2"
 
 # DI
-koin = "4.0.3"
+koin = "4.2.2"
 
 # Navigation
-voyager = "1.1.0-beta03"
+voyager = "2.2.21-1.10.3"
 
 # Image Loading
-coil3 = "3.1.0"
+coil3 = "3.6.3"
 
 # Database
-sqldelight = "2.0.2"
+sqldelight = "2.4.1"
 
 # Serialization & Kotlin Extensions
-kotlinxSerializationJson = "1.8.0"
-kotlinxDatetime = "0.6.1"
-kotlinxCoroutines = "1.10.1"
+kotlinxSerializationJson = "1.13.0"
+kotlinxDatetime = "0.8.0"
+kotlinxCoroutines = "1.11.0"
 
 # Testing
-kotest = "6.0.0"
+kotest = "6.2.7"
 
 # DataStore
-datastore = "1.1.3"
+datastore = "1.3.0"
 
 # Media (Android)
-media3 = "1.5.1"
+media3 = "1.11.1"
 
 # Security (Android)
-securityCrypto = "1.1.0-alpha06"
+securityCrypto = "1.1.0"
 
 # Location (Android)
-playServicesLocation = "21.3.0"
+playServicesLocation = "21.4.0"
+workRuntimeKtx = "2.12.0"
 
 [libraries]
 # Kotlin
+androidx-biometric = { module = "androidx.biometric:biometric", version.ref = "biometric" }
+androidx-browser = { module = "androidx.browser:browser", version.ref = "browser" }
+androidx-camera-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "cameraCore" }
+androidx-camera-core = { module = "androidx.camera:camera-core", version.ref = "cameraCore" }
+androidx-camera-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = "cameraCore" }
+androidx-camera-video = { module = "androidx.camera:camera-video", version.ref = "cameraCore" }
+androidx-camera-view = { module = "androidx.camera:camera-view", version.ref = "cameraCore" }
+androidx-fragment-ktx = { module = "androidx.fragment:fragment-ktx", version.ref = "fragmentKtx" }
+androidx-work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version.ref = "workRuntimeKtx" }
+easycrop = { module = "io.github.mr0xf00:easycrop", version.ref = "easycrop" }
+filekit-compose = { module = "io.github.vinceglb:filekit-compose", version.ref = "filekitCompose" }
+kermit = { module = "co.touchlab:kermit", version.ref = "kermit" }
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 kotlin-testJunit = { module = "org.jetbrains.kotlin:kotlin-test-junit", version.ref = "kotlin" }
 junit = { module = "junit:junit", version.ref = "junit" }
@@ -72,7 +92,7 @@ compose-uiTooling = { module = "org.jetbrains.compose.ui:ui-tooling", version.re
 compose-uiToolingPreview = { module = "org.jetbrains.compose.ui:ui-tooling-preview", version.ref = "composeMultiplatform" }
 compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "composeMultiplatform" }
 compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "composeMultiplatform" }
-# Material3 is provided by the CMP plugin via compose.material3 — no separate lib needed
+compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "composeMultiplatform" }
 compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "composeMultiplatform" }
 compose-components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "composeMultiplatform" }
 

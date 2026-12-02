@@ -46,15 +46,23 @@ data class InteractionEvent(
 class ShortsViewModel(
     private val shortsRepository: ShortsRepository,
     private val feedRepository: FeedRepository,
-    private val sponsoredManager: SponsoredContentManager
+    private val sponsoredManager: SponsoredContentManager,
+    initialFeedType: ShortsFeedType = ShortsFeedType.DISCOVER
 ) : ScreenModel {
 
-    private val _state = MutableStateFlow(ShortsState())
+    private val initialTab = when (initialFeedType) {
+        ShortsFeedType.ADMIRING -> ShortsTab.ADMIRING
+        ShortsFeedType.LOVERS -> ShortsTab.LOVERS
+        ShortsFeedType.DISCOVER -> ShortsTab.DISCOVER
+    }
+
+    private val _state = MutableStateFlow(ShortsState(activeTab = initialTab))
     val state: StateFlow<ShortsState> = _state.asStateFlow()
 
     // Batch interaction tracking
     private val interactionQueue = mutableListOf<InteractionEvent>()
     private var batchJob: Job? = null
+    private var fetchJob: Job? = null
 
     init {
         loadFeed()
@@ -94,6 +102,7 @@ class ShortsViewModel(
     override fun onDispose() {
         super.onDispose()
         batchJob?.cancel()
+        fetchJob?.cancel()
         // Send remaining interactions before disposing
         screenModelScope.launch {
             if (interactionQueue.isNotEmpty()) {
@@ -112,8 +121,9 @@ class ShortsViewModel(
     }
 
     fun selectTab(tab: ShortsTab) {
-        if (_state.value.activeTab == tab) return
-        _state.value = ShortsState(activeTab = tab) // Reset state on tab change
+        if (_state.value.activeTab == tab && _state.value.items.isNotEmpty()) return
+        fetchJob?.cancel()
+        _state.value = ShortsState(activeTab = tab, isLoading = true)
         loadFeed()
     }
 
@@ -250,7 +260,8 @@ class ShortsViewModel(
     }
 
     private fun loadFeed() {
-        screenModelScope.launch {
+        fetchJob?.cancel()
+        fetchJob = screenModelScope.launch {
             _state.value = _state.value.copy(isLoading = true, error = null)
             
             val result = when (_state.value.activeTab) {
