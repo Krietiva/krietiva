@@ -35,10 +35,10 @@ class MediaUploadMonitor {
     private val _recentEvents = MutableStateFlow<List<UploadEvent>>(emptyList())
     val recentEvents: StateFlow<List<UploadEvent>> = _recentEvents.asStateFlow()
     
-    private val uploadStartTimes = mutableMapOf<String, Instant>()
+    private val uploadStartTimes = mutableMapOf<String, Long>()
     
     fun startUpload(uploadId: String) {
-        uploadStartTimes[uploadId] = Clock.System.now()
+        uploadStartTimes[uploadId] = com.runinga.com.core.util.currentTimeMillis()
     }
     
     fun recordSuccess(
@@ -47,11 +47,11 @@ class MediaUploadMonitor {
         mediaType: String,
         fileSize: Long
     ) {
-        val startTime = uploadStartTimes.remove(uploadId) ?: Clock.System.now()
-        val duration = Clock.System.now().toEpochMilliseconds() - startTime.toEpochMilliseconds()
+        val startTime = uploadStartTimes.remove(uploadId) ?: com.runinga.com.core.util.currentTimeMillis()
+        val duration = com.runinga.com.core.util.currentTimeMillis() - startTime
         
         val event = UploadEvent(
-            timestamp = Clock.System.now(),
+            timestamp = kotlinx.datetime.Instant.fromEpochMilliseconds(com.runinga.com.core.util.currentTimeMillis()),
             chatId = chatId,
             mediaType = mediaType,
             fileSize = fileSize,
@@ -70,11 +70,11 @@ class MediaUploadMonitor {
         fileSize: Long,
         errorMessage: String
     ) {
-        val startTime = uploadStartTimes.remove(uploadId) ?: Clock.System.now()
-        val duration = Clock.System.now().toEpochMilliseconds() - startTime.toEpochMilliseconds()
+        val startTime = uploadStartTimes.remove(uploadId) ?: com.runinga.com.core.util.currentTimeMillis()
+        val duration = com.runinga.com.core.util.currentTimeMillis() - startTime
         
         val event = UploadEvent(
-            timestamp = Clock.System.now(),
+            timestamp = kotlinx.datetime.Instant.fromEpochMilliseconds(com.runinga.com.core.util.currentTimeMillis()),
             chatId = chatId,
             mediaType = mediaType,
             fileSize = fileSize,

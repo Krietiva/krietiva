@@ -195,9 +195,9 @@ fun CreateCampaignScreen(
             item {
                     Button(
                         onClick = {
-                            val now = kotlinx.datetime.Clock.System.now()
-                            val startDate = now.toString()
-                            val endDate = now.plus(kotlin.time.Duration.parse("P30D")).toString()
+                            val nowMs = com.runinga.com.core.util.currentTimeMillis()
+                            val startDate = nowMs.toString()
+                            val endDate = (nowMs + 30L * 24 * 60 * 60 * 1000).toString()
                             
                             viewModel.createCampaign(
                                 title, description, SafeConversion.toDoubleOrDefaultWithValidation(budget, "campaignBudget", 0.0, defaultValue = 0.0) ?: 0.0,

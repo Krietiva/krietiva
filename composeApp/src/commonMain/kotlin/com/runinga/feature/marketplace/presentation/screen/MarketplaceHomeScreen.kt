@@ -122,7 +122,7 @@ private fun BusinessOptions(navigator: cafe.adriel.voyager.navigator.Navigator) 
             subtitle = "Track campaign performance",
             gradient = listOf(Color(0xFF43A047).copy(alpha = 0.8f), Color(0xFF2E7D32)),
             onClick = { 
-                // TODO: Navigate to analytics dashboard
+                navigator.push(com.runinga.feature.sponsored.presentation.screen.BrandDashboardScreen())
             }
         )
     }

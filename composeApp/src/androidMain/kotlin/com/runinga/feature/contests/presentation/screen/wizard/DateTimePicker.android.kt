@@ -114,13 +114,7 @@ actual fun DateTimePicker(
             text = {
                 TimePicker(
                     state = timePickerState,
-                    colors = androidx.compose.material3.TimePickerDefaults.colors(
-                        clockDialSelectedContentColor = Color.Black,
-                        clockDialUnselectedContentColor = Color.White,
-                        selectorColor = Color(0xFFF5A623),
-                        timeSelectorSelectedContainerColor = Color(0xFFF5A623),
-                        timeSelectorSelectedContentColor = Color.Black
-                    )
+                    colors = androidx.compose.material3.TimePickerDefaults.colors()
                 )
             }
         )

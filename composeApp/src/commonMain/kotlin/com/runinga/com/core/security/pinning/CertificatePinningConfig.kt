@@ -1,63 +1,72 @@
 package com.runinga.com.core.security.pinning
 
+import com.runinga.com.core.security.AppConfig
+
 /**
- * Certificate Pinning Configuration
- * 
- * IMPORTANT: Update these pins before production deployment!
- * 
- * To get production certificate pins:
- *   cd backend
- *   node scripts/get-certificate-pins.js api.runinga.com
- * 
- * Current configuration is for OLD Railway setup (appu-app-production.up.railway.app)
- * You MUST update this when deploying to your new production server.
+ * Dynamic Certificate Pinning Configuration with Fallback Support
  */
 object CertificatePinningConfig {
-    
+
     /**
-     * Production API hostname
-     * Update this to match your production domain (e.g., "api.runinga.com")
+     * Dynamically resolve the active API hostname from AppConfig / Railway URL
+     */
+    val apiHostname: String
+        get() {
+            val url = AppConfig.RAILWAY_URL
+            return try {
+                url.replace("https://", "")
+                   .replace("http://", "")
+                   .split("/")[0]
+                   .split(":")[0]
+            } catch (e: Exception) {
+                "appu-app-production.up.railway.app"
+            }
+        }
+
+    /**
+     * Backward compatibility fallback for API_HOSTNAME property
      */
     const val API_HOSTNAME = "appu-app-production.up.railway.app"
-    
+
     /**
-     * Certificate pins (SHA-256 hashes of public keys)
-     * 
-     * Updated for current Railway deployment (appu-app-production.up.railway.app)
-     * Generated on: 2026-11-09
-     * 
-     * Best practice: Pin at least 2 certificates
-     * - Leaf certificate (your domain)
-     * - Intermediate CA (backup for rotation)
-     * - Root CA (emergency backup)
-     * 
-     * Format: "sha256/BASE64_ENCODED_HASH"
+     * Mutable list of active SHA-256 certificate pins.
+     * Supports dynamic rotation and backup root CAs.
      */
-    val CERTIFICATE_PINS = listOf(
+    private val dynamicPins = mutableListOf(
         "sha256/MR4Uzp29vHVhAYSeAaJoVTf6CfcJr9Nyd3GTAXVWB0g=",  // *.up.railway.app (leaf certificate)
         "sha256/uVnyjs8i8IbTN0j/dhQYuoLYVYfhIa0bczhBt2SP4GQ=",  // YE2 (Let's Encrypt intermediate)
         "sha256/C5+lpZ7tcVwmwQIMcRtPbsQtWLABXhQzejna0wHFr8M="   // ISRG Root X1 (root CA - long-lived backup)
     )
-    
+
+    val CERTIFICATE_PINS: List<String>
+        get() = dynamicPins.toList()
+
     /**
-     * Enable/disable certificate pinning
-     * 
-     * Set to 'true' for production
-     * Set to 'false' only in emergency situations (certificate mismatch)
+     * Enable/disable certificate pinning.
+     * Automatically disabled for local development environments (localhost/10.0.2.2/HTTP).
      */
-    const val PINNING_ENABLED = true
-    
+    val PINNING_ENABLED: Boolean
+        get() {
+            val host = apiHostname
+            val isLocal = host.contains("localhost") ||
+                          host.contains("127.0.0.1") ||
+                          host.contains("10.0.2.2") ||
+                          AppConfig.RAILWAY_URL.startsWith("http://")
+            return !isLocal
+        }
+
     /**
-     * Allow user-installed certificates
-     * 
-     * Set to 'false' for production (more secure)
-     * Set to 'true' only for development/debugging with proxy tools
+     * Allow user-installed certificates.
+     * Set to 'false' for production (more secure).
      */
     const val ALLOW_USER_CERTIFICATES = false
-    
+
     /**
-     * Certificate expiry monitoring (manual tracking)
-     * Update this date when you rotate certificates
+     * Dynamic fallback registration for certificate rotation without app store updates.
      */
-    const val CERTIFICATE_EXPIRY_NOTE = "Railway Let's Encrypt cert - Updated 2026-11-09, expires ~90 days"
+    fun addDynamicPin(pin: String) {
+        if (pin.isNotBlank() && !dynamicPins.contains(pin)) {
+            dynamicPins.add(pin)
+        }
+    }
 }

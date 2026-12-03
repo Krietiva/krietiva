@@ -1,29 +1,29 @@
 package com.runinga.feature.ads.presentation.screen
 
-import androidx.compose.foundation.*
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.*
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.Chat
-import androidx.compose.material.icons.automirrored.filled.TrendingUp
-import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
+import org.jetbrains.compose.resources.painterResource
+import krieta.composeapp.generated.resources.Res
+import krieta.composeapp.generated.resources.*
 import com.runinga.com.core.theme.RuningaColors
 
+/**
+ * Backward compatibility typealias for Krieta -> Runinga rename
+ */
+typealias KrietaAdsManagerScreen = RuningaAdsManagerScreen
+
 class RuningaAdsManagerScreen : Screen {
-    @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
@@ -35,7 +35,7 @@ class RuningaAdsManagerScreen : Screen {
                     title = { Text("Runinga Ads Manager", fontWeight = FontWeight.Bold) },
                     navigationIcon = {
                         IconButton(onClick = { navigator.pop() }) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back")
+                            Icon(painterResource(Res.drawable.ic_arrow_back), "Back")
                         }
                     }
                 )
@@ -75,7 +75,7 @@ class RuningaAdsManagerScreen : Screen {
                     )
                     1 -> SponsoredContentTab(
                         onCreateCampaign = {
-                            navigator.push(com.runinga.feature.sponsored.presentation.screen.CreateCampaignScreen())
+                            navigator.push(com.runinga.feature.marketplace.presentation.screen.CreateCampaignScreen())
                         }
                     )
                     2 -> BoostContentTab()
@@ -101,7 +101,7 @@ private fun DisplayAdsTab(onCreateCampaign: () -> Unit) {
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Icon(
-                        Icons.Default.Campaign,
+                        painterResource(Res.drawable.ic_campaign),
                         contentDescription = null,
                         modifier = Modifier.size(48.dp),
                         tint = MaterialTheme.colorScheme.primary
@@ -122,7 +122,7 @@ private fun DisplayAdsTab(onCreateCampaign: () -> Unit) {
                         onClick = onCreateCampaign,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Icon(Icons.Default.Add, null)
+                        Icon(painterResource(Res.drawable.ic_add), null)
                         Spacer(Modifier.width(8.dp))
                         Text("Create Display Ad Campaign")
                     }
@@ -136,7 +136,7 @@ private fun DisplayAdsTab(onCreateCampaign: () -> Unit) {
 
         item {
             PlacementCard(
-                icon = Icons.Default.Videocam,
+                iconRes = Res.drawable.ic_videocam,
                 title = "Live Streams",
                 description = "Banner ads during live streaming sessions",
                 cpmRange = "KES 40-150"
@@ -145,7 +145,7 @@ private fun DisplayAdsTab(onCreateCampaign: () -> Unit) {
 
         item {
             PlacementCard(
-                icon = Icons.Default.EmojiEvents,
+                iconRes = Res.drawable.ic_emoji_events,
                 title = "Contests",
                 description = "Sponsor banners in contest submissions",
                 cpmRange = "KES 50-180"
@@ -154,34 +154,16 @@ private fun DisplayAdsTab(onCreateCampaign: () -> Unit) {
 
         item {
             PlacementCard(
-                icon = Icons.Default.Explore,
-                title = "Discover & Admiring",
-                description = "Native ads in shorts feeds",
+                iconRes = Res.drawable.ic_explore,
+                title = "Discover & Feed",
+                description = "Native ads in video feeds",
                 cpmRange = "KES 45-160"
             )
         }
 
         item {
             PlacementCard(
-                icon = Icons.Default.Newspaper,
-                title = "Feed",
-                description = "Native ads in post feed",
-                cpmRange = "KES 40-150"
-            )
-        }
-
-        item {
-            PlacementCard(
-                icon = Icons.Default.AutoStories,
-                title = "Stories",
-                description = "Full-screen story ads",
-                cpmRange = "KES 80-200"
-            )
-        }
-
-        item {
-            PlacementCard(
-                icon = Icons.AutoMirrored.Filled.Chat,
+                iconRes = Res.drawable.ic_chat,
                 title = "Group Chats",
                 description = "Targeted ads in niche communities",
                 cpmRange = "KES 60-200"
@@ -206,7 +188,7 @@ private fun SponsoredContentTab(onCreateCampaign: () -> Unit) {
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Icon(
-                        Icons.Default.Star,
+                        painterResource(Res.drawable.ic_star),
                         contentDescription = null,
                         modifier = Modifier.size(48.dp),
                         tint = MaterialTheme.colorScheme.secondary
@@ -227,7 +209,7 @@ private fun SponsoredContentTab(onCreateCampaign: () -> Unit) {
                         onClick = onCreateCampaign,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Icon(Icons.Default.Add, null)
+                        Icon(painterResource(Res.drawable.ic_add), null)
                         Spacer(Modifier.width(8.dp))
                         Text("Create Sponsored Campaign")
                     }
@@ -241,15 +223,15 @@ private fun SponsoredContentTab(onCreateCampaign: () -> Unit) {
 
         item {
             SponsoredTypeCard(
-                icon = Icons.Default.VideoLibrary,
+                iconRes = Res.drawable.ic_videocam,
                 title = "Shorts",
-                description = "Your short videos appear as native content in Discover and Admiring feeds with 'Sponsored' badge"
+                description = "Your short videos appear as native content in Discover feeds with 'Sponsored' badge"
             )
         }
 
         item {
             SponsoredTypeCard(
-                icon = Icons.Default.Image,
+                iconRes = Res.drawable.ic_image,
                 title = "Posts",
                 description = "Your posts appear in feed as native sponsored content"
             )
@@ -295,7 +277,7 @@ private fun BoostContentTab() {
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Icon(
-                        Icons.AutoMirrored.Filled.TrendingUp,
+                        painterResource(Res.drawable.ic_trending_up),
                         contentDescription = null,
                         modifier = Modifier.size(48.dp),
                         tint = MaterialTheme.colorScheme.tertiary
@@ -316,7 +298,7 @@ private fun BoostContentTab() {
                         onClick = { navigator.push(BoostContentScreen()) },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Icon(Icons.Default.Add, null)
+                        Icon(painterResource(Res.drawable.ic_add), null)
                         Spacer(Modifier.width(8.dp))
                         Text("Boost Content")
                     }
@@ -330,15 +312,15 @@ private fun BoostContentTab() {
 
         item {
             BoostTypeCard(
-                icon = Icons.Default.VideoLibrary,
+                iconRes = Res.drawable.ic_videocam,
                 title = "Shorts",
-                description = "Boost your short videos to reach more viewers in Discover and Admiring feeds"
+                description = "Boost your short videos to reach more viewers in Discover feeds"
             )
         }
 
         item {
             BoostTypeCard(
-                icon = Icons.Default.Image,
+                iconRes = Res.drawable.ic_image,
                 title = "Posts",
                 description = "Boost your posts to appear more frequently in followers' feeds"
             )
@@ -346,7 +328,7 @@ private fun BoostContentTab() {
 
         item {
             BoostTypeCard(
-                icon = Icons.Default.Videocam,
+                iconRes = Res.drawable.ic_videocam,
                 title = "Live Streams",
                 description = "Promote upcoming or past live streams to increase viewership"
             )
@@ -371,7 +353,7 @@ private fun BoostContentTab() {
 
 @Composable
 private fun PlacementCard(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    iconRes: org.jetbrains.compose.resources.DrawableResource,
     title: String,
     description: String,
     cpmRange: String
@@ -384,7 +366,7 @@ private fun PlacementCard(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Icon(
-                icon,
+                painterResource(iconRes),
                 contentDescription = null,
                 modifier = Modifier.size(40.dp),
                 tint = MaterialTheme.colorScheme.primary
@@ -409,7 +391,7 @@ private fun PlacementCard(
 
 @Composable
 private fun SponsoredTypeCard(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    iconRes: org.jetbrains.compose.resources.DrawableResource,
     title: String,
     description: String
 ) {
@@ -421,7 +403,7 @@ private fun SponsoredTypeCard(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Icon(
-                icon,
+                painterResource(iconRes),
                 contentDescription = null,
                 modifier = Modifier.size(40.dp),
                 tint = MaterialTheme.colorScheme.secondary
@@ -440,7 +422,7 @@ private fun SponsoredTypeCard(
 
 @Composable
 private fun BoostTypeCard(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    iconRes: org.jetbrains.compose.resources.DrawableResource,
     title: String,
     description: String
 ) {
@@ -452,7 +434,7 @@ private fun BoostTypeCard(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Icon(
-                icon,
+                painterResource(iconRes),
                 contentDescription = null,
                 modifier = Modifier.size(40.dp),
                 tint = MaterialTheme.colorScheme.tertiary

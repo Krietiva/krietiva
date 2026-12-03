@@ -25,5 +25,5 @@ object TransactionSigner {
         return Base64.Default.encode(bytes)
     }
 
-    fun generateTimestamp(): Long = Clock.System.now().toEpochMilliseconds()
+    fun generateTimestamp(): Long = com.runinga.com.core.util.currentTimeMillis()
 }

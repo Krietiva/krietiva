@@ -42,7 +42,7 @@ class WithdrawalRateLimiter {
      * Check if withdrawal is allowed based on rate limits
      */
     suspend fun checkWithdrawal(amountKr: Double): RateLimitResult = mutex.withLock {
-        val now = Clock.System.now()
+        val now = Instant.fromEpochMilliseconds(com.runinga.com.core.util.currentTimeMillis())
         
         // Clean up old history (older than 24 hours)
         cleanupOldHistory(now)
@@ -122,7 +122,7 @@ class WithdrawalRateLimiter {
     suspend fun recordWithdrawal(amountKr: Double) = mutex.withLock {
         withdrawalHistory.add(
             WithdrawalAttempt(
-                timestamp = Clock.System.now(),
+                timestamp = Instant.fromEpochMilliseconds(com.runinga.com.core.util.currentTimeMillis()),
                 amountKr = amountKr
             )
         )
@@ -132,7 +132,7 @@ class WithdrawalRateLimiter {
      * Get withdrawal statistics for display
      */
     suspend fun getWithdrawalStats(): WithdrawalStats = mutex.withLock {
-        val now = Clock.System.now()
+        val now = Instant.fromEpochMilliseconds(com.runinga.com.core.util.currentTimeMillis())
         cleanupOldHistory(now)
         
         val lastHour = getWithdrawalsInWindow(now, 1.hours)

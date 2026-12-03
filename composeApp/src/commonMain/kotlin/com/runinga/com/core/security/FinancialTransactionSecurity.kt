@@ -31,7 +31,7 @@ class FinancialTransactionSecurity {
     @OptIn(ExperimentalEncodingApi::class)
     suspend fun initializeSessionSecret(secret: String, expiresAt: Long) = mutex.withLock {
         require(secret.isNotEmpty()) { "Session secret cannot be empty" }
-        require(expiresAt > Clock.System.now().toEpochMilliseconds()) { "Secret already expired" }
+        require(expiresAt > com.runinga.com.core.util.currentTimeMillis()) { "Secret already expired" }
         
         sessionSecret = Base64.decode(secret)
         secretExpiresAt = expiresAt
@@ -43,7 +43,7 @@ class FinancialTransactionSecurity {
      * Check if session secret is valid and not expired
      */
     suspend fun isSessionValid(): Boolean = mutex.withLock {
-        sessionSecret != null && Clock.System.now().toEpochMilliseconds() < secretExpiresAt
+        sessionSecret != null && com.runinga.com.core.util.currentTimeMillis() < secretExpiresAt
     }
     
     /**

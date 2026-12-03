@@ -97,7 +97,7 @@ object SecurityLogger {
     data class SecurityEvent(
         val type: EventType,
         val message: String,
-        val timestamp: Long = Clock.System.now().toEpochMilliseconds()
+        val timestamp: Long = com.runinga.com.core.util.currentTimeMillis()
     )
     
     enum class EventType {

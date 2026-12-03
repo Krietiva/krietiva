@@ -51,12 +51,7 @@ class CampaignListScreenNav(
 class CreateCampaignScreenNav : Screen {
     @Composable
     override fun Content() {
-        val navigator = LocalNavigator.currentOrThrow
-        CreateCampaignScreen(
-            onSuccess = {
-                navigator.pop()
-            }
-        )
+        CreateCampaignScreen().Content()
     }
 }
 

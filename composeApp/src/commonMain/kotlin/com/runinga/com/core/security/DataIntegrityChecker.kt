@@ -37,7 +37,7 @@ class DataIntegrityChecker(
      */
     @OptIn(ExperimentalEncodingApi::class)
     suspend fun signData(data: String): SignedData = withContext(Dispatchers.IO) {
-        val timestamp = Clock.System.now().toEpochMilliseconds()
+        val timestamp = com.runinga.com.core.util.currentTimeMillis()
         val payload = "$data|$timestamp"
         val signatureBytes = HmacSha256.sign(payload, secureConfig.HMAC_SECRET)
         val signature = Base64.encode(signatureBytes)
@@ -56,7 +56,7 @@ class DataIntegrityChecker(
     @OptIn(ExperimentalEncodingApi::class)
     suspend fun verifyData(signedData: SignedData): String = withContext(Dispatchers.IO) {
         // Check age
-        val age = Clock.System.now().toEpochMilliseconds() - signedData.timestamp
+        val age = com.runinga.com.core.util.currentTimeMillis() - signedData.timestamp
         if (age > MAX_AGE_MS) {
             println("⚠️ Data too old: ${age}ms")
             throw SecurityException("Data expired: cached data too old")
@@ -129,7 +129,7 @@ class SecureDataWrapper(
         val encrypted = encryption.encrypt(json)
         
         // Sign
-        val timestamp = Clock.System.now().toEpochMilliseconds()
+        val timestamp = com.runinga.com.core.util.currentTimeMillis()
         val signature = integrity.createChecksum("$encrypted|$timestamp")
         
         // Create checksum
@@ -152,7 +152,7 @@ class SecureDataWrapper(
         deserializer: (String) -> T
     ): T {
         // Verify age
-        val age = Clock.System.now().toEpochMilliseconds() - secureData.timestamp
+        val age = com.runinga.com.core.util.currentTimeMillis() - secureData.timestamp
         if (age > 7 * 24 * 60 * 60 * 1000L) { // 7 days
             throw SecurityException("Cached data expired")
         }

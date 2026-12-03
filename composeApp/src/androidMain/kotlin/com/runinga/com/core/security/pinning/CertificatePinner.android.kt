@@ -28,10 +28,12 @@ class AndroidCertificatePinner : CertificatePinner {
                 if (this is OkHttpConfig) {
                     val pinnerBuilder = OkHttpCertificatePinner.Builder()
                     
-                    // Add all configured pins for the API hostname
+                    val targetHostname = CertificatePinningConfig.apiHostname
+                    
+                    // Add all configured pins for the dynamic API hostname
                     CertificatePinningConfig.CERTIFICATE_PINS.forEach { pin ->
-                        pinnerBuilder.add(CertificatePinningConfig.API_HOSTNAME, pin)
-                        Log.d(TAG, "Added pin for ${CertificatePinningConfig.API_HOSTNAME}: $pin")
+                        pinnerBuilder.add(targetHostname, pin)
+                        Log.d(TAG, "Added pin for $targetHostname: $pin")
                     }
                     
                     val certificatePinner = pinnerBuilder.build()
@@ -41,13 +43,12 @@ class AndroidCertificatePinner : CertificatePinner {
                         
                         // Disable user-installed certificates if configured
                         if (!CertificatePinningConfig.ALLOW_USER_CERTIFICATES) {
-                            // This is handled by OkHttp's default behavior when certificate pinning is enabled
                             Log.d(TAG, "User-installed certificates will be rejected")
                         }
                     }
                     
-                    Log.i(TAG, "✅ Certificate pinning configured for ${CertificatePinningConfig.API_HOSTNAME} with ${CertificatePinningConfig.CERTIFICATE_PINS.size} pins")
-                    println("✅ Certificate pinning configured for ${CertificatePinningConfig.API_HOSTNAME} with ${CertificatePinningConfig.CERTIFICATE_PINS.size} pins")
+                    Log.i(TAG, "✅ Certificate pinning configured for $targetHostname with ${CertificatePinningConfig.CERTIFICATE_PINS.size} pins")
+                    println("✅ Certificate pinning configured for $targetHostname with ${CertificatePinningConfig.CERTIFICATE_PINS.size} pins")
                 }
             }
         }

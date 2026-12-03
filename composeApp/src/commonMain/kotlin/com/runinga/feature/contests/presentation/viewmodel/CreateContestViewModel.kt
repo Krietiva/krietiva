@@ -1128,7 +1128,7 @@ class CreateContestViewModel(
                     judgingCriteria = judgingCriteria,
                     sponsorName = null, // Not configured in wizard yet
                     sponsorUrl = null, // Not configured in wizard yet
-                    deadline = currentState.endDate?.toString() ?: Clock.System.now().plus(7, DateTimeUnit.DAY, kotlinx.datetime.TimeZone.UTC).toString(),
+                    deadline = currentState.endDate?.toString() ?: kotlinx.datetime.Instant.fromEpochMilliseconds(com.runinga.com.core.util.currentTimeMillis()).plus(7, DateTimeUnit.DAY, kotlinx.datetime.TimeZone.UTC).toString(),
                     coverMediaUrl = null, // Cover image upload not implemented in wizard yet
                     // Task 12.1: Add participationType, teamSize, maxTeams fields (Requirements 13.2, 13.3, 13.4)
                     participationType = participationTypeString,

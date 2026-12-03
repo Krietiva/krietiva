@@ -78,8 +78,7 @@ suspend fun uploadVideoToR2(
     try {
         // Extract domain for logging (without query params for security)
         val domain = try {
-            val url = java.net.URL(presignedUrl)
-            "${url.protocol}://${url.host}"
+            presignedUrl.split("?")[0].split("/").take(3).joinToString("/")
         } catch (e: Exception) {
             "unknown-domain"
         }
@@ -129,10 +128,10 @@ suspend fun uploadVideoToR2(
  */
 class R2Uploader(private val authenticatedClient: HttpClient) {
 
-    // Mobile Optimization Caps: Max 40 MB / max 60 seconds video
+    // Mobile Optimization & OutOfMemory Prevention Caps: Max 50 MB Video, Max 5 MB Image
     companion object {
-        const val MAX_VIDEO_BYTES = 40L * 1024L * 1024L // 40 MB
-        const val MAX_IMAGE_BYTES = 10L * 1024L * 1024L // 10 MB
+        const val MAX_VIDEO_BYTES = 50L * 1024L * 1024L // 50 MB
+        const val MAX_IMAGE_BYTES = 5L * 1024L * 1024L  // 5 MB
     }
 
     // Dedicated plain client for R2 object storage with no app auth headers

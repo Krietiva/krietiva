@@ -107,7 +107,7 @@ class MultiSignatureManager {
             amountKr = amountKr,
             provider = provider,
             accountDetails = accountDetails,
-            createdAt = Clock.System.now(),
+            createdAt = kotlinx.datetime.Instant.fromEpochMilliseconds(currentTimeMillis()),
             requiredSignatures = requiredSigs
         )
         
@@ -135,7 +135,6 @@ class MultiSignatureManager {
             ?: return@withLock MultiSigResult.Error("Transaction not found")
         
         // Check if transaction expired
-        val now = Clock.System.now()
         val ageMillis = currentTimeMillis() - pending.createdAt.toEpochMilliseconds()
         val ageMinutes = ageMillis / (60 * 1000)
         if (ageMinutes > config.signatureExpiryMinutes) {
@@ -154,7 +153,7 @@ class MultiSignatureManager {
                 signerId = signerId,
                 signerName = signerName,
                 signature = signature,
-                timestamp = now,
+                timestamp = Instant.fromEpochMilliseconds(currentTimeMillis()),
                 deviceId = deviceId
             )
         )

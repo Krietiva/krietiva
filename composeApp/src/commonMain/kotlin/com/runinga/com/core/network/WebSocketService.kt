@@ -122,10 +122,17 @@ class WebSocketService(
                         continue
                     }
                     
-                    // Natively construct the WebSockets URI routing over WebSocket schema (ws:// or wss://)
-                    val host = ApiConstants.BASE_URL
-                        .replace("http://", "ws://")
-                        .replace("https://", "wss://")
+                    // Construct WebSockets URI - Strictly enforce wss:// in production environments
+                    val rawHost = ApiConstants.BASE_URL
+                    val isLocal = rawHost.contains("localhost") || rawHost.contains("127.0.0.1") || rawHost.contains("10.0.2.2")
+                    val host = if (isLocal) {
+                        rawHost.replace("https://", "wss://").replace("http://", "ws://")
+                    } else {
+                        // Production: Strictly enforce wss://
+                        rawHost.replace("http://", "wss://").replace("https://", "wss://").let {
+                            if (!it.startsWith("wss://")) "wss://$it" else it
+                        }
+                    }
                     
                     val wsUrl = "$host/socket.io/?EIO=4&transport=websocket"
                     println("[WebSocket] Connecting to: $wsUrl (attempt ${reconnectAttempts + 1})")
@@ -135,7 +142,7 @@ class WebSocketService(
                     // Authenticate explicitly over the established persistent bridge
                     val authMessage = "42[\"authenticate\", {\"token\": \"$token\"}]"
                     session?.send(Frame.Text(authMessage))
-                    println("[WebSocket] Authentication message sent")
+                    println("[WebSocket] Authentication message sent: ${maskSensitiveLog(authMessage)}")
                     
                     _connectionState.value = WebSocketConnectionState.CONNECTED
                     lastSuccessfulConnection = currentTimeMillis()
@@ -251,13 +258,24 @@ class WebSocketService(
                     println("[WebSocket] Connection established (Socket.io handshake)")
                 }
                 else -> {
-                    println("[WebSocket] Unhandled payload: $payload")
+                    println("[WebSocket] Unhandled payload: ${maskSensitiveLog(payload)}")
                 }
             }
         } catch (e: Exception) {
             println("[WebSocket] Error parsing payload: ${e.message}")
-            println("[WebSocket] Payload was: $payload")
+            println("[WebSocket] Payload was: ${maskSensitiveLog(payload)}")
         }
+    }
+    
+    /**
+     * Mask sensitive credentials from logs (tokens, passwords, pins)
+     */
+    private fun maskSensitiveLog(payload: String): String {
+        return payload
+            .replace(Regex("\"token\"\\s*:\\s*\"[^\"]+\""), "\"token\":\"***MASKED***\"")
+            .replace(Regex("\"refreshToken\"\\s*:\\s*\"[^\"]+\""), "\"refreshToken\":\"***MASKED***\"")
+            .replace(Regex("\"password\"\\s*:\\s*\"[^\"]+\""), "\"password\":\"***MASKED***\"")
+            .replace(Regex("\"pin\"\\s*:\\s*\"[^\"]+\""), "\"pin\":\"***MASKED***\"")
     }
     
     /**

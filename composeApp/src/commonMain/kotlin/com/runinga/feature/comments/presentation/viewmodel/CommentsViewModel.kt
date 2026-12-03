@@ -347,8 +347,9 @@ class CommentsViewModel(
 
     private fun createTempComment(text: String, parentId: String?, replyToUserId: String?): Comment {
         val replyingToComment = _state.value.replyingTo
+        val nowMs = com.runinga.com.core.util.currentTimeMillis()
         return Comment(
-            id = "temp_${kotlinx.datetime.Clock.System.now().toEpochMilliseconds()}",
+            id = "temp_$nowMs",
             contentId = contentId,
             contentType = contentType,
             author = com.runinga.feature.comments.domain.model.CommentAuthor(
@@ -371,7 +372,7 @@ class CommentsViewModel(
             canEdit = true,
             canPin = false,
             canReply = true,
-            createdAt = kotlinx.datetime.Clock.System.now(),
+            createdAt = kotlinx.datetime.Instant.fromEpochMilliseconds(nowMs),
             editedAt = null
         )
     }

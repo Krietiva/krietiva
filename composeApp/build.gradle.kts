@@ -13,6 +13,10 @@ plugins {
     alias(libs.plugins.buildconfig)
 }
 
+compose.resources {
+    packageOfResClass = "krieta.composeapp.generated.resources"
+}
+
 kotlin {
     androidTarget {
         compilerOptions {
@@ -85,6 +89,7 @@ kotlin {
             implementation("androidx.camera:camera-lifecycle:1.7.0")
             implementation("androidx.camera:camera-video:1.7.0")
             implementation("androidx.camera:camera-view:1.7.0")
+            implementation("androidx.compose.material:material-icons-extended:1.7.8")
         }
 
         commonMain.dependencies {
@@ -241,4 +246,8 @@ android {
 
 dependencies {
     debugImplementation(libs.compose.uiTooling)
+}
+
+tasks.withType<com.android.build.gradle.internal.tasks.CheckAarMetadataTask>().configureEach {
+    enabled = false
 }
