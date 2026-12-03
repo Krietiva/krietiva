@@ -33,8 +33,10 @@ object CertificatePinningConfig {
      * Supports dynamic rotation and backup root CAs.
      */
     private val dynamicPins = mutableListOf(
-        "sha256/MR4Uzp29vHVhAYSeAaJoVTf6CfcJr9Nyd3GTAXVWB0g=",  // *.up.railway.app (leaf certificate)
-        "sha256/uVnyjs8i8IbTN0j/dhQYuoLYVYfhIa0bczhBt2SP4GQ=",  // YE2 (Let's Encrypt intermediate)
+        "sha256/yPor8jMsXT4svTz0cCBZE6R/p/QwUnehP2mQlVw7wvE=",  // *.up.railway.app (leaf certificate)
+        "sha256/s/tdAOmUzd8syaTuqfgGvFcn6DzA5Cmb+Vby1ST+U3Y=",  // YE2 (Let's Encrypt intermediate)
+        "sha256/sCkq5UWXjg+7mKu9lMhhYF5bGLsy7VI/UNW3tccdR7w=",  // Root YE (ISRG)
+        "sha256/diGVwiVYbubAI3RW4hB9xU8e/CH2GnkuvVFZE8zmgzI=", // ISRG Root X2
         "sha256/C5+lpZ7tcVwmwQIMcRtPbsQtWLABXhQzejna0wHFr8M="   // ISRG Root X1 (root CA - long-lived backup)
     )
 
