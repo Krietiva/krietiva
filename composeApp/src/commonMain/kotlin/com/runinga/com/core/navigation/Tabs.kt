@@ -31,7 +31,7 @@ import cafe.adriel.voyager.navigator.Navigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import cafe.adriel.voyager.navigator.tab.Tab
 import cafe.adriel.voyager.navigator.tab.TabOptions
-import com.runinga.com.core.theme.RuningaColors
+import com.runinga.com.core.theme.KrietivaColors
 import com.runinga.feature.profile.presentation.screen.ProfileScreen
 import com.runinga.feature.shop.presentation.screen.ShopScreen
 import cafe.adriel.voyager.koin.koinScreenModel
@@ -120,7 +120,7 @@ class ExploreScreen : Screen {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(RuningaColors.Background)
+                .background(KrietivaColors.Background)
         ) {
             // Header
             Box(
@@ -128,7 +128,7 @@ class ExploreScreen : Screen {
                     .fillMaxWidth()
                     .background(
                         Brush.verticalGradient(
-                            listOf(RuningaColors.BackgroundElevated, RuningaColors.Background)
+                            listOf(KrietivaColors.BackgroundElevated, KrietivaColors.Background)
                         )
                     )
                     .padding(horizontal = 16.dp, vertical = 16.dp)
@@ -136,7 +136,7 @@ class ExploreScreen : Screen {
                 Text(
                     "Explore",
                     style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold),
-                    color = RuningaColors.OnBackground
+                    color = KrietivaColors.OnBackground
                 )
             }
 
@@ -150,23 +150,23 @@ class ExploreScreen : Screen {
                     .padding(bottom = 12.dp),
                 placeholder = { Text("Search users, groups, products, contests…") },
                 leadingIcon = {
-                    Icon(painterResource(Res.drawable.ic_search), contentDescription = null, tint = RuningaColors.OnSurfaceVariant)
+                    Icon(painterResource(Res.drawable.ic_search), contentDescription = null, tint = KrietivaColors.OnSurfaceVariant)
                 },
                 trailingIcon = {
                     AnimatedVisibility(query.isNotEmpty(), enter = fadeIn(), exit = fadeOut()) {
                         IconButton(onClick = { searchViewModel.onQueryChange("") }) {
-                            Icon(painterResource(Res.drawable.ic_close), contentDescription = "Clear", tint = RuningaColors.OnSurfaceVariant)
+                            Icon(painterResource(Res.drawable.ic_close), contentDescription = "Clear", tint = KrietivaColors.OnSurfaceVariant)
                         }
                     }
                 },
                 singleLine = true,
                 shape = RoundedCornerShape(16.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = RuningaColors.Primary,
-                    unfocusedBorderColor = RuningaColors.Outline,
-                    focusedTextColor = RuningaColors.OnBackground,
-                    unfocusedTextColor = RuningaColors.OnBackground,
-                    cursorColor = RuningaColors.Primary
+                    focusedBorderColor = KrietivaColors.Primary,
+                    unfocusedBorderColor = KrietivaColors.Outline,
+                    focusedTextColor = KrietivaColors.OnBackground,
+                    unfocusedTextColor = KrietivaColors.OnBackground,
+                    cursorColor = KrietivaColors.Primary
                 )
             )
 
@@ -287,7 +287,7 @@ class ExploreScreen : Screen {
                                 emoji = "🏆",
                                 title = "Contests",
                                 subtitle = "Compete, win prizes & grow",
-                                gradient = listOf(RuningaColors.Warning.copy(alpha = 0.8f), RuningaColors.Warning),
+                                gradient = listOf(KrietivaColors.Warning.copy(alpha = 0.8f), KrietivaColors.Warning),
                                 modifier = Modifier.weight(1f),
                                 onClick = { navigator.push(com.runinga.feature.contests.presentation.screen.ContestFeedScreen()) }
                             )
@@ -311,7 +311,7 @@ class ExploreScreen : Screen {
                                 emoji = "�️",
                                 title = "Shop",
                                 subtitle = "Browse creator products",
-                                gradient = listOf(RuningaColors.Accent.copy(alpha = 0.8f), RuningaColors.AccentDark),
+                                gradient = listOf(KrietivaColors.Accent.copy(alpha = 0.8f), KrietivaColors.AccentDark),
                                 modifier = Modifier.weight(1f),
                                 onClick = { navigator.push(ShopScreen()) }
                             )
@@ -321,14 +321,14 @@ class ExploreScreen : Screen {
                 }
             } else if (isSearching) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = RuningaColors.Primary)
+                    CircularProgressIndicator(color = KrietivaColors.Primary)
                 }
             } else if (results.isEmpty()) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("🔍", fontSize = 48.sp)
                         Spacer(Modifier.height(12.dp))
-                        Text("No results for \"$query\"", color = RuningaColors.OnSurfaceVariant)
+                        Text("No results for \"$query\"", color = KrietivaColors.OnSurfaceVariant)
                     }
                 }
             } else {
@@ -410,7 +410,7 @@ private fun SectionHeader(title: String) {
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
         fontWeight = FontWeight.Bold,
         fontSize = 18.sp,
-        color = RuningaColors.OnBackground
+        color = KrietivaColors.OnBackground
     )
 }
 
@@ -418,7 +418,7 @@ private fun SectionHeader(title: String) {
 private fun HashtagChip(hashtag: com.runinga.feature.explore.domain.model.TrendingHashtag, onClick: (String) -> Unit) {
     Surface(
         shape = RoundedCornerShape(20.dp),
-        color = RuningaColors.PrimaryContainer,
+        color = KrietivaColors.PrimaryContainer,
         modifier = Modifier.clickable { onClick(hashtag.tag) }
     ) {
         Column(
@@ -429,12 +429,12 @@ private fun HashtagChip(hashtag: com.runinga.feature.explore.domain.model.Trendi
                 hashtag.tag,
                 fontWeight = FontWeight.Bold,
                 fontSize = 14.sp,
-                color = RuningaColors.OnPrimaryContainer
+                color = KrietivaColors.OnPrimaryContainer
             )
             Text(
                 "${formatCount(hashtag.viewCount)} views",
                 fontSize = 11.sp,
-                color = RuningaColors.OnPrimaryContainer.copy(alpha = 0.7f)
+                color = KrietivaColors.OnPrimaryContainer.copy(alpha = 0.7f)
             )
         }
     }
@@ -456,7 +456,7 @@ private fun CategoryPill(
             }
         },
         colors = FilterChipDefaults.filterChipColors(
-            selectedContainerColor = RuningaColors.Primary,
+            selectedContainerColor = KrietivaColors.Primary,
             selectedLabelColor = androidx.compose.ui.graphics.Color.White
         )
     )
@@ -534,7 +534,7 @@ private fun ContestCard(
                 )
             } ?: Box(
                 modifier = Modifier.size(80.dp).clip(RoundedCornerShape(12.dp))
-                    .background(RuningaColors.PrimaryContainer),
+                    .background(KrietivaColors.PrimaryContainer),
                 contentAlignment = Alignment.Center
             ) {
                 Text("🏆", fontSize = 32.sp)
@@ -553,25 +553,25 @@ private fun ContestCard(
                     Text(
                         "💰 ${com.runinga.com.core.util.KrCurrencyFormatter.formatKr(contest.prizeKr)}",
                         fontSize = 12.sp,
-                        color = RuningaColors.Primary,
+                        color = KrietivaColors.Primary,
                         fontWeight = FontWeight.SemiBold
                     )
                     Text(
                         "👥 ${contest.participantsCount}",
                         fontSize = 12.sp,
-                        color = RuningaColors.OnSurfaceVariant
+                        color = KrietivaColors.OnSurfaceVariant
                     )
                 }
                 Spacer(Modifier.height(4.dp))
                 Surface(
                     shape = RoundedCornerShape(4.dp),
-                    color = RuningaColors.SecondaryContainer
+                    color = KrietivaColors.SecondaryContainer
                 ) {
                     Text(
                         contest.category,
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
                         fontSize = 11.sp,
-                        color = RuningaColors.OnSecondaryContainer
+                        color = KrietivaColors.OnSecondaryContainer
                     )
                 }
             }
@@ -606,9 +606,9 @@ private fun CreatorCard(
                     Icon(
                         painterResource(Res.drawable.ic_verified),
                         contentDescription = "Verified",
-                        tint = RuningaColors.Primary,
+                        tint = KrietivaColors.Primary,
                         modifier = Modifier.size(20.dp).align(Alignment.BottomEnd)
-                            .background(RuningaColors.Background, CircleShape)
+                            .background(KrietivaColors.Background, CircleShape)
                             .padding(2.dp)
                     )
                 }
@@ -623,13 +623,13 @@ private fun CreatorCard(
                 Text(
                     "@${creator.username}",
                     fontSize = 13.sp,
-                    color = RuningaColors.OnSurfaceVariant
+                    color = KrietivaColors.OnSurfaceVariant
                 )
                 creator.bio?.let {
                     Text(
                         it,
                         fontSize = 12.sp,
-                        color = RuningaColors.OnSurfaceVariant,
+                        color = KrietivaColors.OnSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -645,7 +645,7 @@ private fun CreatorCard(
                 Text(
                     "followers",
                     fontSize = 11.sp,
-                    color = RuningaColors.OnSurfaceVariant
+                    color = KrietivaColors.OnSurfaceVariant
                 )
             }
         }
@@ -671,11 +671,11 @@ private val SearchResultType.emoji: String get() = when(this) {
 }
 
 private val SearchResultType.color: androidx.compose.ui.graphics.Color get() = when(this) {
-    SearchResultType.USER -> RuningaColors.Primary
+    SearchResultType.USER -> KrietivaColors.Primary
     SearchResultType.GROUP -> androidx.compose.ui.graphics.Color(0xFF43A047)
-    SearchResultType.PRODUCT -> RuningaColors.Accent
-    SearchResultType.CONTEST -> RuningaColors.Warning
-    SearchResultType.SHORT -> RuningaColors.Info
+    SearchResultType.PRODUCT -> KrietivaColors.Accent
+    SearchResultType.CONTEST -> KrietivaColors.Warning
+    SearchResultType.SHORT -> KrietivaColors.Info
     SearchResultType.HASHTAG -> androidx.compose.ui.graphics.Color(0xFF2196F3)
 }
 
@@ -685,7 +685,7 @@ private fun SearchResultRow(result: SearchResult, onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onClick() },
-        color = RuningaColors.SurfaceVariant,
+        color = KrietivaColors.SurfaceVariant,
         shape = RoundedCornerShape(14.dp)
     ) {
         Row(
@@ -719,14 +719,14 @@ private fun SearchResultRow(result: SearchResult, onClick: () -> Unit) {
                     result.title,
                     fontWeight = FontWeight.Bold,
                     fontSize = 15.sp,
-                    color = RuningaColors.OnSurface,
+                    color = KrietivaColors.OnSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     result.subtitle,
                     fontSize = 12.sp,
-                    color = RuningaColors.OnSurfaceVariant,
+                    color = KrietivaColors.OnSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -734,7 +734,7 @@ private fun SearchResultRow(result: SearchResult, onClick: () -> Unit) {
             Icon(
                 painterResource(Res.drawable.ic_chevron_right),
                 contentDescription = null,
-                tint = RuningaColors.OnSurfaceVariant,
+                tint = KrietivaColors.OnSurfaceVariant,
                 modifier = Modifier.size(18.dp)
             )
         }

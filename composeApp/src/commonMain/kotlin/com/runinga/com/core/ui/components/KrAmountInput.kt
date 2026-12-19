@@ -92,9 +92,9 @@ fun RcAmountInput(
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = RuningaColors.Primary,
-                cursorColor = RuningaColors.Primary,
-                focusedLabelColor = RuningaColors.Primary
+                focusedBorderColor = KrietivaColors.Primary,
+                cursorColor = KrietivaColors.Primary,
+                focusedLabelColor = KrietivaColors.Primary
             )
         )
 
@@ -103,7 +103,7 @@ fun RcAmountInput(
                 text = "≈ ${KrCurrencyFormatter.formatKr(krAmount)}",
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
-                color = RuningaColors.KrGold
+                color = KrietivaColors.KrGold
             )
         }
     }

@@ -21,7 +21,7 @@ curl -X POST https://krietiva-production.up.railway.app/api/v1/uploads/presign \
 **Expected Response:**
 ```json
 {
-  "uploadUrl": "https://3f67d17da26fb4704c5713c0f9d293f3.r2.cloudflarestorage.com/runinga-media/profile/media/photo/[uuid].jpg?X-Amz-Algorithm=...",
+  "uploadUrl": "https://3f67d17da26fb4704c5713c0f9d293f3.r2.cloudflarestorage.com/krietiva-media/profile/media/photo/[uuid].jpg?X-Amz-Algorithm=...",
   "publicUrl": "https://media.stokika.com/profile/media/photo/[uuid].jpg",
   "key": "profile/media/photo/[uuid].jpg",
   "expiresInSeconds": 900

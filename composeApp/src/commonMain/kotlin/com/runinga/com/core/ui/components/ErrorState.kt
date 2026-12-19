@@ -39,7 +39,7 @@ fun ErrorState(
         Icon(
             painter = painterResource(Res.drawable.ic_warning),
             contentDescription = "Error",
-            tint = RuningaColors.Error,
+            tint = KrietivaColors.Error,
             modifier = Modifier.size(56.dp)
         )
         Spacer(modifier = Modifier.height(16.dp))
@@ -60,7 +60,7 @@ fun ErrorState(
         Button(
             onClick = onRetry,
             shape = RoundedCornerShape(12.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = RuningaColors.Primary)
+            colors = ButtonDefaults.buttonColors(containerColor = KrietivaColors.Primary)
         ) {
             Text("Retry", fontWeight = FontWeight.Bold)
         }

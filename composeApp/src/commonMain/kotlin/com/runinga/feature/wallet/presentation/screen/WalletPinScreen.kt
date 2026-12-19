@@ -39,7 +39,7 @@ class WalletPinScreen(private val isSetup: Boolean = false) : Screen {
         val navigator = LocalNavigator.currentOrThrow
 
         Box(
-            modifier = Modifier.fillMaxSize().background(RuningaColors.Background),
+            modifier = Modifier.fillMaxSize().background(KrietivaColors.Background),
             contentAlignment = Alignment.Center
         ) {
             Column(
@@ -68,7 +68,7 @@ class WalletPinScreen(private val isSetup: Boolean = false) : Screen {
                             modifier = Modifier
                                 .size(20.dp)
                                 .clip(CircleShape)
-                                .background(if (i < pinInput.length) RuningaColors.Primary else Color.White.copy(alpha = 0.2f))
+                                .background(if (i < pinInput.length) KrietivaColors.Primary else Color.White.copy(alpha = 0.2f))
                         )
                     }
                 }

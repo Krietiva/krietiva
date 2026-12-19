@@ -1,6 +1,6 @@
-﻿# 🎥 Runinga Live Streaming — Full Implementation Plan
+# 🎥 Krietiva Live Streaming — Full Implementation Plan
 
-> **Scope**: Live Streaming + Live Commerce + Gamification + Video Calls + Runinga Enhancements  
+> **Scope**: Live Streaming + Live Commerce + Gamification + Video Calls + Krietiva Enhancements  
 > **Domains**: Database → Backend → WebSocket → Mobile (KMP Compose)  
 > **Estimated Files**: ~80+
 
@@ -527,7 +527,7 @@ feature/calls/
 
 ---
 
-## 📋 Phase 5: Runinga-Specific Enhancements
+## 📋 Phase 5: Krietiva-Specific Enhancements
 
 ### 5.1 Chama Live
 - Chama leaders start `CHAMA` type streams

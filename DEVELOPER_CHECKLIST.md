@@ -1,4 +1,4 @@
-﻿# Transaction Signing - Developer Checklist
+# Transaction Signing - Developer Checklist
 
 ## ✅ Completed (By AI)
 
@@ -17,7 +17,7 @@
 
 ### 1. Update Secret Key
 
-**File**: `composeApp/src/commonMain/kotlin/com/runinga/com/core/security/TransactionSigner.kt`
+**File**: `composeApp/src/commonMain/kotlin/com/krietiva/com/core/security/TransactionSigner.kt`
 
 **Current**:
 ```kotlin
@@ -82,7 +82,7 @@ TRANSACTION_SIGNING_SECRET=your-production-secret-from-backend
 
 ### 1. Unit Tests
 
-**Create**: `composeApp/src/commonTest/kotlin/com/runinga/com/core/security/TransactionSignerTest.kt`
+**Create**: `composeApp/src/commonTest/kotlin/com/krietiva/com/core/security/TransactionSignerTest.kt`
 
 ```kotlin
 class TransactionSignerTest {

@@ -1,8 +1,8 @@
-﻿# FRONTEND CLOUDINARY UPLOAD GUIDE
+# FRONTEND CLOUDINARY UPLOAD GUIDE
 
 ## ✅ Status: Already Implemented Securely!
 
-The Runinga frontend is **already using signed uploads** correctly! No changes needed to the upload flow.
+The Krietiva frontend is **already using signed uploads** correctly! No changes needed to the upload flow.
 
 ---
 
@@ -65,31 +65,31 @@ The following folders are allowed (validated by backend):
 
 ```kotlin
 // Profile uploads
-"Runinga/profile/Images"
-"Runinga/profile/Videos"
+"Krietiva/profile/Images"
+"Krietiva/profile/Videos"
 
 // Shorts uploads
-"Runinga/shorts/Videos"
-"Runinga/shorts/Images"
+"Krietiva/shorts/Videos"
+"Krietiva/shorts/Images"
 
 // Contest uploads
-"Runinga/contests/Images"
-"Runinga/contests/Videos"
+"Krietiva/contests/Images"
+"Krietiva/contests/Videos"
 
 // Feed/Drips uploads
-"Runinga/drips/Images"
+"Krietiva/drips/Images"
 
 // Shop uploads
-"Runinga/shop/Images"
+"Krietiva/shop/Images"
 
 // Chat uploads
-"Runinga/chat/Images"
-"Runinga/chat/Videos"
-"Runinga/chat/Audio"
+"Krietiva/chat/Images"
+"Krietiva/chat/Videos"
+"Krietiva/chat/Audio"
 
 // Stories uploads (ephemeral)
-"Runinga/stories/Images"
-"Runinga/stories/Videos"
+"Krietiva/stories/Images"
+"Krietiva/stories/Videos"
 ```
 
 ---
@@ -102,7 +102,7 @@ The following folders are allowed (validated by backend):
 val cloudinaryUploader = CloudinaryUploader(authenticatedClient)
 
 val result = cloudinaryUploader.uploadMedia(
-    folder = "Runinga/profile/Images",
+    folder = "Krietiva/profile/Images",
     filePath = "/path/to/image.jpg",
     isVideo = false
 )
@@ -125,7 +125,7 @@ when (result) {
 
 ```kotlin
 val result = cloudinaryUploader.uploadMedia(
-    folder = "Runinga/shorts/Videos",
+    folder = "Krietiva/shorts/Videos",
     filePath = "/path/to/video.mp4",
     isVideo = true
 )
@@ -135,7 +135,7 @@ val result = cloudinaryUploader.uploadMedia(
 
 ```kotlin
 val result = cloudinaryUploader.uploadMedia(
-    folder = "Runinga/contests/Images",
+    folder = "Krietiva/contests/Images",
     filePath = "/path/to/submission.jpg",
     isVideo = false
 )
@@ -145,7 +145,7 @@ val result = cloudinaryUploader.uploadMedia(
 
 ```kotlin
 val result = cloudinaryUploader.uploadMedia(
-    folder = "Runinga/stories/Images",
+    folder = "Krietiva/stories/Images",
     filePath = "/path/to/story.jpg",
     isVideo = false
 )
@@ -159,7 +159,7 @@ val result = cloudinaryUploader.uploadMedia(
 ```kotlin
 // ❌ NEVER DO THIS
 val formData = mapOf(
-    "upload_preset" to "Runinga",  // INSECURE!
+    "upload_preset" to "Krietiva",  // INSECURE!
     "file" to fileBytes
 )
 ```
@@ -234,7 +234,7 @@ val uploader = CloudinaryUploader(authenticatedClient)
 
 // 2. Test image upload
 val imageResult = uploader.uploadMedia(
-    folder = "Runinga/profile/Images",
+    folder = "Krietiva/profile/Images",
     filePath = testImagePath,
     isVideo = false
 )
@@ -245,7 +245,7 @@ println("Image URL: ${(imageResult as NetworkResult.Success).data}")
 
 // 4. Test video upload
 val videoResult = uploader.uploadMedia(
-    folder = "Runinga/shorts/Videos",
+    folder = "Krietiva/shorts/Videos",
     filePath = testVideoPath,
     isVideo = true
 )
@@ -280,7 +280,7 @@ The uploader automatically handles chunked uploads for files > 5MB:
 ```kotlin
 // Automatic chunked upload for large files
 val result = uploader.uploadMedia(
-    folder = "Runinga/shorts/Videos",
+    folder = "Krietiva/shorts/Videos",
     filePath = largeVideoPath,  // > 5MB
     isVideo = true
 )
@@ -329,16 +329,16 @@ val result = uploader.uploadMedia(
 
 ```kotlin
 // Profile images
-"Runinga/profile/Images"
+"Krietiva/profile/Images"
 
 // User-generated shorts
-"Runinga/shorts/Videos"
+"Krietiva/shorts/Videos"
 
 // Contest submissions
-"Runinga/contests/Images"
+"Krietiva/contests/Images"
 
 // Ephemeral stories
-"Runinga/stories/Images"
+"Krietiva/stories/Images"
 ```
 
 ### 2. Handle Errors Gracefully
@@ -412,7 +412,7 @@ Since the frontend is already secure, this is just a verification checklist:
 
 **Status**: ✅ Frontend is already secure!
 
-The Runinga frontend correctly implements:
+The Krietiva frontend correctly implements:
 - ✅ Signed uploads only
 - ✅ Backend signature generation
 - ✅ Folder validation

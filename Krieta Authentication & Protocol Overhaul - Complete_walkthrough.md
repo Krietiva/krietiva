@@ -1,4 +1,4 @@
-﻿# Runinga Authentication & Protocol Overhaul - Complete!
+# Krietiva Authentication & Protocol Overhaul - Complete!
 
 Every component of your Socratic Security approvals has been executed, compiled structurally, and officially deployed into the `main` GitHub repository natively!
 

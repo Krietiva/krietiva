@@ -104,7 +104,7 @@ fun CommentsBottomSheet(
                             },
                             leadingIcon = {
                                 if (state.sortType == sortType) {
-                                    Icon(painterResource(Res.drawable.ic_check), null, tint = RuningaColors.Primary)
+                                    Icon(painterResource(Res.drawable.ic_check), null, tint = KrietivaColors.Primary)
                                 }
                             }
                         )
@@ -120,7 +120,7 @@ fun CommentsBottomSheet(
                     state.isLoading && state.comments.isEmpty() -> {
                         CircularProgressIndicator(
                             modifier = Modifier.align(Alignment.Center),
-                            color = RuningaColors.Primary
+                            color = KrietivaColors.Primary
                         )
                     }
                     state.comments.isEmpty() -> {
@@ -476,7 +476,7 @@ private fun CommentInputBar(
                 Icon(
                     painterResource(Res.drawable.ic_send),
                     contentDescription = "Send",
-                    tint = if (text.trim().isNotEmpty()) RuningaColors.Primary else Color.Gray
+                    tint = if (text.trim().isNotEmpty()) KrietivaColors.Primary else Color.Gray
                 )
             }
         }

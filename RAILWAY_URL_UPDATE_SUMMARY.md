@@ -134,7 +134,7 @@ MPESA_CALLBACK_URL=https://krietiva-production.up.railway.app/webhooks/mpesa
 ### R2 Configuration (Verify)
 ```bash
 R2_ACCOUNT_ID=3f67d17da26fb4704c5713c0f9d293f3
-R2_BUCKET_NAME=runinga-media
+R2_BUCKET_NAME=krietiva-media
 R2_PUBLIC_BASE_URL=https://www.media.stokika.com
 ```
 

@@ -1,9 +1,9 @@
-﻿# Double Navigation Bar & Profile Tab Crash Fix
+# Double Navigation Bar & Profile Tab Crash Fix
 
 ## Issues Fixed
 
 ### 1. Profile Tab Crash
-**Error:** `Key com.runinga.com.core.navigation.ProfileTab:currentTab was used multiple times`
+**Error:** `Key com.krietiva.com.core.navigation.ProfileTab:currentTab was used multiple times`
 
 **Root Cause:** 
 - ProfileTab was creating a nested Navigator with key "ProfileTabNavigator"
@@ -15,7 +15,7 @@
 - ProfileTab now directly calls `ProfileScreen(userId = null).Content()`
 - This prevents duplicate state keys and allows proper navigation
 
-**File Changed:** `composeApp/src/commonMain/kotlin/com/runinga/com/core/navigation/Tabs.kt`
+**File Changed:** `composeApp/src/commonMain/kotlin/com/krietiva/com/core/navigation/Tabs.kt`
 
 ### 2. Double Bottom Navigation Bars
 **Root Cause:**
@@ -37,7 +37,7 @@
 - This ensures empty strings are filtered out before parsing attempts
 - Updated membershipFeeRc and penaltyAmountRc to use simpler null-safe parsing
 
-**File Changed:** `composeApp/src/commonMain/kotlin/com/runinga/feature/chama/presentation/wizard/CreateChamaViewModel.kt`
+**File Changed:** `composeApp/src/commonMain/kotlin/com/krietiva/feature/chama/presentation/wizard/CreateChamaViewModel.kt`
 
 ## Code Changes
 

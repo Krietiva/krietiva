@@ -58,7 +58,7 @@
 
 5. **Kotlin Multiplatform (KMP) Direct Upload via Ktor**:
    - Implemented `R2Uploader.kt` in
-     `composeApp/src/commonMain/kotlin/com/runinga/com/core/network/`:
+     `composeApp/src/commonMain/kotlin/com/krietiva/com/core/network/`:
      - Top-level
        `uploadVideoToR2(httpClient, presignedUrl, videoBytes, mimeType)` using
        Ktor Client HTTP PUT.

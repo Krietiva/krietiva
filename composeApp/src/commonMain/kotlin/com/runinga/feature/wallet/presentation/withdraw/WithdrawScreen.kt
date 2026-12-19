@@ -47,7 +47,7 @@ class WithdrawScreen : Screen {
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = RuningaColors.BackgroundElevated
+                        containerColor = KrietivaColors.BackgroundElevated
                     )
                 )
             }
@@ -63,7 +63,7 @@ class WithdrawScreen : Screen {
                 Card(
                     modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(
-                        containerColor = RuningaColors.Primary.copy(alpha = 0.1f)
+                        containerColor = KrietivaColors.Primary.copy(alpha = 0.1f)
                     )
                 ) {
                     Column(
@@ -73,13 +73,13 @@ class WithdrawScreen : Screen {
                         Text(
                             "Available Balance",
                             fontSize = 14.sp,
-                            color = RuningaColors.OnSurfaceVariant
+                            color = KrietivaColors.OnSurfaceVariant
                         )
                         Text(
                             "${state.availableBalance} Kr",
                             fontSize = 32.sp,
                             fontWeight = FontWeight.Bold,
-                            color = RuningaColors.Primary
+                            color = KrietivaColors.Primary
                         )
                     }
                 }
@@ -121,7 +121,7 @@ class WithdrawScreen : Screen {
                         if (errorText?.contains("amount", ignoreCase = true) == true) {
                             Text(
                                 errorText,
-                                color = RuningaColors.Error,
+                                color = KrietivaColors.Error,
                                 fontSize = 12.sp
                             )
                         } else if (state.amount.isNotEmpty()) {
@@ -129,7 +129,7 @@ class WithdrawScreen : Screen {
                             if (amount != null && amount > 0) {
                                 Text(
                                     "Available: ${state.availableBalance} Kr",
-                                    color = if (amount <= state.availableBalance) RuningaColors.Success else RuningaColors.Error,
+                                    color = if (amount <= state.availableBalance) KrietivaColors.Success else KrietivaColors.Error,
                                     fontSize = 12.sp
                                 )
                             }
@@ -151,7 +151,7 @@ class WithdrawScreen : Screen {
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             colors = CardDefaults.cardColors(
-                                containerColor = RuningaColors.Warning.copy(alpha = 0.1f)
+                                containerColor = KrietivaColors.Warning.copy(alpha = 0.1f)
                             )
                         ) {
                             Row(
@@ -162,12 +162,12 @@ class WithdrawScreen : Screen {
                                 Icon(
                                     painterResource(Res.drawable.ic_info),
                                     contentDescription = null,
-                                    tint = RuningaColors.Warning
+                                    tint = KrietivaColors.Warning
                                 )
                                 Text(
                                     "Ensure your M-Pesa account is registered with the same name as your Runinga profile: ${state.userFullName}",
                                     fontSize = 12.sp,
-                                    color = RuningaColors.OnSurfaceVariant
+                                    color = KrietivaColors.OnSurfaceVariant
                                 )
                             }
                         }
@@ -198,7 +198,7 @@ class WithdrawScreen : Screen {
                                                 Text(
                                                     country.currency,
                                                     fontSize = 12.sp,
-                                                    color = RuningaColors.OnSurfaceVariant
+                                                    color = KrietivaColors.OnSurfaceVariant
                                                 )
                                             }
                                         },
@@ -272,7 +272,7 @@ class WithdrawScreen : Screen {
                             Card(
                                 modifier = Modifier.fillMaxWidth(),
                                 colors = CardDefaults.cardColors(
-                                    containerColor = RuningaColors.Success.copy(alpha = 0.1f)
+                                    containerColor = KrietivaColors.Success.copy(alpha = 0.1f)
                                 )
                             ) {
                                 Row(
@@ -283,13 +283,13 @@ class WithdrawScreen : Screen {
                                     Icon(
                                         painterResource(Res.drawable.ic_check),
                                         contentDescription = null,
-                                        tint = RuningaColors.Success
+                                        tint = KrietivaColors.Success
                                     )
                                     Column {
                                         Text(
                                             "Account Verified",
                                             fontSize = 12.sp,
-                                            color = RuningaColors.Success
+                                            color = KrietivaColors.Success
                                         )
                                         Text(
                                             name,
@@ -304,7 +304,7 @@ class WithdrawScreen : Screen {
                             Card(
                                 modifier = Modifier.fillMaxWidth(),
                                 colors = CardDefaults.cardColors(
-                                    containerColor = RuningaColors.Warning.copy(alpha = 0.1f)
+                                    containerColor = KrietivaColors.Warning.copy(alpha = 0.1f)
                                 )
                             ) {
                                 Row(
@@ -315,12 +315,12 @@ class WithdrawScreen : Screen {
                                     Icon(
                                         painterResource(Res.drawable.ic_info),
                                         contentDescription = null,
-                                        tint = RuningaColors.Warning
+                                        tint = KrietivaColors.Warning
                                     )
                                     Text(
                                         "Account verification not available for Kenya. Please ensure account details are correct and the account is registered in your name: ${state.userFullName}",
                                         fontSize = 12.sp,
-                                        color = RuningaColors.OnSurfaceVariant
+                                        color = KrietivaColors.OnSurfaceVariant
                                     )
                                 }
                             }
@@ -333,13 +333,13 @@ class WithdrawScreen : Screen {
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         colors = CardDefaults.cardColors(
-                            containerColor = RuningaColors.Error.copy(alpha = 0.1f)
+                            containerColor = KrietivaColors.Error.copy(alpha = 0.1f)
                         )
                     ) {
                         Text(
                             errorMessage,
                             modifier = Modifier.padding(16.dp),
-                            color = RuningaColors.Error
+                            color = KrietivaColors.Error
                         )
                     }
                 }

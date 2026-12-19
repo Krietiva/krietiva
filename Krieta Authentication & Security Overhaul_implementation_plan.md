@@ -1,4 +1,4 @@
-﻿# Runinga Authentication & Security Overhaul
+# Krietiva Authentication & Security Overhaul
 
 This plan outlines the specific security restructuring defining the removal of expensive phone-based auth alongside executing the robust 6-Digit Wallet PIN limits.
 

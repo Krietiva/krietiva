@@ -1,4 +1,4 @@
-﻿# Implementation Complete - Summary
+# Implementation Complete - Summary
 
 ## ✅ What Has Been Implemented
 
@@ -14,9 +14,9 @@ The backend was already properly configured for signed uploads:
 
 **What You Need to Do**:
 1. Verify in Cloudinary Dashboard:
-   - Settings → Upload → Preset "Runinga"
+   - Settings → Upload → Preset "Krietiva"
    - Signing mode: **Signed**
-   - Asset folder: **Runinga/uploads**
+   - Asset folder: **Krietiva/uploads**
 2. Test upload from mobile app
 
 ---

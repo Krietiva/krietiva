@@ -1,6 +1,6 @@
 package com.runinga.feature.chat.data.local
 
-import com.runinga.db.RuningaDatabase
+import com.runinga.db.KrietivaDatabase
 import com.runinga.feature.chat.domain.model.Chat
 import com.runinga.feature.chat.domain.model.ChatMessage
 import com.runinga.feature.chat.domain.model.ChatParticipant
@@ -12,7 +12,7 @@ import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.Instant
 
-class ChatLocalDataSource(private val database: RuningaDatabase) {
+class ChatLocalDataSource(private val database: KrietivaDatabase) {
 
     private val chatQueries = database.chatQueries
 

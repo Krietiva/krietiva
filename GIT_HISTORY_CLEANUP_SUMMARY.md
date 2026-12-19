@@ -10,7 +10,7 @@ Successfully removed all sensitive files from git history and pushed the clean r
 - Found Firebase service account credentials file: `backend/krieta-12a1fpha-firebase-adminsdk-fbsvc-3d6e831621.json`
 - File was present in commits:
   - `0ee2c3886dbc228a70cfdde859218a3f904165c0` - "removed livestream"
-  - `f0f130d454227578d3643816a2262294a1e970f1` - "Rebrand: Krieta to Runinga + Certificate Pinning"
+  - `f0f130d454227578d3643816a2262294a1e970f1` - "Rebrand: Krieta to Krietiva + Certificate Pinning"
 
 ### 2. **Updated .gitignore**
 Added pattern to prevent future commits of Firebase credentials:

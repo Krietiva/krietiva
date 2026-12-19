@@ -27,7 +27,7 @@ If this fails, check Railway dashboard or wait a few minutes and retry.
 
 ### Step 1: Run Cleanup Script
 ```powershell
-cd C:\Users\ADMIN\Runinga
+cd C:\Users\ADMIN\Krietiva
 .\scripts\remove-chama-and-reviews.ps1
 ```
 
@@ -176,7 +176,7 @@ If you want to clean up code first and handle database later:
 
 ### Step 1: Run Cleanup Script
 ```powershell
-cd C:\Users\ADMIN\Runinga
+cd C:\Users\ADMIN\Krietiva
 .\scripts\remove-chama-and-reviews.ps1
 ```
 

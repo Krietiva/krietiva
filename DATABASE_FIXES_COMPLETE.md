@@ -1,4 +1,4 @@
-﻿# Database Tables Fixed - Summary
+# Database Tables Fixed - Summary
 
 ## ✅ All Database Tables Already Exist!
 
@@ -40,8 +40,8 @@ The SQLDelight schema files were already complete with all required tables:
 **Fix:** Changed to use `database.chatQueries` (all queries are in ChatQueries class)
 
 ### 2. OfflineActionQueue.kt ✅
-**Problem:** Wrong import path `com.runinga.com.db.RuningaDatabase`
-**Fix:** Changed to `com.runinga.db.RuningaDatabase`
+**Problem:** Wrong import path `com.krietiva.com.db.KrietivaDatabase`
+**Fix:** Changed to `com.krietiva.db.KrietivaDatabase`
 
 ### 3. AppModule.kt ✅
 **Problem:** Type inference error for OfflineActionQueue

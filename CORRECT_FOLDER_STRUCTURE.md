@@ -1,11 +1,11 @@
-﻿# CORRECT CLOUDINARY FOLDER STRUCTURE
+# CORRECT CLOUDINARY FOLDER STRUCTURE
 
 ## Folder Naming Convention
 
 **RULE**: Parent module folders use **Capital Letters**, subfolders (Images/Videos) are inside the parent module.
 
 ```
-Runinga/
+Krietiva/
 ├── ModuleName/          ← Capital letter
 │   ├── Images/          ← Inside module folder
 │   └── Videos/          ← Inside module folder
@@ -16,7 +16,7 @@ Runinga/
 ## Complete Folder Structure
 
 ```
-Runinga/
+Krietiva/
 ├── Profile/
 │   ├── Images/          # Profile photos
 │   └── Videos/          # Profile videos
@@ -64,41 +64,41 @@ Runinga/
 ```typescript
 export const CLOUDINARY_FOLDERS = {
   // Profiles
-  PROFILE_IMAGES: 'Runinga/Profile/Images',
-  PROFILE_VIDEOS: 'Runinga/Profile/Videos',
+  PROFILE_IMAGES: 'Krietiva/Profile/Images',
+  PROFILE_VIDEOS: 'Krietiva/Profile/Videos',
   
   // Shorts (TikTok-like - permanent)
-  SHORTS_VIDEOS: 'Runinga/Shorts/Videos',
-  SHORTS_IMAGES: 'Runinga/Shorts/Images',
+  SHORTS_VIDEOS: 'Krietiva/Shorts/Videos',
+  SHORTS_IMAGES: 'Krietiva/Shorts/Images',
   
   // Contests
-  CONTESTS_IMAGES: 'Runinga/Contests/Images',
-  CONTESTS_VIDEOS: 'Runinga/Contests/Videos',
+  CONTESTS_IMAGES: 'Krietiva/Contests/Images',
+  CONTESTS_VIDEOS: 'Krietiva/Contests/Videos',
   
   // Feed (Drips)
-  DRIPS_IMAGES: 'Runinga/Drips/Images',
+  DRIPS_IMAGES: 'Krietiva/Drips/Images',
   
   // Shop
-  SHOP_IMAGES: 'Runinga/Shop/Images',
+  SHOP_IMAGES: 'Krietiva/Shop/Images',
   
   // Chat - Direct
-  CHAT_DIRECT_IMAGES: 'Runinga/Chats/Direct/Images',
-  CHAT_DIRECT_VIDEOS: 'Runinga/Chats/Direct/Videos',
+  CHAT_DIRECT_IMAGES: 'Krietiva/Chats/Direct/Images',
+  CHAT_DIRECT_VIDEOS: 'Krietiva/Chats/Direct/Videos',
   
   // Chat - Normal Groups
-  CHAT_GROUP_IMAGES: 'Runinga/Chats/Group/Images',
-  CHAT_GROUP_VIDEOS: 'Runinga/Chats/Group/Videos',
+  CHAT_GROUP_IMAGES: 'Krietiva/Chats/Group/Images',
+  CHAT_GROUP_VIDEOS: 'Krietiva/Chats/Group/Videos',
   
   // Chat - Chama Groups
-  CHAT_CHAMA_IMAGES: 'Runinga/Chats/Chama/Images',
-  CHAT_CHAMA_VIDEOS: 'Runinga/Chats/Chama/Videos',
+  CHAT_CHAMA_IMAGES: 'Krietiva/Chats/Chama/Images',
+  CHAT_CHAMA_VIDEOS: 'Krietiva/Chats/Chama/Videos',
   
   // Chat - Group Avatars
-  CHAT_GROUP_AVATAR_IMAGES: 'Runinga/Chats/GroupAvatar/Images',
+  CHAT_GROUP_AVATAR_IMAGES: 'Krietiva/Chats/GroupAvatar/Images',
   
   // Stories (WhatsApp-like status - 24h ephemeral)
-  STORIES_IMAGES: 'Runinga/Stories/Images',
-  STORIES_VIDEOS: 'Runinga/Stories/Videos',
+  STORIES_IMAGES: 'Krietiva/Stories/Images',
+  STORIES_VIDEOS: 'Krietiva/Stories/Videos',
 } as const;
 ```
 
@@ -106,23 +106,23 @@ export const CLOUDINARY_FOLDERS = {
 ```typescript
 const signatureSchema = z.object({
   folder: z.enum([
-    'Runinga/Profile/Images',
-    'Runinga/Profile/Videos',
-    'Runinga/Shorts/Videos',
-    'Runinga/Shorts/Images',
-    'Runinga/Contests/Images',
-    'Runinga/Contests/Videos',
-    'Runinga/Drips/Images',
-    'Runinga/Shop/Images',
-    'Runinga/Chats/Direct/Images',
-    'Runinga/Chats/Direct/Videos',
-    'Runinga/Chats/Group/Images',
-    'Runinga/Chats/Group/Videos',
-    'Runinga/Chats/Chama/Images',
-    'Runinga/Chats/Chama/Videos',
-    'Runinga/Chats/GroupAvatar/Images',
-    'Runinga/Stories/Images',
-    'Runinga/Stories/Videos',
+    'Krietiva/Profile/Images',
+    'Krietiva/Profile/Videos',
+    'Krietiva/Shorts/Videos',
+    'Krietiva/Shorts/Images',
+    'Krietiva/Contests/Images',
+    'Krietiva/Contests/Videos',
+    'Krietiva/Drips/Images',
+    'Krietiva/Shop/Images',
+    'Krietiva/Chats/Direct/Images',
+    'Krietiva/Chats/Direct/Videos',
+    'Krietiva/Chats/Group/Images',
+    'Krietiva/Chats/Group/Videos',
+    'Krietiva/Chats/Chama/Images',
+    'Krietiva/Chats/Chama/Videos',
+    'Krietiva/Chats/GroupAvatar/Images',
+    'Krietiva/Stories/Images',
+    'Krietiva/Stories/Videos',
   ]),
   resourceType: z.enum(['image', 'video', 'raw']).optional()
 });
@@ -135,48 +135,48 @@ const signatureSchema = z.object({
 ### ApiConstants.kt
 ```kotlin
 object CloudinaryFolders {
-    const val PROFILE_PHOTO = "Runinga/Profile/Images"
-    const val PROFILE_VIDEO = "Runinga/Profile/Videos"
+    const val PROFILE_PHOTO = "Krietiva/Profile/Images"
+    const val PROFILE_VIDEO = "Krietiva/Profile/Videos"
     
-    const val SHORTS_VIDEO = "Runinga/Shorts/Videos"
-    const val SHORTS_PHOTO = "Runinga/Shorts/Images"
+    const val SHORTS_VIDEO = "Krietiva/Shorts/Videos"
+    const val SHORTS_PHOTO = "Krietiva/Shorts/Images"
     
-    const val STORIES_IMAGE = "Runinga/Stories/Images"
-    const val STORIES_VIDEO = "Runinga/Stories/Videos"
+    const val STORIES_IMAGE = "Krietiva/Stories/Images"
+    const val STORIES_VIDEO = "Krietiva/Stories/Videos"
     
-    const val CONTESTS_PHOTO = "Runinga/Contests/Images"
-    const val CONTESTS_VIDEO = "Runinga/Contests/Videos"
+    const val CONTESTS_PHOTO = "Krietiva/Contests/Images"
+    const val CONTESTS_VIDEO = "Krietiva/Contests/Videos"
     
-    const val FEED_PHOTO = "Runinga/Drips/Images"
-    const val SHOP_PHOTO = "Runinga/Shop/Images"
+    const val FEED_PHOTO = "Krietiva/Drips/Images"
+    const val SHOP_PHOTO = "Krietiva/Shop/Images"
     
-    const val CHAT_PHOTO = "Runinga/Chats/Images"
-    const val CHAT_VIDEO = "Runinga/Chats/Videos"
-    const val CHAT_AUDIO = "Runinga/Chats/Audio"
+    const val CHAT_PHOTO = "Krietiva/Chats/Images"
+    const val CHAT_VIDEO = "Krietiva/Chats/Videos"
+    const val CHAT_AUDIO = "Krietiva/Chats/Audio"
     
-    const val CHAMA_RECEIPTS = "Runinga/Chama/Receipts"
+    const val CHAMA_RECEIPTS = "Krietiva/Chama/Receipts"
 }
 ```
 
 ### UploadApi.kt
 ```kotlin
 object CloudinaryFolders {
-    const val PROFILE_IMAGES = "Runinga/Profile/Images"
-    const val SHORTS_VIDEOS = "Runinga/Shorts/Videos"
-    const val SHORTS_IMAGES = "Runinga/Shorts/Images"
-    const val CONTESTS_IMAGES = "Runinga/Contests/Images"
-    const val CONTESTS_VIDEOS = "Runinga/Contests/Videos"
-    const val DRIPS_IMAGES = "Runinga/Drips/Images"
-    const val SHOP_IMAGES = "Runinga/Shop/Images"
-    const val CHAT_DIRECT_IMAGES = "Runinga/Chats/Direct/Images"
-    const val CHAT_DIRECT_VIDEOS = "Runinga/Chats/Direct/Videos"
-    const val CHAT_GROUP_IMAGES = "Runinga/Chats/Group/Images"
-    const val CHAT_GROUP_VIDEOS = "Runinga/Chats/Group/Videos"
-    const val CHAT_CHAMA_IMAGES = "Runinga/Chats/Chama/Images"
-    const val CHAT_CHAMA_VIDEOS = "Runinga/Chats/Chama/Videos"
-    const val CHAT_GROUP_AVATAR_IMAGES = "Runinga/Chats/GroupAvatar/Images"
-    const val STORIES_IMAGES = "Runinga/Stories/Images"
-    const val STORIES_VIDEOS = "Runinga/Stories/Videos"
+    const val PROFILE_IMAGES = "Krietiva/Profile/Images"
+    const val SHORTS_VIDEOS = "Krietiva/Shorts/Videos"
+    const val SHORTS_IMAGES = "Krietiva/Shorts/Images"
+    const val CONTESTS_IMAGES = "Krietiva/Contests/Images"
+    const val CONTESTS_VIDEOS = "Krietiva/Contests/Videos"
+    const val DRIPS_IMAGES = "Krietiva/Drips/Images"
+    const val SHOP_IMAGES = "Krietiva/Shop/Images"
+    const val CHAT_DIRECT_IMAGES = "Krietiva/Chats/Direct/Images"
+    const val CHAT_DIRECT_VIDEOS = "Krietiva/Chats/Direct/Videos"
+    const val CHAT_GROUP_IMAGES = "Krietiva/Chats/Group/Images"
+    const val CHAT_GROUP_VIDEOS = "Krietiva/Chats/Group/Videos"
+    const val CHAT_CHAMA_IMAGES = "Krietiva/Chats/Chama/Images"
+    const val CHAT_CHAMA_VIDEOS = "Krietiva/Chats/Chama/Videos"
+    const val CHAT_GROUP_AVATAR_IMAGES = "Krietiva/Chats/GroupAvatar/Images"
+    const val STORIES_IMAGES = "Krietiva/Stories/Images"
+    const val STORIES_VIDEOS = "Krietiva/Stories/Videos"
 }
 ```
 
@@ -188,7 +188,7 @@ object CloudinaryFolders {
 ```kotlin
 UploadType.SHORT -> {
     cloudinaryUploader.uploadMedia(
-        ApiConstants.CloudinaryFolders.SHORTS_VIDEO,  // Runinga/Shorts/Videos
+        ApiConstants.CloudinaryFolders.SHORTS_VIDEO,  // Krietiva/Shorts/Videos
         filePath, 
         isVideo = true
     )
@@ -200,9 +200,9 @@ UploadType.SHORT -> {
 UploadType.STORY -> {
     val isVideo = mediaType == "video"
     val folder = if (isVideo) 
-        ApiConstants.CloudinaryFolders.STORIES_VIDEO  // Runinga/Stories/Videos
+        ApiConstants.CloudinaryFolders.STORIES_VIDEO  // Krietiva/Stories/Videos
     else 
-        ApiConstants.CloudinaryFolders.STORIES_IMAGE  // Runinga/Stories/Images
+        ApiConstants.CloudinaryFolders.STORIES_IMAGE  // Krietiva/Stories/Images
     
     cloudinaryUploader.uploadMedia(folder, filePath, isVideo = isVideo)
 }
@@ -214,15 +214,15 @@ UploadType.STORY -> {
 
 | Feature | Type | Duration | Folders |
 |---------|------|----------|---------|
-| **Shorts** | TikTok-like | Permanent | `Runinga/Shorts/Images`<br>`Runinga/Shorts/Videos` |
-| **Stories** | WhatsApp-like | 24 hours | `Runinga/Stories/Images`<br>`Runinga/Stories/Videos` |
+| **Shorts** | TikTok-like | Permanent | `Krietiva/Shorts/Images`<br>`Krietiva/Shorts/Videos` |
+| **Stories** | WhatsApp-like | 24 hours | `Krietiva/Stories/Images`<br>`Krietiva/Stories/Videos` |
 
 ---
 
 ## Key Points
 
 1. ✅ **Parent folders use Capital letters**: `Shorts/`, `Stories/`, `Profile/`, etc.
-2. ✅ **Subfolders are inside parent**: `Runinga/Shorts/Videos` not `Runinga/shorts/Videos`
+2. ✅ **Subfolders are inside parent**: `Krietiva/Shorts/Videos` not `Krietiva/shorts/Videos`
 3. ✅ **Shorts and Stories are separate**: Different folders, different purposes
 4. ✅ **Stories are ephemeral**: Tagged with 24h expiration, auto-deleted by cron
 5. ✅ **Shorts are permanent**: No expiration tags
@@ -232,14 +232,14 @@ UploadType.STORY -> {
 ## Testing Checklist
 
 ### Shorts
-- [ ] Upload short video → Check `Runinga/Shorts/Videos`
-- [ ] Upload short photo → Check `Runinga/Shorts/Images`
+- [ ] Upload short video → Check `Krietiva/Shorts/Videos`
+- [ ] Upload short photo → Check `Krietiva/Shorts/Images`
 - [ ] Verify no expiration tags
 - [ ] Verify permanent storage
 
 ### Stories
-- [ ] Upload story photo → Check `Runinga/Stories/Images`
-- [ ] Upload story video → Check `Runinga/Stories/Videos`
+- [ ] Upload story photo → Check `Krietiva/Stories/Images`
+- [ ] Upload story video → Check `Krietiva/Stories/Videos`
 - [ ] Verify ephemeral tags present
 - [ ] Verify 24h expiration context
 - [ ] Verify auto-deletion after 24h

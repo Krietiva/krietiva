@@ -120,7 +120,7 @@ class HashtagFeedScreen(private val hashtag: String) : Screen {
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(padding)
-                    .background(RuningaColors.Background)
+                    .background(KrietivaColors.Background)
             ) {
                 // Ads Manager Card
                 Card(
@@ -129,7 +129,7 @@ class HashtagFeedScreen(private val hashtag: String) : Screen {
                         .padding(16.dp)
                         .clickable { navigator.push(com.runinga.feature.ads.presentation.screen.RuningaAdsManagerScreen()) },
                     colors = CardDefaults.cardColors(
-                        containerColor = RuningaColors.Primary.copy(alpha = 0.1f)
+                        containerColor = KrietivaColors.Primary.copy(alpha = 0.1f)
                     )
                 ) {
                     Row(
@@ -143,7 +143,7 @@ class HashtagFeedScreen(private val hashtag: String) : Screen {
                             Icons.Default.Campaign,
                             contentDescription = null,
                             modifier = Modifier.size(40.dp),
-                            tint = RuningaColors.Primary
+                            tint = KrietivaColors.Primary
                         )
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
@@ -154,20 +154,20 @@ class HashtagFeedScreen(private val hashtag: String) : Screen {
                             Text(
                                 "Create ads, sponsor content, boost posts",
                                 fontSize = 12.sp,
-                                color = RuningaColors.OnSurfaceVariant
+                                color = KrietivaColors.OnSurfaceVariant
                             )
                         }
                         Icon(
                             Icons.Default.ChevronRight,
                             contentDescription = null,
-                            tint = RuningaColors.OnSurfaceVariant
+                            tint = KrietivaColors.OnSurfaceVariant
                         )
                     }
                 }
                 
                 PrimaryTabRow(
                     selectedTabIndex = selectedTab,
-                    containerColor = RuningaColors.BackgroundElevated
+                    containerColor = KrietivaColors.BackgroundElevated
                 ) {
                     Tab(
                         selected = selectedTab == 0,
@@ -186,7 +186,7 @@ class HashtagFeedScreen(private val hashtag: String) : Screen {
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
                     ) {
-                        CircularProgressIndicator(color = RuningaColors.Primary)
+                        CircularProgressIndicator(color = KrietivaColors.Primary)
                     }
                 } else {
                     val items = if (selectedTab == 0) shorts else posts
@@ -198,7 +198,7 @@ class HashtagFeedScreen(private val hashtag: String) : Screen {
                         ) {
                             Text(
                                 "No content with $hashtag yet",
-                                color = RuningaColors.OnSurfaceVariant,
+                                color = KrietivaColors.OnSurfaceVariant,
                                 fontSize = 16.sp
                             )
                         }
@@ -236,7 +236,7 @@ private fun HashtagContentThumbnail(
         modifier = Modifier
             .aspectRatio(9f / 16f)
             .clip(RoundedCornerShape(8.dp))
-            .background(RuningaColors.SurfaceVariant)
+            .background(KrietivaColors.SurfaceVariant)
             .clickable(onClick = onClick)
     ) {
         val thumbnailUrl = item.videoUrl ?: item.mediaUrls?.firstOrNull()

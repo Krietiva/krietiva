@@ -1,12 +1,12 @@
 package com.runinga.feature.profile.data.local
 
-import com.runinga.db.RuningaDatabase
+import com.runinga.db.KrietivaDatabase
 import com.runinga.feature.profile.domain.model.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
 
-class ProfileLocalDataSource(private val database: RuningaDatabase) {
+class ProfileLocalDataSource(private val database: KrietivaDatabase) {
     
     private val queries = database.profileQueries
     

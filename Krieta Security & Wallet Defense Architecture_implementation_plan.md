@@ -1,4 +1,4 @@
-﻿# Runinga Security & Wallet Defense Architecture
+# Krietiva Security & Wallet Defense Architecture
 
 You have raised critical security insights defining the difference between a minimum viable product and a production-grade FinTech application.
 

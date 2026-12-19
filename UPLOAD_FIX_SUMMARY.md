@@ -23,7 +23,7 @@ Media uploads failing after Cloudinary to Cloudflare R2 migration.
 #### Option A: Cloudflare Dashboard (Recommended)
 1. Go to https://dash.cloudflare.com/
 2. Click **R2** in sidebar
-3. Click bucket **`runinga-media`**
+3. Click bucket **`krietiva-media`**
 4. Go to **Settings** tab → **CORS Policy**
 5. Add this configuration:
 
@@ -51,7 +51,7 @@ npm install -g wrangler
 wrangler login
 
 # Create cors-config.json with the JSON above, then:
-wrangler r2 bucket cors set runinga-media --cors-config cors-config.json
+wrangler r2 bucket cors set krietiva-media --cors-config cors-config.json
 ```
 
 ### 3. ✅ Verify Backend Configuration
@@ -61,7 +61,7 @@ Check `backend/.env` has correct R2 credentials:
 R2_ACCOUNT_ID=3f67d17da26fb4704c5713c0f9d293f3
 R2_ACCESS_KEY_ID=211f2923c89143471c9b64102307a584
 R2_SECRET_ACCESS_KEY=cac7117268352efe6155da7d9c7bbf2d114c6ef410edf03e48d40108566faa49
-R2_BUCKET_NAME=runinga-media
+R2_BUCKET_NAME=krietiva-media
 R2_PUBLIC_BASE_URL=https://media.stokika.com
 ```
 

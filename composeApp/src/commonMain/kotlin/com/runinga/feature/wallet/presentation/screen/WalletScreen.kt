@@ -123,7 +123,7 @@ class WalletScreen : Screen {
                                     .padding(16.dp)
                                     .background(
                                         brush = Brush.linearGradient(
-                                            colors = listOf(RuningaColors.PrimaryDark, RuningaColors.Background)
+                                            colors = listOf(KrietivaColors.PrimaryDark, KrietivaColors.Background)
                                         ),
                                         shape = RoundedCornerShape(32.dp)
                                     )
@@ -161,7 +161,7 @@ class WalletScreen : Screen {
                                         Text(
                                             text = if (isBalanceHidden) "Kr ****" else KrCurrencyFormatter.formatKr(currentState.balance.krBalance),
                                             style = MaterialTheme.typography.displayMedium,
-                                            color = RuningaColors.KrGold
+                                            color = KrietivaColors.KrGold
                                         )
                                         Spacer(modifier = Modifier.height(4.dp))
                                         

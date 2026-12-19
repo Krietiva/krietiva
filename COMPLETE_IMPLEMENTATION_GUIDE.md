@@ -1,4 +1,4 @@
-﻿# Complete Implementation Guide - Runinga Marketplace
+# Complete Implementation Guide - Krietiva Marketplace
 
 ## Current Status
 ✅ Backend services created

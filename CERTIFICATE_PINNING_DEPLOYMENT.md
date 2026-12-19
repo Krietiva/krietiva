@@ -1,4 +1,4 @@
-﻿# Certificate Pinning - Production Deployment Guide
+# Certificate Pinning - Production Deployment Guide
 
 ## ✅ Status: Implementation Complete
 
@@ -33,7 +33,7 @@ Certificate pinning is now fully implemented for both Android and iOS platforms.
 
 ## Current Configuration
 
-**Location**: `composeApp/src/commonMain/kotlin/com/runinga/com/core/security/pinning/CertificatePinningConfig.kt`
+**Location**: `composeApp/src/commonMain/kotlin/com/krietiva/com/core/security/pinning/CertificatePinningConfig.kt`
 
 ```kotlin
 object CertificatePinningConfig {
@@ -57,8 +57,8 @@ object CertificatePinningConfig {
 ### Step 1: Set Up Your Production Server
 - [ ] Deploy backend to production hosting (Railway/Render/Fly.io/etc.)
 - [ ] Configure SSL certificate (Let's Encrypt/CloudFlare/etc.)
-- [ ] Verify HTTPS is working: `curl -I https://api.runinga.com`
-- [ ] Note your production domain (e.g., `api.runinga.com`)
+- [ ] Verify HTTPS is working: `curl -I https://api.krietiva.com`
+- [ ] Note your production domain (e.g., `api.krietiva.com`)
 
 ### Step 2: Extract Production Certificate Pins
 
@@ -66,7 +66,7 @@ object CertificatePinningConfig {
 
 ```bash
 cd backend
-node scripts/get-certificate-pins.js api.runinga.com
+node scripts/get-certificate-pins.js api.krietiva.com
 ```
 
 This will output:
@@ -74,14 +74,14 @@ This will output:
 ✅ Successfully extracted 3 certificate pins
 
 📜 Certificate Chain Details:
-[0] api.runinga.com
+[0] api.krietiva.com
 [1] R3
 [2] ISRG Root X1
 
 📋 Kotlin Configuration:
 ```kotlin
 object CertificatePinningConfig {
-    const val API_HOSTNAME = "api.runinga.com"
+    const val API_HOSTNAME = "api.krietiva.com"
     
     val CERTIFICATE_PINS = listOf(
         "sha256/XXXXXXX...", // Leaf certificate
@@ -97,7 +97,7 @@ object CertificatePinningConfig {
 
 ```bash
 # On macOS/Linux
-openssl s_client -connect api.runinga.com:443 -showcerts < /dev/null | \
+openssl s_client -connect api.krietiva.com:443 -showcerts < /dev/null | \
   openssl x509 -pubkey -noout | \
   openssl pkey -pubin -outform der | \
   openssl dgst -sha256 -binary | \
@@ -106,7 +106,7 @@ openssl s_client -connect api.runinga.com:443 -showcerts < /dev/null | \
 
 ### Step 3: Update Configuration
 
-1. Open `composeApp/src/commonMain/kotlin/com/runinga/com/core/security/pinning/CertificatePinningConfig.kt`
+1. Open `composeApp/src/commonMain/kotlin/com/krietiva/com/core/security/pinning/CertificatePinningConfig.kt`
 2. Replace `API_HOSTNAME` with your production domain
 3. Replace `CERTIFICATE_PINS` with extracted pins
 4. Verify `PINNING_ENABLED = true`
@@ -115,7 +115,7 @@ openssl s_client -connect api.runinga.com:443 -showcerts < /dev/null | \
 Example:
 ```kotlin
 object CertificatePinningConfig {
-    const val API_HOSTNAME = "api.runinga.com"  // ✅ Your production domain
+    const val API_HOSTNAME = "api.krietiva.com"  // ✅ Your production domain
     
     val CERTIFICATE_PINS = listOf(
         "sha256/ABC123...",  // ✅ Your leaf certificate
@@ -151,7 +151,7 @@ if (BuildConfig.DEBUG) {
 1. **Deploy to staging environment first**
    ```bash
    # Update config with staging pins
-   node scripts/get-certificate-pins.js staging-api.runinga.com
+   node scripts/get-certificate-pins.js staging-api.krietiva.com
    ```
 
 2. **Build and test app**
@@ -172,7 +172,7 @@ if (BuildConfig.DEBUG) {
 
 1. **Update to production pins**
    ```bash
-   node scripts/get-certificate-pins.js api.runinga.com
+   node scripts/get-certificate-pins.js api.krietiva.com
    ```
 
 2. **Build release APK/IPA**
@@ -205,7 +205,7 @@ if (BuildConfig.DEBUG) {
 
 1. **Get new certificate pins** (before server rotation)
    ```bash
-   node scripts/get-certificate-pins.js api.runinga.com
+   node scripts/get-certificate-pins.js api.krietiva.com
    ```
 
 2. **Add BOTH old and new pins to app**
@@ -247,12 +247,12 @@ If users can't connect after deployment:
 
 1. **Check server certificate**
    ```bash
-   node scripts/get-certificate-pins.js api.runinga.com
+   node scripts/get-certificate-pins.js api.krietiva.com
    ```
    Compare with app configuration.
 
 2. **Verify hostname matches**
-   - App: `API_HOSTNAME = "api.runinga.com"`
+   - App: `API_HOSTNAME = "api.krietiva.com"`
    - Server: Must respond at exactly that hostname
 
 3. **If pins don't match**, emergency deploy with updated pins:
@@ -352,7 +352,7 @@ Every 3 months:
 
 - **Implementation Guide**: `docs/CERTIFICATE_PINNING.md`
 - **Pin Extraction Script**: `backend/scripts/get-certificate-pins.js`
-- **Configuration File**: `composeApp/src/commonMain/kotlin/com/runinga/com/core/security/pinning/CertificatePinningConfig.kt`
+- **Configuration File**: `composeApp/src/commonMain/kotlin/com/krietiva/com/core/security/pinning/CertificatePinningConfig.kt`
 - **This Guide**: `CERTIFICATE_PINNING_DEPLOYMENT.md`
 
 ## Support

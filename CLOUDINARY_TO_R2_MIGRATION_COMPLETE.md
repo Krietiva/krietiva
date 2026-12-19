@@ -66,7 +66,7 @@ Mobile App → Backend (GET presigned URL) → Cloudflare R2 (Direct PUT)
 All media is organized in Cloudflare R2 with this hierarchy:
 
 ```
-runinga-media/
+krietiva-media/
 ├── profile/media/
 │   ├── photo/       (avatars)
 │   ├── banner/      (cover photos)
@@ -108,7 +108,7 @@ The upload system will **NOT work** until CORS is properly configured on the Clo
 
 ### Quick CORS Setup
 1. Log into Cloudflare Dashboard
-2. Navigate to R2 → `runinga-media` bucket
+2. Navigate to R2 → `krietiva-media` bucket
 3. Go to Settings → CORS Policy
 4. Add this configuration:
 
@@ -133,7 +133,7 @@ Verify these environment variables in `backend/.env`:
 R2_ACCOUNT_ID=3f67d17da26fb4704c5713c0f9d293f3
 R2_ACCESS_KEY_ID=211f2923c89143471c9b64102307a584
 R2_SECRET_ACCESS_KEY=cac7117268352efe6155da7d9c7bbf2d114c6ef410edf03e48d40108566faa49
-R2_BUCKET_NAME=runinga-media
+R2_BUCKET_NAME=krietiva-media
 R2_PUBLIC_BASE_URL=https://media.stokika.com
 ```
 

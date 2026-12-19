@@ -93,7 +93,7 @@ private fun BusinessOptions(navigator: cafe.adriel.voyager.navigator.Navigator) 
             emoji = "🔍",
             title = "Find Creators",
             subtitle = "Search by followers, engagement, platform",
-            gradient = listOf(RuningaColors.Primary.copy(alpha = 0.8f), RuningaColors.Primary),
+            gradient = listOf(KrietivaColors.Primary.copy(alpha = 0.8f), KrietivaColors.Primary),
             onClick = { navigator.push(InfluencerSearchScreenNav()) }
         )
         
@@ -101,7 +101,7 @@ private fun BusinessOptions(navigator: cafe.adriel.voyager.navigator.Navigator) 
             emoji = "📋",
             title = "My Campaigns",
             subtitle = "Manage creator campaigns (15% fee)",
-            gradient = listOf(RuningaColors.Accent.copy(alpha = 0.8f), RuningaColors.AccentDark),
+            gradient = listOf(KrietivaColors.Accent.copy(alpha = 0.8f), KrietivaColors.AccentDark),
             onClick = { navigator.push(CampaignListScreenNav(isBrandView = true)) }
         )
         
@@ -109,7 +109,7 @@ private fun BusinessOptions(navigator: cafe.adriel.voyager.navigator.Navigator) 
             emoji = "💰",
             title = "Sponsor Contests",
             subtitle = "Drive sales with purchase-to-enter",
-            gradient = listOf(RuningaColors.Warning.copy(alpha = 0.8f), RuningaColors.Warning),
+            gradient = listOf(KrietivaColors.Warning.copy(alpha = 0.8f), KrietivaColors.Warning),
             onClick = { 
                 // Navigate to contest list to select one to sponsor
                 navigator.push(com.runinga.feature.contests.presentation.screen.ContestFeedScreen())
@@ -137,7 +137,7 @@ private fun CreatorOptions(navigator: cafe.adriel.voyager.navigator.Navigator) {
             emoji = "🎯",
             title = "Browse Campaigns",
             subtitle = "Find brand partnerships",
-            gradient = listOf(RuningaColors.Primary.copy(alpha = 0.8f), RuningaColors.Primary),
+            gradient = listOf(KrietivaColors.Primary.copy(alpha = 0.8f), KrietivaColors.Primary),
             onClick = { navigator.push(CampaignListScreenNav(isBrandView = false)) }
         )
         
@@ -145,7 +145,7 @@ private fun CreatorOptions(navigator: cafe.adriel.voyager.navigator.Navigator) {
             emoji = "📝",
             title = "My Applications",
             subtitle = "Track campaign applications",
-            gradient = listOf(RuningaColors.Accent.copy(alpha = 0.8f), RuningaColors.AccentDark),
+            gradient = listOf(KrietivaColors.Accent.copy(alpha = 0.8f), KrietivaColors.AccentDark),
             onClick = { 
                 // TODO: Navigate to applications screen
             }
@@ -155,7 +155,7 @@ private fun CreatorOptions(navigator: cafe.adriel.voyager.navigator.Navigator) {
             emoji = "⭐",
             title = "My Profile",
             subtitle = "View creator stats & rating",
-            gradient = listOf(RuningaColors.Warning.copy(alpha = 0.8f), RuningaColors.Warning),
+            gradient = listOf(KrietivaColors.Warning.copy(alpha = 0.8f), KrietivaColors.Warning),
             onClick = { 
                 navigator.push(com.runinga.feature.profile.presentation.screen.ProfileScreen())
             }

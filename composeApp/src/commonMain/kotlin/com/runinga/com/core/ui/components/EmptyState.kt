@@ -36,7 +36,7 @@ fun EmptyState(
         Icon(
             painter = painterResource(Res.drawable.ic_search),
             contentDescription = null,
-            tint = RuningaColors.OnSurfaceVariant,
+            tint = KrietivaColors.OnSurfaceVariant,
             modifier = Modifier.size(56.dp)
         )
         Spacer(modifier = Modifier.height(16.dp))

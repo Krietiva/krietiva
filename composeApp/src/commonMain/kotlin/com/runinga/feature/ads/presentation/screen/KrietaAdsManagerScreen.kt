@@ -48,7 +48,7 @@ class RuningaAdsManagerScreen : Screen {
             ) {
                 PrimaryTabRow(
                     selectedTabIndex = selectedTab,
-                    containerColor = RuningaColors.BackgroundElevated
+                    containerColor = KrietivaColors.BackgroundElevated
                 ) {
                     Tab(
                         selected = selectedTab == 0,

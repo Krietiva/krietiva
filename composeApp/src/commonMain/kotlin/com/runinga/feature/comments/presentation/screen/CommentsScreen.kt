@@ -115,7 +115,7 @@ data class CommentsScreen(
                                     },
                                     leadingIcon = {
                                         if (state.sortType == sortType) {
-                                            Icon(painterResource(Res.drawable.ic_check), null, tint = RuningaColors.Primary)
+                                            Icon(painterResource(Res.drawable.ic_check), null, tint = KrietivaColors.Primary)
                                         }
                                     }
                                 )
@@ -156,7 +156,7 @@ data class CommentsScreen(
                 if (state.isLoading && state.comments.isEmpty()) {
                     CircularProgressIndicator(
                         modifier = Modifier.align(Alignment.Center),
-                        color = RuningaColors.Primary
+                        color = KrietivaColors.Primary
                     )
                 } else if (state.comments.isEmpty()) {
                     EmptyCommentsState(
@@ -197,7 +197,7 @@ data class CommentsScreen(
                                     if (state.isLoadingMore) {
                                         CircularProgressIndicator(
                                             modifier = Modifier.size(24.dp),
-                                            color = RuningaColors.Primary
+                                            color = KrietivaColors.Primary
                                         )
                                     } else {
                                         TextButton(onClick = { viewModel.loadMoreComments() }) {
@@ -310,9 +310,9 @@ private fun CommentItem(
                         Text(
                             "Creator",
                             style = MaterialTheme.typography.labelSmall,
-                            color = RuningaColors.Primary,
+                            color = KrietivaColors.Primary,
                             modifier = Modifier
-                                .background(RuningaColors.Primary.copy(alpha = 0.2f), RoundedCornerShape(4.dp))
+                                .background(KrietivaColors.Primary.copy(alpha = 0.2f), RoundedCornerShape(4.dp))
                                 .padding(horizontal = 4.dp, vertical = 2.dp)
                         )
                     }
@@ -321,7 +321,7 @@ private fun CommentItem(
                             painterResource(Res.drawable.ic_push_pin),
                             contentDescription = "Pinned",
                             modifier = Modifier.size(14.dp),
-                            tint = RuningaColors.Primary
+                            tint = KrietivaColors.Primary
                         )
                     }
                     Spacer(Modifier.weight(1f))
@@ -643,7 +643,7 @@ private fun CommentInputBar(
                 Icon(
                     painterResource(Res.drawable.ic_send),
                     contentDescription = "Send",
-                    tint = if (text.trim().isNotEmpty()) RuningaColors.Primary else Color.Gray
+                    tint = if (text.trim().isNotEmpty()) KrietivaColors.Primary else Color.Gray
                 )
             }
         }

@@ -1,0 +1,78 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "findings": [
+    {
+      "severity": "BLOCKER",
+      "title": "References to removed drips/chama features still present",
+      "file": "backend/src/modules/displayAds/displayAds.service.ts",
+      "lines": "243-250",
+      "issue": "Code references dripsMinCpm, dripsMaxCpm, chamaChatMinCpm, chamaChatMaxCpm fields that don't exist in ad_platform_settings Prisma schema",
+      "consequence": "Runtime errors when attempting to read/write these non-existent fields. Database constraint violations.",
+      "fix": "Remove all references to dripsMinCpm, dripsMaxCpm, chamaChatMinCpm, chamaChatMaxCpm from displayAds.service.ts"
+    },
+    {
+      "severity": "BLOCKER",
+      "title": "Chama transaction types still referenced in validation",
+      "file": "backend/src/services/compliance/transactionValidation.service.ts",
+      "lines": "47-48",
+      "issue": "Transaction validation includes 'CHAMA_CONTRIBUTION' and 'CHAMA_PAYOUT' types despite chama feature removal",
+      "consequence": "Transaction validation will fail if these code paths are hit. Incomplete feature removal.",
+      "fix": "Remove 'CHAMA_CONTRIBUTION' and 'CHAMA_PAYOUT' from transaction type array"
+    },
+    {
+      "severity": "BLOCKER",
+      "title": "Chama permissions in admin role definitions",
+      "file": "backend/src/modules/rembrandt-rar/rembrandt-rar.types.ts",
+      "lines": "46-47",
+      "issue": "COMMUNITY_MANAGER role includes 'chamas.view' and 'chamas.manage' permissions for removed feature",
+      "consequence": "Permission system references non-existent feature. May cause errors in admin panel.",
+      "fix": "Remove 'chamas.view' and 'chamas.manage' from COMMUNITY_MANAGER permissions array"
+    },
+    {
+      "severity": "BLOCKER",
+      "title": "Missing updated_at fields in 105+ Prisma create statements",
+      "file": "Multiple files (40+)",
+      "lines": "Various",
+      "issue": "Systematic pattern: Prisma create/upsert statements missing required 'updated_at: new Date()' field. Examples: displayAds.service.ts:262 (ad_platform_settings), kyc.service.ts:119 (withdrawal_limits), rembrandt-rar.routes.ts:567 (wallets), financial.service.ts:66,203,399 (wallets), and 100+ more instances",
+      "consequence": "Database will reject inserts at runtime since updated_at is NOT NULL in schema. Will cause failed user registrations, wallet creations, admin profile creations, KYC approvals, and ad settings updates.",
+      "fix": "Add 'updated_at: new Date()' to all create blocks in wallets, admin_profile, withdrawal_limits, platform_config, feature_flags, listing_fee_config, platform_wallet, and all other tables with required updated_at field"
+    },
+    {
+      "severity": "BLOCKER",
+      "title": "Relation type errors from incomplete create statements",
+      "file": "Multiple files",
+      "lines": "Various",
+      "issue": "50+ instances of 'Type string is not assignable to type never' errors on foreign key fields like user_id. Examples: rembrandt-rar.routes.ts:556 (admin_profile.user_id), payment.routes.ts:162,228,283 (wallets.user_id). Root cause: missing required fields (id, updated_at) causes TypeScript to infer incorrect types.",
+      "consequence": "TypeScript compilation errors block deployment. Secondary symptom of missing required fields.",
+      "fix": "Add all required fields (id, updated_at) to create blocks. These type errors will resolve once required fields are complete."
+    },
+    {
+      "severity": "MEDIUM",
+      "title": "Incomplete Kr migration - Rc variables still present",
+      "file": "backend/src/modules/shop/order.service.ts",
+      "lines": "61-62",
+      "issue": "Variables totalRc and platformFeeRc were not renamed to totalKr and platformFeeKr during Kr migration",
+      "consequence": "Undefined variable errors: 'Cannot find name totalKr. Did you mean totalRc?'",
+      "fix": "Rename totalRc → totalKr and platformFeeRc → platformFeeKr in order.service.ts"
+    },
+    {
+      "severity": "MEDIUM",
+      "title": "Case sensitivity error in order includes",
+      "file": "backend/src/modules/shop/order.service.ts",
+      "lines": "217",
+      "issue": "Include statement uses 'User' instead of 'user' (wrong case)",
+      "consequence": "TypeScript error: 'User' does not exist in ordersInclude. Should be lowercase 'user'.",
+      "fix": "Change 'User' to 'user' in include statement"
+    },
+    {
+      "severity": "MEDIUM",
+      "title": "Missing service exports in shop module",
+      "file": "backend/src/modules/shop/shop.routes.ts",
+      "lines": "4, 560",
+      "issue": "Imports ReviewService and WishlistService from social-shop.service.js but they don't exist. Line 560 references GarageService.createReview which doesn't exist.",
+      "consequence": "Module resolution failures. Dead code or incorrect imports.",
+      "fix": "Either remove imports/usages or restore the exported services"
+    }
+  ],
+  "reviewDoc": "c:\\Users\\ADMIN\\Runinga\\backend\\review.md"
+}

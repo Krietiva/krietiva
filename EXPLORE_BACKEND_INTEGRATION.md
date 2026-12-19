@@ -1,4 +1,4 @@
-﻿# Explore Feature - Backend Integration Complete ✅
+# Explore Feature - Backend Integration Complete ✅
 
 ## Backend Implementation
 
@@ -154,7 +154,7 @@ open iosApp/iosApp.xcodeproj
 ### Base URL:
 Update in `ExploreRepositoryImpl.kt` if needed:
 ```kotlin
-private val baseUrl = "https://api.runinga.com/api/v1/explore"
+private val baseUrl = "https://api.krietiva.com/api/v1/explore"
 ```
 
 For local development:

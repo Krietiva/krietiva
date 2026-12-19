@@ -1,10 +1,10 @@
-﻿# FRONTEND SAFE CONVERSION UPDATE GUIDE
+# FRONTEND SAFE CONVERSION UPDATE GUIDE
 
 ## Quick Reference for Updating Remaining Files
 
 ### Import Statement to Add
 ```kotlin
-import com.runinga.com.core.util.SafeConversion
+import com.krietiva.com.core.util.SafeConversion
 ```
 
 ### Conversion Patterns

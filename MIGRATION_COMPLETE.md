@@ -1,4 +1,4 @@
-﻿# ✅ Migration Complete: Railway URL & Repository Updates
+# ✅ Migration Complete: Railway URL & Repository Updates
 
 ## Summary
 
@@ -150,7 +150,7 @@ API Base: https://krietiva-production.up.railway.app/api/v1
 
 ### R2 Media Storage
 ```
-Bucket: runinga-media
+Bucket: krietiva-media
 Public URL: https://www.media.stokika.com
 Account ID: 3f67d17da26fb4704c5713c0f9d293f3
 ```

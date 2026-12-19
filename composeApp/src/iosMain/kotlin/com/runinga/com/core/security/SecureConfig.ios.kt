@@ -12,7 +12,7 @@ actual object SecureConfig {
         get() = getOrGenerateHmacSecret()
     
     private var cachedSecret: String? = null
-    private const val KEYCHAIN_SERVICE = "com.runinga.app"
+    private const val KEYCHAIN_SERVICE = "com.krietiva.app"
     private const val KEYCHAIN_ACCOUNT = "hmac_secret"
     
     private fun getOrGenerateHmacSecret(): String {

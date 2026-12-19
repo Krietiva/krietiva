@@ -41,7 +41,7 @@ fun TipConfirmDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = RuningaColors.SurfaceVariant,
+        containerColor = KrietivaColors.SurfaceVariant,
         title = {
             Text(
                 text = "Confirm Tip",
@@ -65,14 +65,14 @@ fun TipConfirmDialog(
                     text = "@$username ($fullName)",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = RuningaColors.Primary
+                    color = KrietivaColors.Primary
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = KrCurrencyFormatter.formatKr(krAmount),
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
-                    color = RuningaColors.KrGold
+                    color = KrietivaColors.KrGold
                 )
                 Text(
                     text = "(~${KrCurrencyFormatter.formatFiat(fiatAmount, currencyCode)})",
@@ -85,7 +85,7 @@ fun TipConfirmDialog(
             Button(
                 onClick = onConfirm,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = RuningaColors.Primary
+                    containerColor = KrietivaColors.Primary
                 )
             ) {
                 Text("TIP", fontWeight = FontWeight.Bold)

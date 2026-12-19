@@ -1,8 +1,8 @@
-﻿# Drips Ad Navigation Update
+# Drips Ad Navigation Update
 
 ## Changes Made
 
-Updated all dummy ad cards in DripsScreen to navigate to the **Runinga Ads Manager** when users interact with them.
+Updated all dummy ad cards in DripsScreen to navigate to the **Krietiva Ads Manager** when users interact with them.
 
 ### Modified Components
 
@@ -10,7 +10,7 @@ Updated all dummy ad cards in DripsScreen to navigate to the **Runinga Ads Manag
 2. **BannerAdCard** - Entire card is now clickable and navigates to RuningaAdsManagerScreen
 3. **StoryStyleAdCard** - "Swipe Up" button now navigates to RuningaAdsManagerScreen
 
-## Runinga Ads Manager Screen Content
+## Krietiva Ads Manager Screen Content
 
 The **RuningaAdsManagerScreen** has 3 main tabs:
 
@@ -65,7 +65,7 @@ User sees dummy ad (Native/Banner/Story)
     ↓
 User clicks "Learn More" / "Swipe Up" / Card
     ↓
-Runinga Ads Manager Screen
+Krietiva Ads Manager Screen
     ↓
 User selects tab (Display Ads / Sponsored Content / Boost Content)
     ↓
@@ -77,27 +77,27 @@ Campaign Creation Screen
 ## Technical Implementation
 
 ### File Modified
-- `composeApp/src/commonMain/kotlin/com/runinga/feature/feed/presentation/screen/DripsScreen.kt`
+- `composeApp/src/commonMain/kotlin/com/krietiva/feature/feed/presentation/screen/DripsScreen.kt`
 
 ### Changes
 ```kotlin
 // NativeAdCard
 Button(
-    onClick = { navigator.push(com.runinga.feature.ads.presentation.screen.RuningaAdsManagerScreen()) },
+    onClick = { navigator.push(com.krietiva.feature.ads.presentation.screen.RuningaAdsManagerScreen()) },
     // ...
 )
 
 // BannerAdCard
 Card(
     modifier = Modifier.clickable { 
-        navigator.push(com.runinga.feature.ads.presentation.screen.RuningaAdsManagerScreen()) 
+        navigator.push(com.krietiva.feature.ads.presentation.screen.RuningaAdsManagerScreen()) 
     },
     // ...
 )
 
 // StoryStyleAdCard
 Button(
-    onClick = { navigator.push(com.runinga.feature.ads.presentation.screen.RuningaAdsManagerScreen()) },
+    onClick = { navigator.push(com.krietiva.feature.ads.presentation.screen.RuningaAdsManagerScreen()) },
     // ...
 )
 ```
@@ -117,13 +117,13 @@ Test the navigation flow:
 1. Open Drips screen
 2. Scroll to find dummy ads (appear every 6, 15, or 20 posts)
 3. Click "Learn More" on Native Ad
-4. Verify navigation to Runinga Ads Manager
+4. Verify navigation to Krietiva Ads Manager
 5. Explore all 3 tabs
 6. Test "Create Campaign" buttons
 7. Test back navigation
 
 ## Related Files
-- `composeApp/src/commonMain/kotlin/com/runinga/feature/ads/presentation/screen/RuningaAdsManagerScreen.kt`
-- `composeApp/src/commonMain/kotlin/com/runinga/feature/sponsored/presentation/screen/CreateCampaignScreen.kt`
+- `composeApp/src/commonMain/kotlin/com/krietiva/feature/ads/presentation/screen/RuningaAdsManagerScreen.kt`
+- `composeApp/src/commonMain/kotlin/com/krietiva/feature/sponsored/presentation/screen/CreateCampaignScreen.kt`
 - `DRIPS_COMPREHENSIVE_AD_SYSTEM.md`
 - `ADS_IMPLEMENTATION_SUMMARY.md`

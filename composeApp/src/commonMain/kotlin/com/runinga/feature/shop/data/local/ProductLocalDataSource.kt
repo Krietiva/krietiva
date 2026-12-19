@@ -1,13 +1,13 @@
 package com.runinga.feature.shop.data.local
 
-import com.runinga.db.RuningaDatabase
+import com.runinga.db.KrietivaDatabase
 import com.runinga.feature.shop.domain.model.Product
 import com.runinga.feature.shop.domain.model.ProductSeller
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
 
-class ProductLocalDataSource(private val database: RuningaDatabase) {
+class ProductLocalDataSource(private val database: KrietivaDatabase) {
     
     private val productQueries = database.productQueries
     

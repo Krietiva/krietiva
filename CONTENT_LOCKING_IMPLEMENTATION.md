@@ -1,4 +1,4 @@
-﻿# Content Locking Feature Implementation
+# Content Locking Feature Implementation
 
 ## Overview
 Implemented the ability for creators to lock posts (Drips) and shorts during creation. Locked content requires viewers to either pay a Rc amount or subscribe to the creator's profile to unlock.
@@ -117,61 +117,61 @@ Implemented the ability for creators to lock posts (Drips) and shorts during cre
 ### Frontend (Kotlin Multiplatform)
 
 #### Create Screens
-- `composeApp/src/commonMain/kotlin/com/runinga/feature/feed/presentation/screen/CreatePostScreen.kt`
+- `composeApp/src/commonMain/kotlin/com/krietiva/feature/feed/presentation/screen/CreatePostScreen.kt`
   - Added lock toggle UI
   - Added price input field with currency label
   - Added Rc conversion display
   - Integrated UserCurrencyProvider
 
-- `composeApp/src/commonMain/kotlin/com/runinga/feature/shorts/presentation/screen/CreateShortScreen.kt`
+- `composeApp/src/commonMain/kotlin/com/krietiva/feature/shorts/presentation/screen/CreateShortScreen.kt`
   - Same UI additions as CreatePostScreen
 
 #### View Models
-- `composeApp/src/commonMain/kotlin/com/runinga/feature/feed/presentation/viewmodel/CreatePostViewModel.kt`
+- `composeApp/src/commonMain/kotlin/com/krietiva/feature/feed/presentation/viewmodel/CreatePostViewModel.kt`
   - Added `isLocked`, `unlockPriceLocal`, `unlockPriceKr` to state
   - Added `toggleLock()` method
   - Added `updateUnlockPrice()` method with currency conversion logic
   - Updated `post()` to validate and pass lock parameters
 
-- `composeApp/src/commonMain/kotlin/com/runinga/feature/shorts/presentation/viewmodel/CreateShortViewModel.kt`
+- `composeApp/src/commonMain/kotlin/com/krietiva/feature/shorts/presentation/viewmodel/CreateShortViewModel.kt`
   - Same additions as CreatePostViewModel
 
 #### Upload System
-- `composeApp/src/commonMain/kotlin/com/runinga/com/core/upload/BackgroundUploader.kt`
+- `composeApp/src/commonMain/kotlin/com/krietiva/com/core/upload/BackgroundUploader.kt`
   - Added `isLocked` and `unlockAmountKr` parameters to `enqueueUpload()`
 
-- `composeApp/src/androidMain/kotlin/com/runinga/com/core/upload/BackgroundUploader.android.kt`
+- `composeApp/src/androidMain/kotlin/com/krietiva/com/core/upload/BackgroundUploader.android.kt`
   - Updated to pass lock parameters to WorkManager
 
-- `composeApp/src/iosMain/kotlin/com/runinga/com/core/upload/BackgroundUploader.ios.kt`
+- `composeApp/src/iosMain/kotlin/com/krietiva/com/core/upload/BackgroundUploader.ios.kt`
   - Updated to pass lock parameters to IosUploadProcessor
 
-- `composeApp/src/androidMain/kotlin/com/runinga/com/core/upload/UploadWorker.kt`
+- `composeApp/src/androidMain/kotlin/com/krietiva/com/core/upload/UploadWorker.kt`
   - Extracts `IS_LOCKED` and `UNLOCK_AMOUNT_KR` from WorkManager data
   - Passes to repository methods
 
-- `composeApp/src/iosMain/kotlin/com/runinga/com/core/upload/IosUploadProcessor.kt`
+- `composeApp/src/iosMain/kotlin/com/krietiva/com/core/upload/IosUploadProcessor.kt`
   - Accepts lock parameters
   - Passes to repository methods
 
 #### Repositories
-- `composeApp/src/commonMain/kotlin/com/runinga/feature/feed/domain/repository/FeedRepository.kt`
+- `composeApp/src/commonMain/kotlin/com/krietiva/feature/feed/domain/repository/FeedRepository.kt`
   - Updated `createPost()` signature to accept `isLocked` and `unlockAmountKr`
 
-- `composeApp/src/commonMain/kotlin/com/runinga/feature/feed/data/repository/FeedRepositoryImpl.kt`
+- `composeApp/src/commonMain/kotlin/com/krietiva/feature/feed/data/repository/FeedRepositoryImpl.kt`
   - Updated implementation to pass lock parameters to API
 
-- `composeApp/src/commonMain/kotlin/com/runinga/feature/feed/data/remote/FeedApi.kt`
+- `composeApp/src/commonMain/kotlin/com/krietiva/feature/feed/data/remote/FeedApi.kt`
   - Updated `CreatePostRequest` DTO to include lock fields
   - Updated `createPost()` method signature
 
-- `composeApp/src/commonMain/kotlin/com/runinga/feature/shorts/domain/repository/ShortsRepository.kt`
+- `composeApp/src/commonMain/kotlin/com/krietiva/feature/shorts/domain/repository/ShortsRepository.kt`
   - Updated `createShort()` signature to accept `isLocked` and `unlockAmountKr`
 
-- `composeApp/src/commonMain/kotlin/com/runinga/feature/shorts/data/repository/ShortsRepositoryImpl.kt`
+- `composeApp/src/commonMain/kotlin/com/krietiva/feature/shorts/data/repository/ShortsRepositoryImpl.kt`
   - Updated implementation to pass lock parameters to API
 
-- `composeApp/src/commonMain/kotlin/com/runinga/feature/shorts/data/remote/dto/ShortsDtos.kt`
+- `composeApp/src/commonMain/kotlin/com/krietiva/feature/shorts/data/remote/dto/ShortsDtos.kt`
   - Updated `CreateShortRequestDto` to include `unlockAmountKr` field
 
 ### Backend (Node.js/TypeScript)

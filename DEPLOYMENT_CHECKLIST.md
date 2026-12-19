@@ -1,4 +1,4 @@
-﻿# Contest Judging System - Deployment Checklist
+# Contest Judging System - Deployment Checklist
 
 ## Pre-Deployment
 
@@ -106,7 +106,7 @@ npm run deploy
 npm run dev
 
 # Production
-pm2 restart runinga-api
+pm2 restart krietiva-api
 # or
 npm start
 ```
@@ -398,7 +398,7 @@ git revert HEAD
 git push origin main
 
 # Restart server
-pm2 restart runinga-api
+pm2 restart krietiva-api
 ```
 
 #### 2. Database Rollback

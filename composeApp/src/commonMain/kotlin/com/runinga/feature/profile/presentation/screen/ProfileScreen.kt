@@ -113,7 +113,7 @@ class ProfileScreen(val userId: String? = null) : Screen {
         
         if (isLoading && profile == null) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator(color = RuningaColors.Primary)
+                CircularProgressIndicator(color = KrietivaColors.Primary)
             }
         } else if (error != null && profile == null) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -122,16 +122,16 @@ class ProfileScreen(val userId: String? = null) : Screen {
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
                         error, 
-                        color = RuningaColors.Error,
+                        color = KrietivaColors.Error,
                         textAlign = TextAlign.Center,
                         style = MaterialTheme.typography.bodyLarge
                     )
                     Spacer(modifier = Modifier.height(24.dp))
                     Button(
                         onClick = { profileViewModel.refreshProfile() },
-                        colors = ButtonDefaults.buttonColors(containerColor = RuningaColors.Primary)
+                        colors = ButtonDefaults.buttonColors(containerColor = KrietivaColors.Primary)
                     ) { 
-                        Text("Retry", color = RuningaColors.OnPrimary) 
+                        Text("Retry", color = KrietivaColors.OnPrimary) 
                     }
                 }
             }
@@ -195,7 +195,7 @@ class ProfileScreen(val userId: String? = null) : Screen {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(RuningaColors.Background)
+                    .background(KrietivaColors.Background)
             ) {
                 Column(
                     modifier = Modifier
@@ -246,8 +246,8 @@ class ProfileScreen(val userId: String? = null) : Screen {
                                         .background(
                                             Brush.verticalGradient(
                                                 colors = listOf(
-                                                    RuningaColors.Primary.copy(alpha = 0.2f),
-                                                    RuningaColors.BackgroundElevated
+                                                    KrietivaColors.Primary.copy(alpha = 0.2f),
+                                                    KrietivaColors.BackgroundElevated
                                                 )
                                             )
                                         )
@@ -264,7 +264,7 @@ class ProfileScreen(val userId: String? = null) : Screen {
                                         Brush.verticalGradient(
                                             colors = listOf(
                                                 Color.Transparent,
-                                                RuningaColors.Background
+                                                KrietivaColors.Background
                                             )
                                         )
                                     )
@@ -314,14 +314,14 @@ class ProfileScreen(val userId: String? = null) : Screen {
                                     DropdownMenu(
                                         expanded = menuExpanded,
                                         onDismissRequest = { menuExpanded = false },
-                                        modifier = Modifier.background(RuningaColors.SurfaceVariant)
+                                        modifier = Modifier.background(KrietivaColors.SurfaceVariant)
                                     ) {
                                         DropdownMenuItem(
-                                            text = { Text("Profile Views", color = RuningaColors.OnSurface) },
+                                            text = { Text("Profile Views", color = KrietivaColors.OnSurface) },
                                             onClick = { menuExpanded = false }
                                         )
                                         DropdownMenuItem(
-                                            text = { Text("Analytics", color = RuningaColors.OnSurface) },
+                                            text = { Text("Analytics", color = KrietivaColors.OnSurface) },
                                             onClick = { menuExpanded = false }
                                         )
                                         DropdownMenuItem(
@@ -356,7 +356,7 @@ class ProfileScreen(val userId: String? = null) : Screen {
                             .offset(y = (-40).dp)
                             .shadow(12.dp, RoundedCornerShape(24.dp)),
                         shape = RoundedCornerShape(24.dp),
-                        colors = CardDefaults.cardColors(containerColor = RuningaColors.BackgroundElevated),
+                        colors = CardDefaults.cardColors(containerColor = KrietivaColors.BackgroundElevated),
                         border = BorderStroke(1.dp, Color.White.copy(alpha = 0.08f))
                     ) {
                         Column(
@@ -374,7 +374,7 @@ class ProfileScreen(val userId: String? = null) : Screen {
                                     modifier = Modifier
                                         .size(88.dp)
                                         .clip(CircleShape)
-                                        .background(RuningaColors.Background)
+                                        .background(KrietivaColors.Background)
                                         .clickable(enabled = profile.avatarUrl != null) {
                                             fullScreenImageUrl = profile.avatarUrl
                                             showFullScreenImage = true
@@ -387,7 +387,7 @@ class ProfileScreen(val userId: String? = null) : Screen {
                                             modifier = Modifier
                                                 .fillMaxSize()
                                                 .clip(CircleShape)
-                                                .border(2.dp, RuningaColors.Primary, CircleShape),
+                                                .border(2.dp, KrietivaColors.Primary, CircleShape),
                                             contentScale = ContentScale.Crop
                                         )
                                     } else {
@@ -395,14 +395,14 @@ class ProfileScreen(val userId: String? = null) : Screen {
                                             modifier = Modifier
                                                 .fillMaxSize()
                                                 .clip(CircleShape)
-                                                .background(RuningaColors.SurfaceVariant)
-                                                .border(2.dp, RuningaColors.Primary, CircleShape),
+                                                .background(KrietivaColors.SurfaceVariant)
+                                                .border(2.dp, KrietivaColors.Primary, CircleShape),
                                             contentAlignment = Alignment.Center
                                         ) {
                                             Text(
                                                 profile.username.firstOrNull()?.uppercase() ?: "?",
                                                 fontSize = 32.sp,
-                                                color = RuningaColors.Primary,
+                                                color = KrietivaColors.Primary,
                                                 fontWeight = FontWeight.Bold
                                             )
                                         }
@@ -421,7 +421,7 @@ class ProfileScreen(val userId: String? = null) : Screen {
                                             text = profile.displayName,
                                             fontWeight = FontWeight.ExtraBold,
                                             fontSize = 20.sp,
-                                            color = RuningaColors.OnBackground,
+                                            color = KrietivaColors.OnBackground,
                                             maxLines = 1,
                                             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                         )
@@ -430,7 +430,7 @@ class ProfileScreen(val userId: String? = null) : Screen {
                                             Icon(
                                                 painter = painterResource(Res.drawable.ic_verified),
                                                 contentDescription = "Verified",
-                                                tint = RuningaColors.Primary,
+                                                tint = KrietivaColors.Primary,
                                                 modifier = Modifier.size(18.dp)
                                             )
                                         }
@@ -440,7 +440,7 @@ class ProfileScreen(val userId: String? = null) : Screen {
                                     Text(
                                         text = "@${profile.username}",
                                         fontSize = 14.sp,
-                                        color = RuningaColors.OnSurfaceVariant
+                                        color = KrietivaColors.OnSurfaceVariant
                                     )
 
                                     Spacer(modifier = Modifier.height(8.dp))
@@ -449,14 +449,14 @@ class ProfileScreen(val userId: String? = null) : Screen {
                                     val badgeText = if (isCreator) "★ Creator" else "💼 Business"
                                     Box(
                                         modifier = Modifier
-                                            .background(RuningaColors.Primary, RoundedCornerShape(8.dp))
+                                            .background(KrietivaColors.Primary, RoundedCornerShape(8.dp))
                                             .padding(horizontal = 8.dp, vertical = 4.dp)
                                     ) {
                                         Text(
                                             text = badgeText,
                                             fontSize = 10.sp,
                                             fontWeight = FontWeight.Bold,
-                                            color = RuningaColors.OnPrimary
+                                            color = KrietivaColors.OnPrimary
                                         )
                                     }
                                 }
@@ -468,7 +468,7 @@ class ProfileScreen(val userId: String? = null) : Screen {
                             Text(
                                 text = profile.bio ?: "No bio yet",
                                 fontSize = 14.sp,
-                                color = RuningaColors.OnSurface,
+                                color = KrietivaColors.OnSurface,
                                 modifier = Modifier.fillMaxWidth()
                             )
 
@@ -484,14 +484,14 @@ class ProfileScreen(val userId: String? = null) : Screen {
                                         Box(
                                             modifier = Modifier
                                                 .padding(end = 6.dp)
-                                                .background(RuningaColors.Primary.copy(alpha = 0.05f), RoundedCornerShape(12.dp))
-                                                .border(1.dp, RuningaColors.Primary.copy(alpha = 0.2f), RoundedCornerShape(12.dp))
+                                                .background(KrietivaColors.Primary.copy(alpha = 0.05f), RoundedCornerShape(12.dp))
+                                                .border(1.dp, KrietivaColors.Primary.copy(alpha = 0.2f), RoundedCornerShape(12.dp))
                                                 .padding(horizontal = 10.dp, vertical = 4.dp)
                                         ) {
                                             Text(
                                                 text = niche,
                                                 fontSize = 11.sp,
-                                                color = RuningaColors.Primary,
+                                                color = KrietivaColors.Primary,
                                                 fontWeight = FontWeight.Medium
                                             )
                                         }
@@ -526,12 +526,12 @@ class ProfileScreen(val userId: String? = null) : Screen {
                                         text = "${profile.stats.admirers}",
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 18.sp,
-                                        color = RuningaColors.OnBackground
+                                        color = KrietivaColors.OnBackground
                                     )
                                     Text(
                                         text = "Admirers",
                                         fontSize = 11.sp,
-                                        color = RuningaColors.OnSurfaceVariant
+                                        color = KrietivaColors.OnSurfaceVariant
                                     )
                                 }
 
@@ -552,12 +552,12 @@ class ProfileScreen(val userId: String? = null) : Screen {
                                         text = "${profile.stats.admiring}",
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 18.sp,
-                                        color = RuningaColors.OnBackground
+                                        color = KrietivaColors.OnBackground
                                     )
                                     Text(
                                         text = "Admiring",
                                         fontSize = 11.sp,
-                                        color = RuningaColors.OnSurfaceVariant
+                                        color = KrietivaColors.OnSurfaceVariant
                                     )
                                 }
 
@@ -578,12 +578,12 @@ class ProfileScreen(val userId: String? = null) : Screen {
                                         text = "${profile.stats.lovers}",
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 18.sp,
-                                        color = RuningaColors.OnBackground
+                                        color = KrietivaColors.OnBackground
                                     )
                                     Text(
                                         text = "Lovers",
                                         fontSize = 11.sp,
-                                        color = RuningaColors.OnSurfaceVariant
+                                        color = KrietivaColors.OnSurfaceVariant
                                     )
                                 }
 
@@ -600,12 +600,12 @@ class ProfileScreen(val userId: String? = null) : Screen {
                                         text = "${profile.stats.contestsWon}",
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 18.sp,
-                                        color = RuningaColors.OnBackground
+                                        color = KrietivaColors.OnBackground
                                     )
                                     Text(
                                         text = "Won",
                                         fontSize = 11.sp,
-                                        color = RuningaColors.OnSurfaceVariant
+                                        color = KrietivaColors.OnSurfaceVariant
                                     )
                                 }
                             }
@@ -635,8 +635,8 @@ class ProfileScreen(val userId: String? = null) : Screen {
                                     shape = RoundedCornerShape(12.dp),
                                     border = BorderStroke(1.dp, Color.White.copy(alpha = 0.08f)),
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = RuningaColors.SurfaceVariant,
-                                        contentColor = RuningaColors.OnSurface
+                                        containerColor = KrietivaColors.SurfaceVariant,
+                                        contentColor = KrietivaColors.OnSurface
                                     )
                                 ) {
                                     Text("Edit Profile", fontWeight = FontWeight.Bold, fontSize = 14.sp)
@@ -648,8 +648,8 @@ class ProfileScreen(val userId: String? = null) : Screen {
                                         .height(46.dp),
                                     shape = RoundedCornerShape(12.dp),
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = RuningaColors.Primary,
-                                        contentColor = RuningaColors.OnPrimary
+                                        containerColor = KrietivaColors.Primary,
+                                        contentColor = KrietivaColors.OnPrimary
                                     )
                                 ) {
                                     Text("Wallet", fontWeight = FontWeight.Bold, fontSize = 14.sp)
@@ -671,15 +671,15 @@ class ProfileScreen(val userId: String? = null) : Screen {
                                         .height(46.dp),
                                     shape = RoundedCornerShape(12.dp),
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = if (isActionPositive) RuningaColors.Accent else RuningaColors.SurfaceVariant,
-                                        contentColor = if (isActionPositive) RuningaColors.OnAccent else RuningaColors.OnSurface
+                                        containerColor = if (isActionPositive) KrietivaColors.Accent else KrietivaColors.SurfaceVariant,
+                                        contentColor = if (isActionPositive) KrietivaColors.OnAccent else KrietivaColors.OnSurface
                                     )
                                 ) {
                                     if (profileState.isRelationshipLoading) {
                                         CircularProgressIndicator(
                                             modifier = Modifier.size(20.dp),
                                             strokeWidth = 2.dp,
-                                            color = RuningaColors.OnBackground
+                                            color = KrietivaColors.OnBackground
                                         )
                                     } else {
                                         Text(buttonText, fontWeight = FontWeight.Bold, fontSize = 14.sp)
@@ -693,8 +693,8 @@ class ProfileScreen(val userId: String? = null) : Screen {
                                     shape = RoundedCornerShape(12.dp),
                                     border = BorderStroke(1.dp, Color.White.copy(alpha = 0.08f)),
                                     colors = ButtonDefaults.buttonColors(
-                                        containerColor = RuningaColors.SurfaceVariant,
-                                        contentColor = RuningaColors.OnSurface
+                                        containerColor = KrietivaColors.SurfaceVariant,
+                                        contentColor = KrietivaColors.OnSurface
                                     )
                                 ) {
                                     Text("Message", fontWeight = FontWeight.Bold, fontSize = 14.sp)
@@ -717,7 +717,7 @@ class ProfileScreen(val userId: String? = null) : Screen {
                                         .height(48.dp)
                                         .clip(RoundedCornerShape(14.dp))
                                         .clickable { navigator.push(MilestonesScreen()) },
-                                    color = RuningaColors.Surface,
+                                    color = KrietivaColors.Surface,
                                     border = BorderStroke(1.dp, Color.White.copy(alpha = 0.06f))
                                 ) {
                                     Row(
@@ -728,7 +728,7 @@ class ProfileScreen(val userId: String? = null) : Screen {
                                         Icon(
                                             painter = painterResource(Res.drawable.ic_emoji_events),
                                             contentDescription = null,
-                                            tint = RuningaColors.Primary,
+                                            tint = KrietivaColors.Primary,
                                             modifier = Modifier.size(18.dp)
                                         )
                                         Spacer(modifier = Modifier.width(8.dp))
@@ -736,7 +736,7 @@ class ProfileScreen(val userId: String? = null) : Screen {
                                             text = "Milestones",
                                             fontSize = 14.sp,
                                             fontWeight = FontWeight.Bold,
-                                            color = RuningaColors.OnSurface
+                                            color = KrietivaColors.OnSurface
                                         )
                                     }
                                 }
@@ -748,7 +748,7 @@ class ProfileScreen(val userId: String? = null) : Screen {
                                     .height(48.dp)
                                     .clip(RoundedCornerShape(14.dp))
                                     .clickable { showBioLinkSheet = true },
-                                color = RuningaColors.Surface,
+                                color = KrietivaColors.Surface,
                                 border = BorderStroke(1.dp, Color.White.copy(alpha = 0.06f))
                             ) {
                                 Row(
@@ -759,7 +759,7 @@ class ProfileScreen(val userId: String? = null) : Screen {
                                     Icon(
                                         painter = painterResource(Res.drawable.ic_link),
                                         contentDescription = null,
-                                        tint = RuningaColors.Primary,
+                                        tint = KrietivaColors.Primary,
                                         modifier = Modifier.size(18.dp)
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
@@ -767,7 +767,7 @@ class ProfileScreen(val userId: String? = null) : Screen {
                                         text = "Bio Links",
                                         fontSize = 14.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = RuningaColors.OnSurface
+                                        color = KrietivaColors.OnSurface
                                     )
                                 }
                             }
@@ -786,8 +786,8 @@ class ProfileScreen(val userId: String? = null) : Screen {
                         
                         TabRow(
                             selectedTabIndex = selectedTab,
-                            containerColor = RuningaColors.Background,
-                            contentColor = RuningaColors.Primary,
+                            containerColor = KrietivaColors.Background,
+                            contentColor = KrietivaColors.Primary,
                             indicator = { /* No default underline indicator */ },
                             divider = { /* No divider */ }
                         ) {
@@ -806,12 +806,12 @@ class ProfileScreen(val userId: String? = null) : Screen {
                                         .padding(horizontal = 6.dp, vertical = 8.dp)
                                         .clip(RoundedCornerShape(16.dp))
                                         .background(
-                                            if (isSelected) RuningaColors.Primary.copy(alpha = 0.08f)
+                                            if (isSelected) KrietivaColors.Primary.copy(alpha = 0.08f)
                                             else Color.Transparent
                                         )
                                         .border(
                                             1.dp,
-                                            if (isSelected) RuningaColors.Primary.copy(alpha = 0.2f)
+                                            if (isSelected) KrietivaColors.Primary.copy(alpha = 0.2f)
                                             else Color.Transparent,
                                             RoundedCornerShape(16.dp)
                                         )
@@ -825,7 +825,7 @@ class ProfileScreen(val userId: String? = null) : Screen {
                                         Icon(
                                             painter = painterResource(tabIcon),
                                             contentDescription = null,
-                                            tint = if (isSelected) RuningaColors.Primary else RuningaColors.OnSurfaceVariant,
+                                            tint = if (isSelected) KrietivaColors.Primary else KrietivaColors.OnSurfaceVariant,
                                             modifier = Modifier.size(16.dp)
                                         )
                                         Spacer(modifier = Modifier.width(6.dp))
@@ -833,7 +833,7 @@ class ProfileScreen(val userId: String? = null) : Screen {
                                             text = title,
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 13.sp,
-                                            color = if (isSelected) RuningaColors.Primary else RuningaColors.OnSurfaceVariant
+                                            color = if (isSelected) KrietivaColors.Primary else KrietivaColors.OnSurfaceVariant
                                         )
                                     }
                                 }
@@ -962,7 +962,7 @@ private fun BioLinkBottomSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = RuningaColors.BackgroundElevated,
+        containerColor = KrietivaColors.BackgroundElevated,
         shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
     ) {
         Column(
@@ -976,15 +976,15 @@ private fun BioLinkBottomSheet(
                     text = if (isOwnProfile) "Manage Bio Links" else "Connect with Me",
                     fontSize = 22.sp,
                     fontWeight = FontWeight.ExtraBold,
-                    color = RuningaColors.OnSurface,
+                    color = KrietivaColors.OnSurface,
                     modifier = Modifier.align(Alignment.CenterStart)
                 )
                 if (isOwnProfile && !showAddLinkField) {
                     IconButton(
                         onClick = { showAddLinkField = true },
-                        modifier = Modifier.align(Alignment.CenterEnd).background(RuningaColors.Primary.copy(alpha = 0.1f), CircleShape)
+                        modifier = Modifier.align(Alignment.CenterEnd).background(KrietivaColors.Primary.copy(alpha = 0.1f), CircleShape)
                     ) {
-                        Icon(painterResource(Res.drawable.ic_add), contentDescription = "Add", tint = RuningaColors.Primary)
+                        Icon(painterResource(Res.drawable.ic_add), contentDescription = "Add", tint = KrietivaColors.Primary)
                     }
                 }
             }
@@ -992,7 +992,7 @@ private fun BioLinkBottomSheet(
             if (links.isEmpty() && !showAddLinkField) {
                 Text(
                     "No links added yet.",
-                    color = RuningaColors.OnSurfaceVariant,
+                    color = KrietivaColors.OnSurfaceVariant,
                     modifier = Modifier.fillMaxWidth().padding(vertical = 40.dp),
                     textAlign = TextAlign.Center
                 )
@@ -1014,8 +1014,8 @@ private fun BioLinkBottomSheet(
                             uriHandler.openUri(url)
                         } catch (_: Exception) {}
                     },
-                    color = RuningaColors.SurfaceVariant,
-                    border = BorderStroke(1.dp, RuningaColors.Outline.copy(alpha = 0.5f)),
+                    color = KrietivaColors.SurfaceVariant,
+                    border = BorderStroke(1.dp, KrietivaColors.Outline.copy(alpha = 0.5f)),
                     shape = RoundedCornerShape(16.dp)
                 ) {
                     Row(
@@ -1028,12 +1028,12 @@ private fun BioLinkBottomSheet(
                                 text = link.label, 
                                 fontWeight = FontWeight.Bold, 
                                 fontSize = 16.sp,
-                                color = RuningaColors.OnSurface
+                                color = KrietivaColors.OnSurface
                             )
                             Text(
                                 text = link.url, 
                                 fontSize = 12.sp, 
-                                color = RuningaColors.Primary.copy(alpha = 0.8f),
+                                color = KrietivaColors.Primary.copy(alpha = 0.8f),
                                 maxLines = 1,
                                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                             )
@@ -1047,7 +1047,7 @@ private fun BioLinkBottomSheet(
                             Icon(
                                 painter = painterResource(Res.drawable.ic_list),
                                 contentDescription = "Visit",
-                                tint = RuningaColors.OnSurfaceVariant,
+                                tint = KrietivaColors.OnSurfaceVariant,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -1060,43 +1060,43 @@ private fun BioLinkBottomSheet(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = 16.dp)
-                        .background(RuningaColors.Surface, RoundedCornerShape(16.dp))
+                        .background(KrietivaColors.Surface, RoundedCornerShape(16.dp))
                         .padding(16.dp)
                 ) {
-                    Text("Add New Link", fontWeight = FontWeight.Bold, color = RuningaColors.Primary)
+                    Text("Add New Link", fontWeight = FontWeight.Bold, color = KrietivaColors.Primary)
                     Spacer(modifier = Modifier.height(16.dp))
                     
                     OutlinedTextField(
                         value = newTitle,
                         onValueChange = { newTitle = it },
-                        label = { Text("Title (e.g. My Website)", color = RuningaColors.OnSurfaceVariant) },
+                        label = { Text("Title (e.g. My Website)", color = KrietivaColors.OnSurfaceVariant) },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = RuningaColors.Primary,
-                            unfocusedBorderColor = RuningaColors.Outline,
-                            focusedTextColor = RuningaColors.OnBackground,
-                            unfocusedTextColor = RuningaColors.OnBackground,
-                            cursorColor = RuningaColors.Primary,
-                            focusedLabelColor = RuningaColors.Primary,
-                            unfocusedLabelColor = RuningaColors.OnSurfaceVariant
+                            focusedBorderColor = KrietivaColors.Primary,
+                            unfocusedBorderColor = KrietivaColors.Outline,
+                            focusedTextColor = KrietivaColors.OnBackground,
+                            unfocusedTextColor = KrietivaColors.OnBackground,
+                            cursorColor = KrietivaColors.Primary,
+                            focusedLabelColor = KrietivaColors.Primary,
+                            unfocusedLabelColor = KrietivaColors.OnSurfaceVariant
                         )
                     )
                     Spacer(modifier = Modifier.height(12.dp))
                     OutlinedTextField(
                         value = newUrl,
                         onValueChange = { newUrl = it },
-                        label = { Text("URL (https://...)", color = RuningaColors.OnSurfaceVariant) },
+                        label = { Text("URL (https://...)", color = KrietivaColors.OnSurfaceVariant) },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = RuningaColors.Primary,
-                            unfocusedBorderColor = RuningaColors.Outline,
-                            focusedTextColor = RuningaColors.OnBackground,
-                            unfocusedTextColor = RuningaColors.OnBackground,
-                            cursorColor = RuningaColors.Primary,
-                            focusedLabelColor = RuningaColors.Primary,
-                            unfocusedLabelColor = RuningaColors.OnSurfaceVariant
+                            focusedBorderColor = KrietivaColors.Primary,
+                            unfocusedBorderColor = KrietivaColors.Outline,
+                            focusedTextColor = KrietivaColors.OnBackground,
+                            unfocusedTextColor = KrietivaColors.OnBackground,
+                            cursorColor = KrietivaColors.Primary,
+                            focusedLabelColor = KrietivaColors.Primary,
+                            unfocusedLabelColor = KrietivaColors.OnSurfaceVariant
                         )
                     )
                     Spacer(modifier = Modifier.height(20.dp))
@@ -1105,7 +1105,7 @@ private fun BioLinkBottomSheet(
                             onClick = { showAddLinkField = false },
                             modifier = Modifier.weight(1f)
                         ) {
-                            Text("Cancel", color = RuningaColors.OnSurfaceVariant)
+                            Text("Cancel", color = KrietivaColors.OnSurfaceVariant)
                         }
                         Button(
                             onClick = {
@@ -1118,9 +1118,9 @@ private fun BioLinkBottomSheet(
                             },
                             modifier = Modifier.weight(2f),
                             shape = RoundedCornerShape(12.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = RuningaColors.Primary)
+                            colors = ButtonDefaults.buttonColors(containerColor = KrietivaColors.Primary)
                         ) {
-                            Text("Save Link", color = RuningaColors.Background, fontWeight = FontWeight.Bold)
+                            Text("Save Link", color = KrietivaColors.Background, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -1132,8 +1132,8 @@ private fun BioLinkBottomSheet(
 @Composable
 private fun AnalyticsStat(count: String, label: String, modifier: Modifier = Modifier) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {
-        Text(count, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = RuningaColors.OnBackground)
-        Text(label, fontSize = 13.sp, color = RuningaColors.OnSurfaceVariant)
+        Text(count, fontWeight = FontWeight.Bold, fontSize = 20.sp, color = KrietivaColors.OnBackground)
+        Text(label, fontSize = 13.sp, color = KrietivaColors.OnSurfaceVariant)
     }
 }
 
@@ -1163,7 +1163,7 @@ private fun TabEmptyState(
             Icon(
                 painter = painterResource(icon),
                 contentDescription = null,
-                tint = RuningaColors.OnSurfaceVariant.copy(alpha = 0.4f),
+                tint = KrietivaColors.OnSurfaceVariant.copy(alpha = 0.4f),
                 modifier = Modifier.size(28.dp)
             )
         }
@@ -1173,7 +1173,7 @@ private fun TabEmptyState(
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-            color = RuningaColors.OnBackground,
+            color = KrietivaColors.OnBackground,
             textAlign = TextAlign.Center
         )
         
@@ -1182,7 +1182,7 @@ private fun TabEmptyState(
         Text(
             text = description,
             style = MaterialTheme.typography.bodyMedium,
-            color = RuningaColors.OnSurfaceVariant,
+            color = KrietivaColors.OnSurfaceVariant,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(horizontal = 24.dp)
         )
@@ -1193,10 +1193,10 @@ private fun TabEmptyState(
                 onClick = onButtonClick,
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = RuningaColors.Primary.copy(alpha = 0.15f),
-                    contentColor = RuningaColors.Primary
+                    containerColor = KrietivaColors.Primary.copy(alpha = 0.15f),
+                    contentColor = KrietivaColors.Primary
                 ),
-                border = BorderStroke(1.dp, RuningaColors.Primary.copy(alpha = 0.3f)),
+                border = BorderStroke(1.dp, KrietivaColors.Primary.copy(alpha = 0.3f)),
                 modifier = Modifier.height(40.dp)
             ) {
                 Text(

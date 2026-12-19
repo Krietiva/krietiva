@@ -1,4 +1,4 @@
-﻿# ✅ CHAMA & SHOP REVIEWS REMOVAL - COMPLETE
+# ✅ CHAMA & SHOP REVIEWS REMOVAL - COMPLETE
 
 **Date**: November 5, 2026  
 **Status**: ✅ SUCCESSFULLY COMPLETED  
@@ -26,7 +26,7 @@
 - Updated `backend/src/types/transaction.types.ts` (removed CHAMA_* types)
 
 ### ✅ Frontend Code Cleaned
-- Removed `composeApp/src/commonMain/kotlin/com/runinga/feature/chama/` (entire directory)
+- Removed `composeApp/src/commonMain/kotlin/com/krietiva/feature/chama/` (entire directory)
 - Includes: data layer, domain layer, presentation layer, ViewModels, screens
 
 ### ✅ Documentation Cleaned
@@ -72,7 +72,7 @@
 9. `prisma/migrations/remove_chama_and_reviews.sql` - ✅ Created (DB migration)
 
 ### Frontend (1 file)
-1. `src/commonMain/kotlin/com/runinga/feature/profile/presentation/screen/ProfileScreen.kt` - ✅ Updated
+1. `src/commonMain/kotlin/com/krietiva/feature/profile/presentation/screen/ProfileScreen.kt` - ✅ Updated
 
 ### Documentation (3 files)
 1. `CHAMA_REVIEWS_REMOVAL_SUMMARY.md` - ✅ Created
@@ -105,7 +105,7 @@ backend/src/services/compliance/chamaPatternDetection.service.ts ❌
 
 ### Frontend (22 files)
 ```
-composeApp/src/commonMain/kotlin/com/runinga/feature/chama/
+composeApp/src/commonMain/kotlin/com/krietiva/feature/chama/
 ├── data/
 │   ├── remote/
 │   │   ├── ChamaApi.kt ❌

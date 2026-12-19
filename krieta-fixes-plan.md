@@ -1,4 +1,4 @@
-﻿# Runinga App Comprehensive Fixes & Enhancements
+# Krietiva App Comprehensive Fixes & Enhancements
 
 ## Phase 1: Video Lifecycle & UI Fixes
 - [ ] Update `VideoPlayer` component to use Compose Lifecycle observers so that video stops and resets when the app goes to the background.

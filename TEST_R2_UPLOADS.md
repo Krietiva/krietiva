@@ -23,7 +23,7 @@ Expected response:
 {
   "status": "healthy",
   "r2Connected": true,
-  "bucketName": "runinga-media",
+  "bucketName": "krietiva-media",
   "corsConfigured": true,
   "publicBaseUrl": "https://media.stokika.com"
 }
@@ -45,7 +45,7 @@ curl -X POST http://localhost:4000/api/v1/uploads/presign \
 Expected response:
 ```json
 {
-  "uploadUrl": "https://3f67d17da26fb4704c5713c0f9d293f3.r2.cloudflarestorage.com/runinga-media/profile/media/photo/[uuid].jpg?...",
+  "uploadUrl": "https://3f67d17da26fb4704c5713c0f9d293f3.r2.cloudflarestorage.com/krietiva-media/profile/media/photo/[uuid].jpg?...",
   "publicUrl": "https://media.stokika.com/profile/media/photo/[uuid].jpg",
   "key": "profile/media/photo/[uuid].jpg",
   "expiresInSeconds": 900

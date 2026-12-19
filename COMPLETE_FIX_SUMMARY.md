@@ -1,4 +1,4 @@
-﻿# ✅ COMPLETE FIX SUMMARY - All Issues Resolved
+# ✅ COMPLETE FIX SUMMARY - All Issues Resolved
 
 ## Issues Fixed
 
@@ -157,7 +157,7 @@ adb logcat | grep -E "ProfileViewModel|Exchange|Wallet"
 ### For Developer
 **Rebuild app with fixes**:
 ```bash
-cd c:\Users\ADMIN\Runinga
+cd c:\Users\ADMIN\Krietiva
 ./gradlew :composeApp:installDebug
 ```
 

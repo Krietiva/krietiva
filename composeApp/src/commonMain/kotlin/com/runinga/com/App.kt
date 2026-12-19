@@ -15,15 +15,15 @@ import com.runinga.feature.auth.presentation.screen.LoginScreen
 import com.runinga.com.core.navigation.MainScreen
 import com.runinga.com.core.security.TokenManager
 import com.runinga.com.core.session.SessionManager
-import com.runinga.com.core.theme.RuningaTheme
-import com.runinga.com.core.theme.RuningaColors
+import com.runinga.com.core.theme.KrietivaTheme
+import com.runinga.com.core.theme.KrietivaColors
 import org.koin.compose.KoinContext
 import org.koin.compose.koinInject
 
 @Composable
 fun App() {
     KoinContext {
-        RuningaTheme {
+        KrietivaTheme {
             // Plain Box with no inset consumption so video screens fill
             // the entire display including behind the status and nav bars
             Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
@@ -50,7 +50,7 @@ fun App() {
                     }
                 } else {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        CircularProgressIndicator(color = RuningaColors.Primary)
+                        CircularProgressIndicator(color = KrietivaColors.Primary)
                     }
                 }
             }

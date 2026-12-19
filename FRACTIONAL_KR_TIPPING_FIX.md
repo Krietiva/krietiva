@@ -1,4 +1,4 @@
-﻿# Fractional Rc Tipping Implementation - Complete
+# Fractional Rc Tipping Implementation - Complete
 
 ## Problem
 Users couldn't tip amounts less than Rc 1, which equals ~1.30 KES (or $0.01 USD). For Kenyan users, this was too high - they wanted to tip as low as KES 5.
@@ -52,7 +52,7 @@ The database already supports fractional amounts:
 ## Frontend Changes
 
 ### 1. WalletRepository Interface
-**File:** `composeApp/src/commonMain/kotlin/com/runinga/feature/wallet/domain/repository/WalletRepository.kt`
+**File:** `composeApp/src/commonMain/kotlin/com/krietiva/feature/wallet/domain/repository/WalletRepository.kt`
 
 **Changed:**
 ```kotlin
@@ -64,7 +64,7 @@ suspend fun sendTip(recipientId: String, krAmount: Double, currency: String): Ne
 ```
 
 ### 2. WalletRepositoryImpl
-**File:** `composeApp/src/commonMain/kotlin/com/runinga/feature/wallet/data/repository/WalletRepositoryImpl.kt`
+**File:** `composeApp/src/commonMain/kotlin/com/krietiva/feature/wallet/data/repository/WalletRepositoryImpl.kt`
 
 **Changed:**
 - Parameter type from `Int` to `Double`
@@ -83,7 +83,7 @@ override suspend fun sendTip(recipientId: String, krAmount: Double, currency: St
 ```
 
 ### 3. TipRequestDto
-**File:** `composeApp/src/commonMain/kotlin/com/runinga/feature/wallet/data/remote/dto/WalletDtos.kt`
+**File:** `composeApp/src/commonMain/kotlin/com/krietiva/feature/wallet/data/remote/dto/WalletDtos.kt`
 
 **Changed:**
 ```kotlin
@@ -99,7 +99,7 @@ data class TipRequestDto(
 ```
 
 ### 4. FinancialTransactionSecurity
-**File:** `composeApp/src/commonMain/kotlin/com/runinga/com/core/security/FinancialTransactionSecurity.kt`
+**File:** `composeApp/src/commonMain/kotlin/com/krietiva/com/core/security/FinancialTransactionSecurity.kt`
 
 **Changed:**
 ```kotlin
@@ -113,7 +113,7 @@ suspend fun signTip(
 ```
 
 ### 5. ShortsScreen
-**File:** `composeApp/src/commonMain/kotlin/com/runinga/feature/shorts/presentation/screen/ShortsScreen.kt`
+**File:** `composeApp/src/commonMain/kotlin/com/krietiva/feature/shorts/presentation/screen/ShortsScreen.kt`
 
 **Changed:**
 ```kotlin

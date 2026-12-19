@@ -1,9 +1,9 @@
-﻿# Additional Fixes Applied ✅
+# Additional Fixes Applied ✅
 
 ## Issues Fixed
 
 ### 1. Database Package Imports ✅
-Fixed incorrect package `com.runinga.com.db` → `com.runinga.db` in:
+Fixed incorrect package `com.krietiva.com.db` → `com.krietiva.db` in:
 - ChatLocalDataSource.kt
 - DripLocalDataSource.kt
 - ProductLocalDataSource.kt

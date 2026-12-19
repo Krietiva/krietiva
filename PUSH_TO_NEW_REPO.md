@@ -17,7 +17,7 @@ Git is using cached credentials from your old account (vitupoa) and getting "Per
 
 2. **Push with token in URL:**
    ```bash
-   cd c:\Users\ADMIN\Runinga
+   cd c:\Users\ADMIN\Krietiva
    git push https://YOUR_TOKEN@github.com/Krietiva/krietiva.git main
    ```
 

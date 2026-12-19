@@ -31,7 +31,7 @@ import cafe.adriel.voyager.navigator.tab.CurrentTab
 import cafe.adriel.voyager.navigator.tab.LocalTabNavigator
 import cafe.adriel.voyager.navigator.tab.Tab
 import cafe.adriel.voyager.navigator.tab.TabNavigator
-import com.runinga.com.core.theme.RuningaColors
+import com.runinga.com.core.theme.KrietivaColors
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -131,8 +131,8 @@ class MainScreen : Screen {
 @Composable
 private fun RuningaBottomBar(onCreateClick: () -> Unit) {
     NavigationBar(
-        containerColor = RuningaColors.BackgroundElevated,
-        contentColor = RuningaColors.OnSurface,
+        containerColor = KrietivaColors.BackgroundElevated,
+        contentColor = KrietivaColors.OnSurface,
     ) {
         TabItem(HomeTab)
         TabItem(ExploreTab)
@@ -148,14 +148,14 @@ private fun RuningaBottomBar(onCreateClick: () -> Unit) {
                 modifier = Modifier
                     .size(44.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(RuningaColors.Primary)
+                    .background(KrietivaColors.Primary)
                     .clickable { onCreateClick() },
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     painter = painterResource(Res.drawable.ic_add),
                     contentDescription = "Create",
-                    tint = RuningaColors.Background,
+                    tint = KrietivaColors.Background,
                     modifier = Modifier.size(28.dp)
                 )
             }
@@ -175,21 +175,21 @@ private fun CreateBottomSheet(onDismiss: () -> Unit) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = RuningaColors.BackgroundElevated,
+        containerColor = KrietivaColors.BackgroundElevated,
         shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
     ) {
         Column(
             modifier = Modifier.fillMaxWidth().padding(bottom = 32.dp, top = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text("Create New", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = RuningaColors.OnSurface)
+            Text("Create New", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = KrietivaColors.OnSurface)
             Spacer(modifier = Modifier.height(24.dp))
             
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceEvenly
             ) {
-                CreateOption("Post", "📸", RuningaColors.Primary) {
+                CreateOption("Post", "📸", KrietivaColors.Primary) {
                     navigator.push(com.runinga.feature.feed.presentation.screen.CreatePostScreen())
                     onDismiss()
                 }
@@ -221,7 +221,7 @@ private fun CreateOption(title: String, emoji: String, color: Color, onClick: ()
             Text(text = emoji, fontSize = 28.sp)
         }
         Spacer(modifier = Modifier.height(8.dp))
-        Text(title, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = RuningaColors.OnSurface)
+        Text(title, fontSize = 14.sp, fontWeight = FontWeight.Medium, color = KrietivaColors.OnSurface)
     }
 }
 
@@ -248,11 +248,11 @@ private fun RowScope.TabItem(tab: Tab) {
             )
         },
         colors = NavigationBarItemDefaults.colors(
-            selectedIconColor = RuningaColors.Primary,
-            selectedTextColor = RuningaColors.Primary,
-            unselectedIconColor = RuningaColors.OnSurfaceVariant,
-            unselectedTextColor = RuningaColors.OnSurfaceVariant,
-            indicatorColor = RuningaColors.PrimaryContainer
+            selectedIconColor = KrietivaColors.Primary,
+            selectedTextColor = KrietivaColors.Primary,
+            unselectedIconColor = KrietivaColors.OnSurfaceVariant,
+            unselectedTextColor = KrietivaColors.OnSurfaceVariant,
+            indicatorColor = KrietivaColors.PrimaryContainer
         )
     )
 }

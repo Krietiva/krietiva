@@ -1,4 +1,4 @@
-﻿# Runinga — Full Implementation Plan (v2)
+# Krietiva — Full Implementation Plan (v2)
 
 > **Creator-centric marketing engine** — KMP + Compose Multiplatform (Android-first, iOS-second)
 > Railway Backend (Node.js + TypeScript) · Custom JWT · Server-side Payments · Cloudinary Media
@@ -20,7 +20,7 @@
 > - **Max file size**: ~150 MB (hard limit), target ~80–100 MB after client-side compression
 > - **Cloudinary** handles transcoding/adaptive bitrate on upload — we send the original and Cloudinary serves optimized versions
 > - **Client-side**: Compress before upload using platform-native (Android MediaCodec / iOS AVAssetExportSession) via expect/actual
-> - **Cloudinary folder structure**: `Runinga/{module}/{mediaType}` (e.g., `Runinga/contests/video`, `Runinga/profile/photo`) — never mix media types
+> - **Cloudinary folder structure**: `Krietiva/{module}/{mediaType}` (e.g., `Krietiva/contests/video`, `Krietiva/profile/photo`) — never mix media types
 
 ---
 
@@ -149,7 +149,7 @@ Creators can lock posts/shorts behind subscription tiers. Users must subscribe t
 ### Cloudinary Folder Structure
 
 ```
-Runinga/
+Krietiva/
 ├── profile/
 │   ├── photo/       ← Avatars, cover photos
 │   └── video/       ← Profile videos (if any)
@@ -220,7 +220,7 @@ graph TD
 
 ```
 composeApp/src/
-├── commonMain/kotlin/com/runinga/     ← 85% of code lives here
+├── commonMain/kotlin/com/krietiva/     ← 85% of code lives here
 │   ├── core/
 │   ├── feature/auth/
 │   ├── feature/wallet/
@@ -231,8 +231,8 @@ composeApp/src/
 │   ├── feature/shop/
 │   ├── feature/analytics/
 │   └── feature/ads/
-├── androidMain/kotlin/com/runinga/    ← Android-specific (ExoPlayer, Location, Biometric)
-└── iosMain/kotlin/com/runinga/        ← iOS-specific (AVPlayer, CLLocation, LocalAuth)
+├── androidMain/kotlin/com/krietiva/    ← Android-specific (ExoPlayer, Location, Biometric)
+└── iosMain/kotlin/com/krietiva/        ← iOS-specific (AVPlayer, CLLocation, LocalAuth)
 ```
 
 Each feature module follows **Clean Architecture** internally:
@@ -320,13 +320,13 @@ backend/
 - Add signing config placeholder
 
 ##### [MODIFY] [settings.gradle.kts](file:///c:/Users/ADMIN/appu/settings.gradle.kts)
-- Rename root project to `Runinga`
+- Rename root project to `Krietiva`
 
-##### [NEW] `commonMain/com/runinga/core/di/AppModule.kt`
+##### [NEW] `commonMain/com/krietiva/core/di/AppModule.kt`
 - Root Koin module aggregating all feature modules
 - Platform-specific module injection via expect/actual
 
-##### [NEW] `commonMain/com/runinga/core/network/KtorClient.kt`
+##### [NEW] `commonMain/com/krietiva/core/network/KtorClient.kt`
 - Ktor HttpClient factory with:
   - ContentNegotiation (JSON with snake_case ↔ camelCase via `JsonNamingStrategy.SnakeCase`)
   - Auth (Bearer token interceptor with auto-refresh on 401)
@@ -335,74 +335,74 @@ backend/
   - Timeout configuration (connect: 15s, request: 30s)
   - Certificate pinning (via expect/actual for platform engines)
 
-##### [NEW] `commonMain/com/runinga/core/network/ApiConstants.kt`
+##### [NEW] `commonMain/com/krietiva/core/network/ApiConstants.kt`
 - Base URL (Railway backend), API version prefix
 - Endpoint paths as constants (organized by module)
 
-##### [NEW] `commonMain/com/runinga/core/network/NetworkResult.kt`
+##### [NEW] `commonMain/com/krietiva/core/network/NetworkResult.kt`
 - Sealed class: `Success<T>`, `Error(code, message)`, `Loading`
 - Extension functions for safe API calls with error mapping
 
-##### [NEW] `commonMain/com/runinga/core/navigation/AppNavigator.kt`
+##### [NEW] `commonMain/com/krietiva/core/navigation/AppNavigator.kt`
 - Voyager Tab-based navigation (Home, Discover, Contests, Shop, Profile)
 - Nested stack navigation within each tab
 - Deep link support
 
-##### [NEW] `commonMain/com/runinga/core/theme/RuningaTheme.kt`
+##### [NEW] `commonMain/com/krietiva/core/theme/RuningaTheme.kt`
 - Material3 dark/light theme
 - Custom color palette (premium feel, NO purple per GEMINI.md rules)
 - Typography (Inter/Outfit via Google Fonts)
 - Shape system, elevation, spacing tokens
 
-##### [NEW] `commonMain/com/runinga/core/theme/Colors.kt`
+##### [NEW] `commonMain/com/krietiva/core/theme/Colors.kt`
 - Curated color palette — dark-mode-first
 - Primary: Deep teal/emerald green
 - Accent: Warm gold/amber
 - Surface: Rich dark grays
 - Status colors (success, error, warning)
 
-##### [NEW] `commonMain/com/runinga/core/security/TokenManager.kt`
+##### [NEW] `commonMain/com/krietiva/core/security/TokenManager.kt`
 - `expect class TokenManager` — stores access/refresh tokens
 - Android: EncryptedSharedPreferences + Android Keystore
 - iOS: Keychain Services
 
-##### [NEW] `commonMain/com/runinga/core/security/DeviceSecurity.kt`
+##### [NEW] `commonMain/com/krietiva/core/security/DeviceSecurity.kt`
 - `expect class DeviceSecurity`
 - Android: Root detection (RootBeer), emulator detection, SafetyNet/Play Integrity
 - iOS: Jailbreak detection, debug detection
 
-##### [NEW] `commonMain/com/runinga/core/location/LocationProvider.kt`
+##### [NEW] `commonMain/com/krietiva/core/location/LocationProvider.kt`
 - `expect class LocationProvider`
 - `getCurrentCountry(): String` — ISO country code ("KE", "NG", "US")
 - `getCurrentCurrency(): String` — currency code ("KES", "NGN", "USD")
 - Android: `Locale.getDefault()` + GPS fallback via FusedLocationProvider
 - iOS: `Locale.current` + CLLocationManager fallback
 
-##### [NEW] `commonMain/com/runinga/core/location/CurrencyMapper.kt`
+##### [NEW] `commonMain/com/krietiva/core/location/CurrencyMapper.kt`
 - Country code → Currency code mapping (ISO 4217 complete table)
 - Cache in DataStore, refresh on app launch
 
-##### [NEW] `commonMain/com/runinga/core/datastore/PreferencesManager.kt`
+##### [NEW] `commonMain/com/krietiva/core/datastore/PreferencesManager.kt`
 - `expect class PreferencesManager`
 - Wrapper around DataStore for: detected currency, theme preference, user session cache
 - Android: AndroidX DataStore
 - iOS: NSUserDefaults DataStore
 
-##### [NEW] `commonMain/com/runinga/core/database/RuningaDatabase.kt`
+##### [NEW] `commonMain/com/krietiva/core/database/KrietivaDatabase.kt`
 - SQLDelight database definition
 - Tables for offline cache: users, wallet_cache, feed_cache, contest_cache, shorts_cache
 
-##### [NEW] `commonMain/com/runinga/core/util/KrCurrencyFormatter.kt`
+##### [NEW] `commonMain/com/krietiva/core/util/KrCurrencyFormatter.kt`
 - Format `Rc.{amount}` — always symbol DOT amount, no space
 - Format with fiat: `Rc.500 (~KES 850)` 
 - Input conversion: fiat amount → Rc.{converted} as user types
 - Handle decimal precision per currency
 - Handle rounding rules
 
-##### [NEW] `commonMain/com/runinga/core/util/DateTimeUtil.kt`
+##### [NEW] `commonMain/com/krietiva/core/util/DateTimeUtil.kt`
 - kotlinx-datetime helpers for contest deadlines, timestamps
 
-##### [NEW] `commonMain/com/runinga/core/ui/components/`
+##### [NEW] `commonMain/com/krietiva/core/ui/components/`
 - `RuningaTopBar.kt` — App bar with consistent styling
 - `RuningaBottomBar.kt` — Bottom navigation (5 tabs)
 - `LoadingIndicator.kt` — Branded loading spinner
@@ -414,25 +414,25 @@ backend/
 - `ContentPaywall.kt` — Subscription tier paywall overlay for locked content
 - `IdentityLockBanner.kt` — Warning banner: "Name/username locked after wallet activation"
 
-##### [MODIFY] `commonMain/com/runinga/com/App.kt`
+##### [MODIFY] `commonMain/com/krietiva/com/App.kt`
 - Replace template content with Koin initialization + Voyager navigator + RuningaTheme
 
-##### [NEW] `androidMain/com/runinga/core/di/PlatformModule.android.kt`
+##### [NEW] `androidMain/com/krietiva/core/di/PlatformModule.android.kt`
 - Android-specific Koin bindings (Context, ExoPlayer, Location)
 
-##### [NEW] `iosMain/com/runinga/core/di/PlatformModule.ios.kt`
+##### [NEW] `iosMain/com/krietiva/core/di/PlatformModule.ios.kt`
 - iOS-specific Koin bindings
 
-##### [MODIFY] `androidMain/com/runinga/com/MainActivity.kt`
+##### [MODIFY] `androidMain/com/krietiva/com/MainActivity.kt`
 - Initialize Koin in Application class
 - Handle edge-to-edge display, safe areas
 
-##### [NEW] `androidMain/com/runinga/com/RuningaApplication.kt`
+##### [NEW] `androidMain/com/krietiva/com/KrietivaApplication.kt`
 - Application class with Koin startup
 
 ##### [MODIFY] `androidMain/AndroidManifest.xml`
 - Add permissions: INTERNET, ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION, CAMERA, READ_EXTERNAL_STORAGE, READ_MEDIA_VIDEO, READ_MEDIA_IMAGES
-- Add `RuningaApplication` as application class
+- Add `KrietivaApplication` as application class
 - Add `usesCleartextTraffic="false"`
 - Add network security config
 
@@ -466,17 +466,17 @@ backend/
 - Cloudinary config + folder path constants:
   ```typescript
   export const CLOUDINARY_FOLDERS = {
-    PROFILE_PHOTO: 'Runinga/profile/photo',
-    PROFILE_VIDEO: 'Runinga/profile/video',
-    SHORTS_VIDEO: 'Runinga/shorts/video',
-    SHORTS_PHOTO: 'Runinga/shorts/photo',
-    CONTESTS_PHOTO: 'Runinga/contests/photo',
-    CONTESTS_VIDEO: 'Runinga/contests/video',
-    FEED_PHOTO: 'Runinga/feed/photo',
-    SHOP_PHOTO: 'Runinga/shop/photo',
-    CHAT_PHOTO: 'Runinga/chat/photo',
-    CHAT_VIDEO: 'Runinga/chat/video',
-    CHAT_AUDIO: 'Runinga/chat/audio',
+    PROFILE_PHOTO: 'Krietiva/profile/photo',
+    PROFILE_VIDEO: 'Krietiva/profile/video',
+    SHORTS_VIDEO: 'Krietiva/shorts/video',
+    SHORTS_PHOTO: 'Krietiva/shorts/photo',
+    CONTESTS_PHOTO: 'Krietiva/contests/photo',
+    CONTESTS_VIDEO: 'Krietiva/contests/video',
+    FEED_PHOTO: 'Krietiva/feed/photo',
+    SHOP_PHOTO: 'Krietiva/shop/photo',
+    CHAT_PHOTO: 'Krietiva/chat/photo',
+    CHAT_VIDEO: 'Krietiva/chat/video',
+    CHAT_AUDIO: 'Krietiva/chat/audio',
   } as const;
   ```
 
@@ -508,40 +508,40 @@ backend/
 
 #### 2A. [MOBILE] Auth Feature
 
-##### [NEW] `commonMain/com/runinga/feature/auth/data/remote/AuthApi.kt`
+##### [NEW] `commonMain/com/krietiva/feature/auth/data/remote/AuthApi.kt`
 - Ktor endpoints: `/auth/register`, `/auth/login`, `/auth/refresh`, `/auth/verify-otp`, `/auth/logout`
 
-##### [NEW] `commonMain/com/runinga/feature/auth/data/remote/dto/`
+##### [NEW] `commonMain/com/krietiva/feature/auth/data/remote/dto/`
 - `LoginRequestDto.kt`, `RegisterRequestDto.kt`, `AuthResponseDto.kt`, `RefreshTokenDto.kt`
 - All DTOs use kotlinx.serialization with `@SerialName` for snake_case mapping
 
-##### [NEW] `commonMain/com/runinga/feature/auth/data/repository/AuthRepositoryImpl.kt`
+##### [NEW] `commonMain/com/krietiva/feature/auth/data/repository/AuthRepositoryImpl.kt`
 - Implements AuthRepository interface
 - Handles token storage via TokenManager
 - Manages auth state flow
 
-##### [NEW] `commonMain/com/runinga/feature/auth/domain/model/User.kt`
+##### [NEW] `commonMain/com/krietiva/feature/auth/domain/model/User.kt`
 - Domain model: id, username, displayName, firstName, lastName, email, phone, avatarUrl, bio, country, currency, accountType (PERSONAL/CREATOR/BUSINESS), isVerified, isWalletUnlocked, createdAt
 
-##### [NEW] `commonMain/com/runinga/feature/auth/domain/repository/AuthRepository.kt`
+##### [NEW] `commonMain/com/krietiva/feature/auth/domain/repository/AuthRepository.kt`
 - Interface: login, register, refreshToken, logout, getCurrentUser, isAuthenticated
 
-##### [NEW] `commonMain/com/runinga/feature/auth/domain/usecase/`
+##### [NEW] `commonMain/com/krietiva/feature/auth/domain/usecase/`
 - `LoginUseCase.kt`, `RegisterUseCase.kt`, `RefreshTokenUseCase.kt`, `ValidateInputUseCase.kt`
 
-##### [NEW] `commonMain/com/runinga/feature/auth/presentation/viewmodel/AuthViewModel.kt`
+##### [NEW] `commonMain/com/krietiva/feature/auth/presentation/viewmodel/AuthViewModel.kt`
 - Login/Register state management
 - Form validation (real name validation)
 - Auth state observation
 - Account type selection state
 
-##### [NEW] `commonMain/com/runinga/feature/auth/presentation/screen/LoginScreen.kt`
+##### [NEW] `commonMain/com/krietiva/feature/auth/presentation/screen/LoginScreen.kt`
 - Email/phone + password login
 - Biometric unlock option
 - "Sign up" navigation
 - Premium design with gradient background, glassmorphism cards
 
-##### [NEW] `commonMain/com/runinga/feature/auth/presentation/screen/RegisterScreen.kt`
+##### [NEW] `commonMain/com/krietiva/feature/auth/presentation/screen/RegisterScreen.kt`
 - **Step-by-step registration**:
   1. **Account Type**: Personal / Creator / Business — with explicit warning: "Account type cannot be changed later"
   2. **Full Name**: First name + Last name — with notice: "Use your legal name as on your government-issued ID (passport, driving licence). Your name and username will be permanently locked once your wallet is activated."
@@ -550,16 +550,16 @@ backend/
   5. **Phone (optional)** + OTP verification
   6. **Terms acceptance** (including identity lock acknowledgment)
 
-##### [NEW] `commonMain/com/runinga/feature/auth/presentation/screen/BiometricSetupScreen.kt`
+##### [NEW] `commonMain/com/krietiva/feature/auth/presentation/screen/BiometricSetupScreen.kt`
 - Biometric enrollment prompt after first login
 
-##### [NEW] `commonMain/com/runinga/feature/auth/di/AuthModule.kt`
+##### [NEW] `commonMain/com/krietiva/feature/auth/di/AuthModule.kt`
 - Koin module for auth dependencies
 
-##### [NEW] `androidMain/com/runinga/feature/auth/BiometricAuthManager.android.kt`
+##### [NEW] `androidMain/com/krietiva/feature/auth/BiometricAuthManager.android.kt`
 - AndroidX Biometric API implementation
 
-##### [NEW] `iosMain/com/runinga/feature/auth/BiometricAuthManager.ios.kt`
+##### [NEW] `iosMain/com/krietiva/feature/auth/BiometricAuthManager.ios.kt`
 - iOS LocalAuthentication framework
 
 #### 2B. [BACKEND] Auth Module
@@ -597,7 +597,7 @@ backend/
 
 #### 3A. [MOBILE] Wallet Feature
 
-##### [NEW] `commonMain/com/runinga/feature/wallet/data/remote/WalletApi.kt`
+##### [NEW] `commonMain/com/krietiva/feature/wallet/data/remote/WalletApi.kt`
 - GET `/wallet/balance` — Current Rc balance + `is_wallet_unlocked` status
 - POST `/wallet/topup/initiate` — Start topup flow (returns provider redirect/reference)
 - POST `/wallet/withdraw/initiate` — Start withdrawal
@@ -606,25 +606,25 @@ backend/
 - GET `/wallet/exchange-rate?from={currency}&to=kr` — Current rate
 - GET `/wallet/search-users?q={query}` — Search users for tipping
 
-##### [NEW] `commonMain/com/runinga/feature/wallet/data/remote/dto/`
+##### [NEW] `commonMain/com/krietiva/feature/wallet/data/remote/dto/`
 - `WalletBalanceDto.kt`, `TopupRequestDto.kt`, `WithdrawRequestDto.kt`, `TransactionDto.kt`, `ExchangeRateDto.kt`, `TipRequestDto.kt`
 
-##### [NEW] `commonMain/com/runinga/feature/wallet/data/local/WalletCacheDao.kt`
+##### [NEW] `commonMain/com/krietiva/feature/wallet/data/local/WalletCacheDao.kt`
 - SQLDelight: cached balance, cached transactions (offline display)
 
-##### [NEW] `commonMain/com/runinga/feature/wallet/data/repository/WalletRepositoryImpl.kt`
+##### [NEW] `commonMain/com/krietiva/feature/wallet/data/repository/WalletRepositoryImpl.kt`
 - Fetches from API, caches locally
 - **Balance is ALWAYS server-authoritative** — local is display-only cache
 - Refresh on: app launch, wallet access, pull-to-refresh
 
-##### [NEW] `commonMain/com/runinga/feature/wallet/domain/model/`
+##### [NEW] `commonMain/com/krietiva/feature/wallet/domain/model/`
 - `WalletBalance.kt` — krBalance, fiatEquivalent, currency, lastUpdated, isWalletUnlocked
 - `Transaction.kt` — id, type (topup/withdraw/tip_sent/tip_received/contest_prize/contest_escrow/subscription_earned/subscription_paid/shop_sale/ad_revenue), amount, currency, status, recipientOrSender, timestamp
 - `ExchangeRate.kt` — fromCurrency, toCurrency, rate, marginRate (4.5% platform margin), fetchedAt
 
-##### [NEW] `commonMain/com/runinga/feature/wallet/domain/repository/WalletRepository.kt`
+##### [NEW] `commonMain/com/krietiva/feature/wallet/domain/repository/WalletRepository.kt`
 
-##### [NEW] `commonMain/com/runinga/feature/wallet/domain/usecase/`
+##### [NEW] `commonMain/com/krietiva/feature/wallet/domain/usecase/`
 - `GetBalanceUseCase.kt` — Fetch balance, format with fiat equivalent using Rc.{amount} format
 - `InitiateTopupUseCase.kt` — Determine available providers by country, initiate
 - `InitiateWithdrawUseCase.kt` — Validate minimum withdrawal, initiate
@@ -633,21 +633,21 @@ backend/
 - `SendTipUseCase.kt` — Tip validation, confirmation prompt, and sending
 - `GetExchangeRateUseCase.kt` — Live rate with 4.5% margin applied
 
-##### [NEW] `commonMain/com/runinga/feature/wallet/presentation/viewmodel/WalletViewModel.kt`
+##### [NEW] `commonMain/com/krietiva/feature/wallet/presentation/viewmodel/WalletViewModel.kt`
 - Balance state (with fiat conversion in Rc.{amount} (~{fiat}) format)
 - Transaction list state
 - Topup/Withdraw flow state
 - Exchange rate polling
 - User search state for tipping
 
-##### [NEW] `commonMain/com/runinga/feature/wallet/presentation/screen/WalletScreen.kt`
+##### [NEW] `commonMain/com/krietiva/feature/wallet/presentation/screen/WalletScreen.kt`
 - Balance card showing `Rc.{amount}` with fiat equivalent below
 - Quick actions: Topup, Withdraw, Tip, History
 - Recent transactions list (each showing Rc.{amount} with fiat)
 - Screenshot prevention on this screen (secure flag)
 - Wallet unlock status indicator
 
-##### [NEW] `commonMain/com/runinga/feature/wallet/presentation/screen/TopupScreen.kt`
+##### [NEW] `commonMain/com/krietiva/feature/wallet/presentation/screen/TopupScreen.kt`
 - Amount input in local fiat currency
 - Live conversion display as user types: "You'll receive Rc.{amount}"
 - Payment method selection (based on detected country):
@@ -659,7 +659,7 @@ backend/
 - Confirmation screen with exchange rate, fee breakdown, PIN/biometric verification
 - **First topup warning**: "After this topup, your wallet will be activated and your name/username will be permanently locked."
 
-##### [NEW] `commonMain/com/runinga/feature/wallet/presentation/screen/WithdrawScreen.kt`
+##### [NEW] `commonMain/com/krietiva/feature/wallet/presentation/screen/WithdrawScreen.kt`
 - Enter amount in local fiat currency → shows Rc.{equivalent} to deduct
 - Withdrawal method (based on country):
   - 🇰🇪 Kenya: M-Pesa
@@ -668,19 +668,19 @@ backend/
 - Processing time notice
 - PIN/biometric verification required
 
-##### [NEW] `commonMain/com/runinga/feature/wallet/presentation/screen/TransactionHistoryScreen.kt`
+##### [NEW] `commonMain/com/krietiva/feature/wallet/presentation/screen/TransactionHistoryScreen.kt`
 - Filterable by type (all, topups, withdrawals, tips, prizes, subscriptions, shop, ads)
 - Each transaction shows Rc.{amount} with fiat equivalent
 - Paginated with pull-to-refresh
 
-##### [NEW] `commonMain/com/runinga/feature/wallet/presentation/screen/TipScreen.kt`
+##### [NEW] `commonMain/com/krietiva/feature/wallet/presentation/screen/TipScreen.kt`
 - **Real-time user search** (search by username, display name)
 - Shows matching users with avatar, @username, full name
 - Enter amount in local fiat currency → real-time Rc.{amount} conversion as they type
 - **Confirmation dialog**: "You are about to tip @{username} ({Full Name}) Rc.{amount} (~{fiat equivalent}) [CANCEL] [TIP]"
 - PIN/biometric verification after confirm
 
-##### [NEW] `commonMain/com/runinga/feature/wallet/presentation/component/`
+##### [NEW] `commonMain/com/krietiva/feature/wallet/presentation/component/`
 - `BalanceCard.kt` — Animated balance display with glassmorphism, shows Rc.{amount} and fiat
 - `PaymentMethodCard.kt` — Payment provider selector
 - `TransactionItem.kt` — Single transaction row with Rc.{amount} + fiat
@@ -688,7 +688,7 @@ backend/
 - `UserSearchResult.kt` — Search result for tip recipient
 - `WalletUnlockWarning.kt` — Warning about identity lock on first wallet activation
 
-##### [NEW] `commonMain/com/runinga/feature/wallet/di/WalletModule.kt`
+##### [NEW] `commonMain/com/krietiva/feature/wallet/di/WalletModule.kt`
 
 #### 3B. [BACKEND] Wallet Module
 
@@ -748,7 +748,7 @@ backend/
 
 #### 4A. [MOBILE] Profile Feature
 
-##### [NEW] `commonMain/com/runinga/feature/profile/data/remote/ProfileApi.kt`
+##### [NEW] `commonMain/com/krietiva/feature/profile/data/remote/ProfileApi.kt`
 - GET `/users/{id}` — User profile (includes relationship status: none/admiring/admired_by/lovers)
 - PUT `/users/me` — Update profile (server rejects if wallet unlocked and name/username changed)
 - POST `/users/{id}/admire` — Follow (Admire)
@@ -764,7 +764,7 @@ backend/
 - PUT `/users/me/subscription-tiers` — Update tier config (for creators)
 - GET `/users/{id}/subscription-tiers` — Get user's available tiers (for subscribers)
 
-##### [NEW] `commonMain/com/runinga/feature/profile/domain/model/`
+##### [NEW] `commonMain/com/krietiva/feature/profile/domain/model/`
 - `UserProfile.kt` — Full profile with stats (admirers, admiring, lovers, contests won, Rc earned), accountType, isWalletUnlocked
 - `RelationshipStatus.kt` — enum: NONE, ADMIRING, ADMIRED_BY, LOVERS
 - `Milestone.kt` — id, title, description, requirement, reward (Rc.{amount} + fiat), isCompleted, completedByUser, progress
@@ -772,7 +772,7 @@ backend/
 - `SubscriptionTier.kt` — tier (TOP_FUN/REAL_FAN/TRUE_FAN/SUPER_FAN), krAmount, fiatEquivalent, benefits description, isEnabled
 - `UserSubscription.kt` — subscribedTo, tier, startDate, nextBillingDate
 
-##### [NEW] `commonMain/com/runinga/feature/profile/presentation/screen/ProfileScreen.kt`
+##### [NEW] `commonMain/com/krietiva/feature/profile/presentation/screen/ProfileScreen.kt`
 - Cover photo + avatar
 - Display name, username, bio, bio links
 - Account type badge (Creator/Business)
@@ -786,31 +786,31 @@ backend/
 - Tabs: Posts | Shorts | Collections | Contests | Shop
 - Locked content items show paywall with required tier
 
-##### [NEW] `commonMain/com/runinga/feature/profile/presentation/screen/EditProfileScreen.kt`
+##### [NEW] `commonMain/com/krietiva/feature/profile/presentation/screen/EditProfileScreen.kt`
 - Name fields: Editable if `!isWalletUnlocked`, read-only with lock icon if locked
 - Username field: Same lock behavior
 - Banner: "Name and username permanently locked for accountability and security" (if locked)
 - Pre-lock warning: "Your name and username will be permanently locked after your wallet is activated"
 - Avatar, cover photo, bio, bio links — always editable
 
-##### [NEW] `commonMain/com/runinga/feature/profile/presentation/screen/MilestonesScreen.kt`
+##### [NEW] `commonMain/com/krietiva/feature/profile/presentation/screen/MilestonesScreen.kt`
 - List of milestones with progress bars
 - Completed milestones with checkmark and who completed it first
 - Available milestones with progress indicators
 - Reward display: Rc.{amount} (~{fiat})
 
-##### [NEW] `commonMain/com/runinga/feature/profile/presentation/screen/SubscriptionTierSetupScreen.kt`
+##### [NEW] `commonMain/com/krietiva/feature/profile/presentation/screen/SubscriptionTierSetupScreen.kt`
 - For creators: Enable/disable tiers (1-4)
 - Set custom Rc amount per tier (input in fiat → live Rc conversion)
 - Write benefits description per tier
 - Preview how it looks to subscribers
 
-##### [NEW] `commonMain/com/runinga/feature/profile/presentation/screen/SubscribersListScreen.kt`
-##### [NEW] `commonMain/com/runinga/feature/profile/presentation/screen/AdmirersListScreen.kt`
-##### [NEW] `commonMain/com/runinga/feature/profile/presentation/screen/AdmiringListScreen.kt`
-##### [NEW] `commonMain/com/runinga/feature/profile/presentation/screen/LoversListScreen.kt`
+##### [NEW] `commonMain/com/krietiva/feature/profile/presentation/screen/SubscribersListScreen.kt`
+##### [NEW] `commonMain/com/krietiva/feature/profile/presentation/screen/AdmirersListScreen.kt`
+##### [NEW] `commonMain/com/krietiva/feature/profile/presentation/screen/AdmiringListScreen.kt`
+##### [NEW] `commonMain/com/krietiva/feature/profile/presentation/screen/LoversListScreen.kt`
 
-##### [NEW] `commonMain/com/runinga/feature/profile/presentation/component/`
+##### [NEW] `commonMain/com/krietiva/feature/profile/presentation/component/`
 - `RelationshipButton.kt` — Dynamic Admire/Unadmire/Unlove button with animated state changes
 - `SubscriptionTierCard.kt` — Tier display with amount (Rc.{amount} + fiat), benefits, subscribe button
 - `LockedContentOverlay.kt` — Paywall with tier info and subscribe CTA
@@ -848,25 +848,25 @@ backend/
 
 #### 5A. [MOBILE] Shorts Feature
 
-##### [NEW] `commonMain/com/runinga/feature/shorts/data/remote/ShortsApi.kt`
+##### [NEW] `commonMain/com/krietiva/feature/shorts/data/remote/ShortsApi.kt`
 - GET `/shorts/feed?tab={home|discover|admiring}&cursor={cursor}` — Paginated feed
 - POST `/shorts` — Create short (metadata after Cloudinary upload)
 - POST `/shorts/{id}/like`, DELETE `/shorts/{id}/like`
 - POST `/shorts/{id}/comment`
 - GET `/shorts/{id}/comments`
-- POST `/shorts/upload-signature` — Get Cloudinary upload signature (folder: `Runinga/shorts/video`)
+- POST `/shorts/upload-signature` — Get Cloudinary upload signature (folder: `Krietiva/shorts/video`)
 - POST `/shorts/{id}/tip` — Tip creator on a short (not available on locked shorts)
 - GET `/shorts/collections/{userId}` — Get user's collections
 - POST `/shorts/collections` — Create collection
 - PUT `/shorts/{id}/collection` — Move short to a collection
 
-##### [NEW] `commonMain/com/runinga/feature/shorts/domain/model/`
+##### [NEW] `commonMain/com/krietiva/feature/shorts/domain/model/`
 - `Short.kt` — id, creator, videoUrl, thumbnailUrl, caption, likes, comments, views, musicTrack, isLocked, requiredTier, contestId, collectionId, createdAt
 - `Comment.kt` — id, user, text, createdAt
 - `ShortCollection.kt` — id, userId, name, coverUrl, shortCount, createdAt, order
 - `MusicTrack.kt` — title, artist, uri (from device)
 
-##### [NEW] `commonMain/com/runinga/feature/shorts/presentation/screen/ShortsScreen.kt`
+##### [NEW] `commonMain/com/krietiva/feature/shorts/presentation/screen/ShortsScreen.kt`
 - **Full-screen 9:16 vertical pager** (swipe up/down)
 - Three sub-tabs at top: Home (contest submissions) | Discover (For You) | Admiring (Following)
 - Overlay: creator name, caption, like/comment/share/tip buttons
@@ -879,7 +879,7 @@ backend/
   - Only one video plays at a time (no audio bleed)
   - Background music from device plays ONLY with its associated short
 
-##### [NEW] `commonMain/com/runinga/feature/shorts/presentation/screen/CreateShortScreen.kt`
+##### [NEW] `commonMain/com/krietiva/feature/shorts/presentation/screen/CreateShortScreen.kt`
 - Video picker from gallery
 - Record via camera (expect/actual)
 - **Background music picker**: Browse device music library, attach to short
@@ -889,19 +889,19 @@ backend/
 - Collection selection: Standalone (Singles) or existing collection
 - Lock toggle: Set subscription tier required (for creators)
 - Upload progress with animated indicator
-- Upload to Cloudinary folder: `Runinga/shorts/video`
+- Upload to Cloudinary folder: `Krietiva/shorts/video`
 
-##### [NEW] `commonMain/com/runinga/feature/shorts/presentation/screen/CollectionScreen.kt`
+##### [NEW] `commonMain/com/krietiva/feature/shorts/presentation/screen/CollectionScreen.kt`
 - View shorts within a collection
 - Reorder shorts within collection
 - Edit collection name/cover
 
-##### [NEW] `commonMain/com/runinga/feature/shorts/presentation/screen/ManageCollectionsScreen.kt`
+##### [NEW] `commonMain/com/krietiva/feature/shorts/presentation/screen/ManageCollectionsScreen.kt`
 - List all collections (including auto "Singles")
 - Create new collection
 - Move shorts between collections
 
-##### [NEW] `commonMain/com/runinga/feature/shorts/presentation/component/`
+##### [NEW] `commonMain/com/krietiva/feature/shorts/presentation/component/`
 - `VideoPlayer.kt` — expect/actual (ExoPlayer Android / AVPlayer iOS)
   - **Must handle**: play, pause, stop, seek, volume
   - **Must release**: player when short scrolled off screen
@@ -913,14 +913,14 @@ backend/
 - `MusicTrackBadge.kt` — Currently playing music display on short
 - `LockedShortOverlay.kt` — Paywall for locked shorts
 
-##### [NEW] `androidMain/com/runinga/feature/shorts/VideoPlayerImpl.android.kt`
+##### [NEW] `androidMain/com/krietiva/feature/shorts/VideoPlayerImpl.android.kt`
 - ExoPlayer 2.19+ / Media3 with cache
 - OkHttp DataSource for Ktor compatibility
 - **Lifecycle-aware**: Release on dispose, pause on background
 - **Audio focus management**: Request audio focus, release on stop
 - Background music mixing via separate MediaPlayer instance
 
-##### [NEW] `iosMain/com/runinga/feature/shorts/VideoPlayerImpl.ios.kt`
+##### [NEW] `iosMain/com/krietiva/feature/shorts/VideoPlayerImpl.ios.kt`
 - AVPlayer with AVPlayerLayer
 - AVAudioSession management for background music
 
@@ -930,7 +930,7 @@ backend/
 ##### [NEW] `backend/src/modules/shorts/shorts.service.ts`
 - Feed algorithm (Discover: engagement-weighted, Admiring: chronological from followed users)
 - Cloudinary webhook: process video metadata (duration validation ≤ 3 min, resolution check)
-- Enforce Cloudinary folder: `Runinga/shorts/video` for videos, `Runinga/shorts/photo` for thumbnails
+- Enforce Cloudinary folder: `Krietiva/shorts/video` for videos, `Krietiva/shorts/photo` for thumbnails
 - Comment moderation hooks
 - View counting (debounced, Redis → PostgreSQL batch write)
 - **Locked content access**: Check subscriber tier before returning video URL
@@ -953,18 +953,18 @@ backend/
 
 #### 6A. [MOBILE] Feed Feature
 
-##### [NEW] `commonMain/com/runinga/feature/feed/data/remote/FeedApi.kt`
+##### [NEW] `commonMain/com/krietiva/feature/feed/data/remote/FeedApi.kt`
 - GET `/feed?cursor={cursor}` — Paginated feed
 - POST `/feed` — Create post (photo + text)
 - POST `/feed/{id}/like`, DELETE `/feed/{id}/like`
 - POST `/feed/{id}/comment`
 - POST `/feed/{id}/tip` — Tip on a post (not available on locked posts)
 
-##### [NEW] `commonMain/com/runinga/feature/feed/domain/model/`
+##### [NEW] `commonMain/com/krietiva/feature/feed/domain/model/`
 - `Post.kt` — id, creator, imageUrls (up to 10), caption, likes, comments, tipCount, isLocked, requiredTier, createdAt
 - `FeedComment.kt`
 
-##### [NEW] `commonMain/com/runinga/feature/feed/presentation/screen/FeedScreen.kt`
+##### [NEW] `commonMain/com/krietiva/feature/feed/presentation/screen/FeedScreen.kt`
 - Scrollable feed of photo + text posts
 - Like animation (double-tap heart)
 - **Tip button** on each unlocked post
@@ -972,13 +972,13 @@ backend/
 - Comments bottom sheet
 - Lazy loading with pagination
 
-##### [NEW] `commonMain/com/runinga/feature/feed/presentation/screen/CreatePostScreen.kt`
+##### [NEW] `commonMain/com/krietiva/feature/feed/presentation/screen/CreatePostScreen.kt`
 - Photo picker (multi-select up to 10)
 - Caption editor
 - Lock toggle: Set subscription tier required (for creators)
-- Upload to Cloudinary folder: `Runinga/feed/photo`
+- Upload to Cloudinary folder: `Krietiva/feed/photo`
 
-##### [NEW] `commonMain/com/runinga/feature/feed/presentation/component/`
+##### [NEW] `commonMain/com/krietiva/feature/feed/presentation/component/`
 - `PostCard.kt` — Avatar, name, photo carousel, caption, like/comment/tip row (tip hidden on locked)
 - `PhotoCarousel.kt` — Swipeable photo pager with dots
 - `LikeAnimation.kt` — Heart burst animation on double-tap
@@ -990,7 +990,7 @@ backend/
 ##### [NEW] `backend/src/modules/feed/feed.routes.ts`
 ##### [NEW] `backend/src/modules/feed/feed.service.ts`
 - CRUD for posts
-- Enforce Cloudinary folder: `Runinga/feed/photo`
+- Enforce Cloudinary folder: `Krietiva/feed/photo`
 - Locked content access check (subscriber tier validation)
 - Tip routing to wallet service (no tip on locked content)
 
@@ -998,14 +998,14 @@ backend/
 
 ### Phase 7: Contests Module ⭐ (MVP CORE)
 
-> **The heart of Runinga.** Result-based marketing engine. Supports PHOTO and VIDEO contests. 15% platform fee. All entries linked to parent contest permanently.
+> **The heart of Krietiva.** Result-based marketing engine. Supports PHOTO and VIDEO contests. 15% platform fee. All entries linked to parent contest permanently.
 
 #### Contest Flow
 
 ```mermaid
 sequenceDiagram
     participant Brand as Brand/Creator
-    participant App as Runinga App
+    participant App as Krietiva App
     participant Server as Railway Backend
     participant Wallet as Wallet Service
 
@@ -1037,7 +1037,7 @@ sequenceDiagram
 
 #### 7A. [MOBILE] Contests Feature
 
-##### [NEW] `commonMain/com/runinga/feature/contests/data/remote/ContestApi.kt`
+##### [NEW] `commonMain/com/krietiva/feature/contests/data/remote/ContestApi.kt`
 - POST `/contests` — Create contest
 - GET `/contests?status={active|completed|upcoming}&cursor={cursor}` — List contests
 - GET `/contests/{id}` — Contest details (ALWAYS includes ALL submissions, active or ended)
@@ -1049,7 +1049,7 @@ sequenceDiagram
 - GET `/contests/my-contests` — Created contests
 - GET `/contests/my-entries` — Participated contests
 
-##### [NEW] `commonMain/com/runinga/feature/contests/domain/model/`
+##### [NEW] `commonMain/com/krietiva/feature/contests/domain/model/`
 - `Contest.kt`:
   ```kotlin
   data class Contest(
@@ -1086,7 +1086,7 @@ sequenceDiagram
 - `ContestSubmission.kt` — id, participant, mediaUrl (photo or video), mediaType, proofScreenshots, actionCompletionStatus, votes, rank, submittedAt, **parentContestId** (always linked)
 - `ContestWinner.kt` — participant, rank, prizeAmount (Rc.{amount} + fiat)
 
-##### [NEW] `commonMain/com/runinga/feature/contests/domain/usecase/`
+##### [NEW] `commonMain/com/krietiva/feature/contests/domain/usecase/`
 - `CreateContestUseCase.kt` — Validate contest, calculate 15% platform fee, verify creator balance for escrow + fee
 - `JoinContestUseCase.kt` — Check eligibility, enrollment
 - `SubmitEntryUseCase.kt` — Upload photo/video proof, link to parent contest
@@ -1094,20 +1094,20 @@ sequenceDiagram
 - `GetAllSubmissionsUseCase.kt` — Get all submissions for a contest (active or ended)
 - `GetLeaderboardUseCase.kt`
 
-##### [NEW] `commonMain/com/runinga/feature/contests/presentation/viewmodel/`
+##### [NEW] `commonMain/com/krietiva/feature/contests/presentation/viewmodel/`
 - `ContestFeedViewModel.kt` — Feed state, filtering, pagination
 - `ContestDetailViewModel.kt` — Single contest state, join/submit actions, ALL submissions
 - `CreateContestViewModel.kt` — Multi-step contest creation form state
 - `ContestSubmissionViewModel.kt`
 
-##### [NEW] `commonMain/com/runinga/feature/contests/presentation/screen/ContestFeedScreen.kt`
+##### [NEW] `commonMain/com/krietiva/feature/contests/presentation/screen/ContestFeedScreen.kt`
 - Full-screen 9:16 feed of contest submission videos/photos
 - Contest info overlay (prize in Rc.{amount} + fiat, deadline, actions required)
 - "Join Contest" CTA
 - **No tip button** on contest entries
 - Filter tabs: Active | Trending | Ending Soon | My Entries
 
-##### [NEW] `commonMain/com/runinga/feature/contests/presentation/screen/ContestDetailScreen.kt`
+##### [NEW] `commonMain/com/krietiva/feature/contests/presentation/screen/ContestDetailScreen.kt`
 - Contest cover media (video/image)
 - Title, description, creator info
 - Contest type badge (PHOTO / VIDEO)
@@ -1122,7 +1122,7 @@ sequenceDiagram
 - **ALL submissions gallery** — always visible whether contest is active or ended
 - Leaderboard preview
 
-##### [NEW] `commonMain/com/runinga/feature/contests/presentation/screen/CreateContestScreen.kt`
+##### [NEW] `commonMain/com/krietiva/feature/contests/presentation/screen/CreateContestScreen.kt`
 - **Multi-step wizard**:
   1. **Basics**: Title, description, category, media type (photo/video/both), cover media
   2. **Actions**: Add required actions (YouTube subscribe, Spotify follow, etc.) with target URLs
@@ -1130,28 +1130,28 @@ sequenceDiagram
   4. **Rules**: Deadline, judging criteria, additional rules
   5. **Review & Pay**: Full summary with fee breakdown, escrow confirmation from wallet, publish
 
-##### [NEW] `commonMain/com/runinga/feature/contests/presentation/screen/SubmitEntryScreen.kt`
+##### [NEW] `commonMain/com/krietiva/feature/contests/presentation/screen/SubmitEntryScreen.kt`
 - Action completion checklist (mark each done, optional proof screenshots)
-- **Photo upload** (for photo contests) → Cloudinary `Runinga/contests/photo`
-- **Video upload** (for video contests) → Cloudinary `Runinga/contests/video`
+- **Photo upload** (for photo contests) → Cloudinary `Krietiva/contests/photo`
+- **Video upload** (for video contests) → Cloudinary `Krietiva/contests/video`
 - Submit button — entry permanently linked to parent contest
 
-##### [NEW] `commonMain/com/runinga/feature/contests/presentation/screen/ContestLeaderboardScreen.kt`
+##### [NEW] `commonMain/com/krietiva/feature/contests/presentation/screen/ContestLeaderboardScreen.kt`
 - Ranked submissions
 - Vote button (if community voting)
 - Prize distribution preview (Rc.{amount} + fiat per rank)
 
-##### [NEW] `commonMain/com/runinga/feature/contests/presentation/screen/ContestWinnersScreen.kt`
+##### [NEW] `commonMain/com/krietiva/feature/contests/presentation/screen/ContestWinnersScreen.kt`
 - Podium-style winner display with animated reveal
 - Prize amounts credited (Rc.{amount} + fiat)
 
-##### [NEW] `commonMain/com/runinga/feature/contests/presentation/screen/ContestSubmissionsScreen.kt`
+##### [NEW] `commonMain/com/krietiva/feature/contests/presentation/screen/ContestSubmissionsScreen.kt`
 - Full gallery of ALL submissions for a contest
 - Available for both active and completed contests
 - Grid view (photos) or scroll view (videos)
 - Each submission linked to its parent contest
 
-##### [NEW] `commonMain/com/runinga/feature/contests/presentation/component/`
+##### [NEW] `commonMain/com/krietiva/feature/contests/presentation/component/`
 - `ContestCard.kt` — Compact contest card with contest type badge, prize in Rc.{amount} + fiat
 - `ContestOverlay.kt` — Full-screen overlay on submission entries (no tip button)
 - `PrizePoolBadge.kt` — Animated Rc prize display (Rc.{amount} + fiat)
@@ -1162,7 +1162,7 @@ sequenceDiagram
 - `ContestTypeBadge.kt` — PHOTO / VIDEO badge
 - `PlatformFeeSummary.kt` — Fee breakdown component
 
-##### [NEW] `commonMain/com/runinga/feature/contests/di/ContestModule.kt`
+##### [NEW] `commonMain/com/krietiva/feature/contests/di/ContestModule.kt`
 
 #### 7B. [BACKEND] Contests Module
 
@@ -1172,7 +1172,7 @@ sequenceDiagram
 - **Create contest**: Validate → Calculate 15% fee → Escrow (prize + fee) from creator's wallet (atomic) → Create contest record
 - **Join contest**: Eligibility check (not creator, not already joined, contest active)
 - **Submit entry**: Store submission with proof, **always link submission to parent contest via `contest_id` foreign key**, queue action verification
-  - Enforce Cloudinary folder: `Runinga/contests/photo` or `Runinga/contests/video` based on media type
+  - Enforce Cloudinary folder: `Krietiva/contests/photo` or `Krietiva/contests/video` based on media type
 - **Get submissions**: Always return ALL submissions for a contest regardless of status (active, judging, completed)
 - **Judging**: When deadline hits, BullMQ job triggers:
   - CREATOR_PICKS: Notify creator to select winners
@@ -1192,21 +1192,21 @@ sequenceDiagram
 
 #### 8A. [MOBILE] Shop Feature
 
-##### [NEW] `commonMain/com/runinga/feature/shop/data/remote/ShopApi.kt`
+##### [NEW] `commonMain/com/krietiva/feature/shop/data/remote/ShopApi.kt`
 - GET `/shop/products?category={cat}&cursor={cursor}`
 - GET `/shop/products/{id}`
 - POST `/shop/products` — List a product (seller)
 - PUT `/shop/products/{id}`
 - DELETE `/shop/products/{id}`
 
-##### [NEW] `commonMain/com/runinga/feature/shop/domain/model/`
+##### [NEW] `commonMain/com/krietiva/feature/shop/domain/model/`
 - `Product.kt` — id, seller, title, description, imageUrls, priceKr, priceFiat, category, whatsappNumber, createdAt
 
-##### [NEW] `commonMain/com/runinga/feature/shop/presentation/screen/ShopScreen.kt`
+##### [NEW] `commonMain/com/krietiva/feature/shop/presentation/screen/ShopScreen.kt`
 - Grid/List of products with search and category filters
 - Product cards with image, price: `Rc.50 (~KES 85)`, seller
 
-##### [NEW] `commonMain/com/runinga/feature/shop/presentation/screen/ProductDetailScreen.kt`
+##### [NEW] `commonMain/com/krietiva/feature/shop/presentation/screen/ProductDetailScreen.kt`
 - Product images carousel
 - Price: `Rc.50 (~KES 85)`
 - Seller info
@@ -1217,16 +1217,16 @@ sequenceDiagram
   [Product Name] - Rc.50 (~KES 85)
   ```
 
-##### [NEW] `commonMain/com/runinga/feature/shop/presentation/screen/CreateListingScreen.kt`
+##### [NEW] `commonMain/com/krietiva/feature/shop/presentation/screen/CreateListingScreen.kt`
 - Product creation form for sellers
 - Price input in fiat → live Rc.{amount} conversion
-- Upload to Cloudinary folder: `Runinga/shop/photo`
+- Upload to Cloudinary folder: `Krietiva/shop/photo`
 
 #### 8B. [BACKEND] Shop Module
 
 ##### [NEW] `backend/src/modules/shop/shop.routes.ts`
 ##### [NEW] `backend/src/modules/shop/shop.service.ts`
-- Enforce Cloudinary folder: `Runinga/shop/photo`
+- Enforce Cloudinary folder: `Krietiva/shop/photo`
 
 ---
 
@@ -1234,7 +1234,7 @@ sequenceDiagram
 
 #### 9A. [MOBILE] Analytics Feature
 
-##### [NEW] `commonMain/com/runinga/feature/analytics/presentation/screen/AnalyticsScreen.kt`
+##### [NEW] `commonMain/com/krietiva/feature/analytics/presentation/screen/AnalyticsScreen.kt`
 - Engagement metrics: views, likes, admirers growth
 - Contest performance: participation rate, completion rate
 - Earnings breakdown: tips (Rc.{amount}), contest prizes (Rc.{amount}), subscription revenue (Rc.{amount}), ad revenue
@@ -1243,7 +1243,7 @@ sequenceDiagram
 
 #### 9B. [MOBILE] Ads Feature
 
-##### [NEW] `commonMain/com/runinga/feature/ads/presentation/component/`
+##### [NEW] `commonMain/com/krietiva/feature/ads/presentation/component/`
 - `NativeAdBanner.kt` — In-feed native ad
 - `InterstitialAd.kt` — Between content transitions
 - `RewardedAd.kt` — Watch ad for Rc reward
@@ -1279,7 +1279,7 @@ sequenceDiagram
 #### Chat Module (WhatsApp-like)
 - Socket.io real-time messaging
 - End-to-end encryption (Signal Protocol via libsignal)
-- Media sharing (photos → `Runinga/chat/photo`, videos → `Runinga/chat/video`, voice notes → `Runinga/chat/audio`)
+- Media sharing (photos → `Krietiva/chat/photo`, videos → `Krietiva/chat/video`, voice notes → `Krietiva/chat/audio`)
 - **1-on-1 chats**: Tipping + Tip requests enabled
 - **Group chats**:
   - NO tipping

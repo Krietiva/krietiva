@@ -1,15 +1,15 @@
-﻿# Native Ads Creation & Display Flow in Runinga
+# Native Ads Creation & Display Flow in Krietiva
 
 ## Overview
 
-Runinga has a **Sponsored Content System** that allows creators and businesses to promote their existing content (Shorts, Drips/Posts) as native ads across the platform. This is different from traditional banner ads - the content looks like regular posts but is marked as "Sponsored".
+Krietiva has a **Sponsored Content System** that allows creators and businesses to promote their existing content (Shorts, Drips/Posts) as native ads across the platform. This is different from traditional banner ads - the content looks like regular posts but is marked as "Sponsored".
 
 ---
 
 ## 🎯 How Native Ads Work
 
 ### Concept
-Native ads in Runinga are **existing user content** (Shorts or Posts) that businesses/creators pay to promote. They appear seamlessly in feeds with a "Sponsored" badge.
+Native ads in Krietiva are **existing user content** (Shorts or Posts) that businesses/creators pay to promote. They appear seamlessly in feeds with a "Sponsored" badge.
 
 **Example:**
 - A creator posts a Short about a new restaurant
@@ -60,7 +60,7 @@ Native ads in Runinga are **existing user content** (Shorts or Posts) that busin
 
 ### Flow 2: Business Self-Serve Campaigns (IMPLEMENTED)
 
-#### Step 1: Navigate to Runinga Ads Manager
+#### Step 1: Navigate to Krietiva Ads Manager
 ```
 User clicks "Learn More" on dummy ad in Drips
    ↓
@@ -344,7 +344,7 @@ Similar to Shorts, but for contest submissions:
    ↓
 3. Clicks "Learn More"
    ↓
-4. Opens Runinga Ads Manager
+4. Opens Krietiva Ads Manager
    ↓
 5. Explores 3 tabs:
    - Display Ads (banner/native ads)
@@ -570,7 +570,7 @@ fun SponsoredLabel(modifier: Modifier = Modifier) {
 - ✅ Budget escrow system
 
 ### Frontend
-- ✅ Runinga Ads Manager screen
+- ✅ Krietiva Ads Manager screen
 - ✅ Create Campaign screen
 - ✅ Sponsored badge component
 - ✅ Sponsored label component

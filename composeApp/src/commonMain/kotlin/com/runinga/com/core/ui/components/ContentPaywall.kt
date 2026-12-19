@@ -55,7 +55,7 @@ fun ContentPaywall(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(RuningaColors.Scrim)
+                .background(KrietivaColors.Scrim)
         )
 
         // Paywall card
@@ -63,7 +63,7 @@ fun ContentPaywall(
             modifier = Modifier
                 .padding(32.dp)
                 .background(
-                    color = RuningaColors.SurfaceVariant.copy(alpha = 0.95f),
+                    color = KrietivaColors.SurfaceVariant.copy(alpha = 0.95f),
                     shape = RoundedCornerShape(20.dp)
                 )
                 .padding(24.dp),
@@ -73,7 +73,7 @@ fun ContentPaywall(
             Icon(
                 painter = painterResource(Res.drawable.ic_lock),
                 contentDescription = "Locked",
-                tint = RuningaColors.KrGold,
+                tint = KrietivaColors.KrGold,
                 modifier = Modifier.size(40.dp)
             )
 
@@ -97,7 +97,7 @@ fun ContentPaywall(
                 text = "${KrCurrencyFormatter.formatKr(tierAmountKr)}/month",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = RuningaColors.KrGold
+                color = KrietivaColors.KrGold
             )
             Text(
                 text = "(~${KrCurrencyFormatter.formatFiat(tierAmountFiat, currencyCode)}/month)",
@@ -112,7 +112,7 @@ fun ContentPaywall(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = RuningaColors.Primary
+                    containerColor = KrietivaColors.Primary
                 )
             ) {
                 Text(

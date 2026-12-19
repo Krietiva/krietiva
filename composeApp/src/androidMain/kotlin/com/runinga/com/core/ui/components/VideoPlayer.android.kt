@@ -1,4 +1,4 @@
-﻿package com.runinga.com.core.ui.components
+package com.runinga.com.core.ui.components
 
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -132,7 +132,7 @@ actual fun VideoPlayer(
                     .background(Color.Black.copy(alpha = 0.3f)),
                 contentAlignment = Alignment.Center
             ) {
-                CircularProgressIndicator(color = RuningaColors.Primary)
+                CircularProgressIndicator(color = KrietivaColors.Primary)
             }
         }
         

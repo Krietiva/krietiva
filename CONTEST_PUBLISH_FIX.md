@@ -1,4 +1,4 @@
-﻿# Contest Publish Button Fix
+# Contest Publish Button Fix
 
 ## Problem
 When clicking the "Publish Contest" button, it showed "Something went wrong. Please try again." error. The contest was not being created.
@@ -10,7 +10,7 @@ When clicking the "Publish Contest" button, it showed "Something went wrong. Ple
 Added `@kotlinx.serialization.SerialName` annotation to properly map the backend's snake_case response to frontend's camelCase property.
 
 ### Changed File
-- `composeApp/src/commonMain/kotlin/com/runinga/feature/contests/data/remote/dto/ContestsDtos.kt`
+- `composeApp/src/commonMain/kotlin/com/krietiva/feature/contests/data/remote/dto/ContestsDtos.kt`
 
 ### Change Made
 ```kotlin

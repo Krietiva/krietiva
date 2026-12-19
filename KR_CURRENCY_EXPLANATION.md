@@ -1,8 +1,8 @@
-﻿# Rc Currency - Complete Explanation
+# Rc Currency - Complete Explanation
 
 ## What is Rc?
 
-**Rc** (pronounced "Runinga") is the in-app virtual currency used throughout the Runinga platform. It serves as the unified medium of exchange for all transactions within the ecosystem.
+**Rc** (pronounced "Krietiva") is the in-app virtual currency used throughout the Krietiva platform. It serves as the unified medium of exchange for all transactions within the ecosystem.
 
 ## Display Format
 

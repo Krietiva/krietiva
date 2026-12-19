@@ -1,13 +1,13 @@
 package com.runinga.feature.shorts.data.local
 
-import com.runinga.db.RuningaDatabase
+import com.runinga.db.KrietivaDatabase
 import com.runinga.feature.shorts.domain.model.Short
 import com.runinga.feature.shorts.domain.model.ShortCreator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
 
-class ShortLocalDataSource(private val database: RuningaDatabase) {
+class ShortLocalDataSource(private val database: KrietivaDatabase) {
     
     private val queries = database.shortQueries
     

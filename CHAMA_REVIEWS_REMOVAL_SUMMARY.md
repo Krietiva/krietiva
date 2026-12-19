@@ -1,4 +1,4 @@
-﻿# CHAMA & SHOP REVIEWS/WISHLISTS REMOVAL - SUMMARY
+# CHAMA & SHOP REVIEWS/WISHLISTS REMOVAL - SUMMARY
 
 **Date**: November 5, 2026  
 **Status**: ✅ READY TO EXECUTE  
@@ -73,7 +73,7 @@
 
 **Usage**:
 ```powershell
-cd c:\Users\ADMIN\Runinga
+cd c:\Users\ADMIN\Krietiva
 .\scripts\remove-chama-and-reviews.ps1
 ```
 
@@ -104,7 +104,7 @@ npx prisma migrate dev --name remove_chama_and_reviews
 
 1. **Run cleanup script**:
    ```powershell
-   cd c:\Users\ADMIN\Runinga
+   cd c:\Users\ADMIN\Krietiva
    .\scripts\remove-chama-and-reviews.ps1
    ```
 
@@ -177,7 +177,7 @@ backend/src/services/compliance/chamaPatternDetection.service.ts
 
 ### Frontend (~30 files)
 ```
-composeApp/src/commonMain/kotlin/com/runinga/feature/chama/
+composeApp/src/commonMain/kotlin/com/krietiva/feature/chama/
 └── (entire directory with all subdirectories)
 ```
 
@@ -406,7 +406,7 @@ All scripts are ready. Execute when ready:
 
 ```powershell
 # 1. Run cleanup script
-cd c:\Users\ADMIN\Runinga
+cd c:\Users\ADMIN\Krietiva
 .\scripts\remove-chama-and-reviews.ps1
 
 # 2. Follow on-screen instructions

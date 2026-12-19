@@ -3,7 +3,7 @@ package com.runinga.feature.profile.data.local
 import com.runinga.com.core.security.DatabaseEncryption
 import com.runinga.com.core.security.DataIntegrityChecker
 import com.runinga.com.core.security.InputValidator
-import com.runinga.db.RuningaDatabase
+import com.runinga.db.KrietivaDatabase
 import com.runinga.feature.profile.domain.model.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -13,7 +13,7 @@ import kotlinx.coroutines.withContext
  * Secure wrapper for ProfileLocalDataSource with encryption and validation
  */
 class SecureProfileLocalDataSource(
-    private val database: RuningaDatabase,
+    private val database: KrietivaDatabase,
     private val encryption: DatabaseEncryption,
     private val integrityChecker: DataIntegrityChecker
 ) {

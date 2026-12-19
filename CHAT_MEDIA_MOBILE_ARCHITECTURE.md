@@ -1,4 +1,4 @@
-﻿# Chat Media Upload - Mobile Architecture
+# Chat Media Upload - Mobile Architecture
 
 ## 🏗️ Complete Architecture
 
@@ -103,13 +103,13 @@
 │  • Returns secure URLs                                          │
 │                                                                  │
 │  Folders:                                                       │
-│  ├── Runinga/Chats/Direct/Images/                               │
-│  ├── Runinga/Chats/Direct/Videos/                               │
-│  ├── Runinga/Chats/Group/Images/                                │
-│  ├── Runinga/Chats/Group/Videos/                                │
-│  ├── Runinga/Chats/Chama/Images/                                │
-│  ├── Runinga/Chats/Chama/Videos/                                │
-│  └── Runinga/Chats/GroupAvatar/Images/                          │
+│  ├── Krietiva/Chats/Direct/Images/                               │
+│  ├── Krietiva/Chats/Direct/Videos/                               │
+│  ├── Krietiva/Chats/Group/Images/                                │
+│  ├── Krietiva/Chats/Group/Videos/                                │
+│  ├── Krietiva/Chats/Chama/Images/                                │
+│  ├── Krietiva/Chats/Chama/Videos/                                │
+│  └── Krietiva/Chats/GroupAvatar/Images/                          │
 │                                                                  │
 └─────────────────────────────────────────────────────────────────┘
 ```

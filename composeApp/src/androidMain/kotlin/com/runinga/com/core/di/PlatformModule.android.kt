@@ -1,4 +1,4 @@
-﻿package com.runinga.com.core.di
+package com.runinga.com.core.di
 
 import com.runinga.com.core.location.LocationProvider
 import com.runinga.com.core.oauth.AndroidOAuthBrowser
@@ -13,7 +13,7 @@ import com.runinga.com.core.security.AndroidBiometricAuthenticator
 import com.runinga.com.core.security.SecureKeyStorage
 import com.runinga.com.core.security.AndroidSecureKeyStorage
 import com.runinga.com.security.DeviceSecurityChecker
-import com.runinga.db.RuningaDatabase
+import com.runinga.db.KrietivaDatabase
 import app.cash.sqldelight.driver.android.AndroidSqliteDriver
 import android.content.Context
 import org.koin.android.ext.koin.androidContext
@@ -22,12 +22,12 @@ import org.koin.dsl.module
 
 actual fun platformModule(): Module = module {
     // SQLDelight Database
-    single<RuningaDatabase> { 
-        RuningaDatabase(
+    single<KrietivaDatabase> { 
+        KrietivaDatabase(
             driver = AndroidSqliteDriver(
-                schema = RuningaDatabase.Schema,
+                schema = KrietivaDatabase.Schema,
                 context = androidContext(),
-                name = "runinga.db"
+                name = "krietiva.db"
             )
         )
     }

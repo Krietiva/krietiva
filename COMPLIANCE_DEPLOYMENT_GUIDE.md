@@ -1,4 +1,4 @@
-﻿# Wallet Compliance Restructuring - Deployment Guide
+# Wallet Compliance Restructuring - Deployment Guide
 
 ## 🚀 Quick Start
 
@@ -138,7 +138,7 @@ Expected response:
 ```json
 {
   "status": "ok",
-  "service": "runinga-api",
+  "service": "krietiva-api",
   "version": "1.0.0"
 }
 ```

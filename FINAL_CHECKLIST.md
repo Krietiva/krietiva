@@ -1,4 +1,4 @@
-﻿# ✅ FINAL CHECKLIST - Ready to Debug
+# ✅ FINAL CHECKLIST - Ready to Debug
 
 ## Backend Status: ✅ COMPLETE
 - [x] TypeScript errors fixed
@@ -18,7 +18,7 @@
 
 ### 1. Build Mobile App (2 minutes)
 ```bash
-cd c:\Users\ADMIN\Runinga
+cd c:\Users\ADMIN\Krietiva
 ./gradlew :composeApp:installDebug
 ```
 

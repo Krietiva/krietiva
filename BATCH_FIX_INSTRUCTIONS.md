@@ -1,4 +1,4 @@
-﻿# ALL COMPILATION FIXES - APPLY MANUALLY
+# ALL COMPILATION FIXES - APPLY MANUALLY
 
 ## Summary of What Was Fixed
 ✅ Kermit dependency added to build.gradle.kts
@@ -91,8 +91,8 @@ Run: `chmod +x fix_errors.sh && ./fix_errors.sh`
 **Scope**: All ViewModels
 
 ### Find/Replace 2:
-**Find**: `package com.runinga.feature`
-**Replace**: `package com.runinga.feature\n\nimport androidx.compose.material.icons.Icons\nimport androidx.compose.material.icons.filled.*`
+**Find**: `package com.krietiva.feature`
+**Replace**: `package com.krietiva.feature\n\nimport androidx.compose.material.icons.Icons\nimport androidx.compose.material.icons.filled.*`
 **Scope**: All Screen files
 
 ## Test After Fixes

@@ -1,4 +1,4 @@
-﻿# BRAND MARKETPLACE IMPLEMENTATION GUIDE
+# BRAND MARKETPLACE IMPLEMENTATION GUIDE
 ## Unified Influencer Marketing & Contest Sales Engine
 
 ---
@@ -617,9 +617,9 @@ npm run test
 - Sample Conversion: See `examples/sample-conversion.json`
 
 ### Contact
-- Technical Support: dev@runinga.com
-- Legal Questions: legal@runinga.com
-- Business Inquiries: business@runinga.com
+- Technical Support: dev@krietiva.com
+- Legal Questions: legal@krietiva.com
+- Business Inquiries: business@krietiva.com
 
 ---
 

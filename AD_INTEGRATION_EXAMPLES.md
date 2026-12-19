@@ -1,9 +1,9 @@
-﻿# Ad Integration Examples - Copy & Paste Ready
+# Ad Integration Examples - Copy & Paste Ready
 
 ## Import Statement (Add to all screens)
 
 ```kotlin
-import com.runinga.feature.ads.presentation.*
+import com.krietiva.feature.ads.presentation.*
 ```
 
 ---
@@ -446,4 +446,4 @@ For each tab integration:
 
 - **Documentation**: See COMPREHENSIVE_AD_SYSTEM.md
 - **Deployment**: See RAILWAY_DEPLOYMENT_GUIDE.md
-- **Support**: dev@runinga.com
+- **Support**: dev@krietiva.com

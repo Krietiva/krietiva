@@ -1,6 +1,6 @@
-﻿# Runinga (Rc) Economic Tokenomics Framework
+# Krietiva (Rc) Economic Tokenomics Framework
 
-You have officially defined a highly secure, anti-money laundering economic tokenomics ecosystem. By heavily taxing tips (15%) and Top-ups (4.5%), you effectively block bad actors from using Runinga as a cheap Western Union / Remittance alternative, ensuring all capital velocity operates strictly inside your Creator engagement loops.
+You have officially defined a highly secure, anti-money laundering economic tokenomics ecosystem. By heavily taxing tips (15%) and Top-ups (4.5%), you effectively block bad actors from using Krietiva as a cheap Western Union / Remittance alternative, ensuring all capital velocity operates strictly inside your Creator engagement loops.
 
 ## The Financial Peg
 *   **Base Value**: `100 Rc = 1.00 USD` (Therefore `1 Rc = 0.01 USD`).

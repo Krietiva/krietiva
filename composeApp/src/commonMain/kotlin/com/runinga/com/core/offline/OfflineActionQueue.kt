@@ -1,6 +1,6 @@
 package com.runinga.com.core.offline
 
-import com.runinga.db.RuningaDatabase
+import com.runinga.db.KrietivaDatabase
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -40,7 +40,7 @@ enum class ActionStatus {
 
 @OptIn(ExperimentalUuidApi::class)
 class OfflineActionQueue(
-    private val database: RuningaDatabase,
+    private val database: KrietivaDatabase,
     private val scope: CoroutineScope,
     private val offlineModeGuard: OfflineModeGuard
 ) {

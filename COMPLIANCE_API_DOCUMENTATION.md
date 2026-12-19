@@ -1,4 +1,4 @@
-﻿# Wallet Compliance API Documentation
+# Wallet Compliance API Documentation
 
 ## Overview
 
@@ -546,6 +546,6 @@ All transactions must include valid context:
 ## Support
 
 For API support or compliance questions:
-- Email: compliance@runinga.com
-- Documentation: https://docs.runinga.com/compliance
-- Status: https://status.runinga.com
+- Email: compliance@krietiva.com
+- Documentation: https://docs.krietiva.com/compliance
+- Status: https://status.krietiva.com

@@ -46,9 +46,9 @@ fun LoadingIndicator(
     container {
         CircularProgressIndicator(
             modifier = Modifier.size(48.dp).rotate(rotation),
-            color = RuningaColors.Primary,
+            color = KrietivaColors.Primary,
             strokeWidth = 3.dp,
-            trackColor = RuningaColors.PrimaryContainer
+            trackColor = KrietivaColors.PrimaryContainer
         )
     }
 }

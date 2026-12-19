@@ -1,8 +1,8 @@
-﻿# Live Streaming - Complete Feature Summary
+# Live Streaming - Complete Feature Summary
 
 ## 🎉 What's Been Implemented
 
-Your Runinga app now has a **fully functional live streaming system** with 4 types of live streams and complete camera controls!
+Your Krietiva app now has a **fully functional live streaming system** with 4 types of live streams and complete camera controls!
 
 ---
 

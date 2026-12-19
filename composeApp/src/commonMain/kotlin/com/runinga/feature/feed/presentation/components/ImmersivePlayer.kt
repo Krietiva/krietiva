@@ -147,14 +147,14 @@ fun ImmersivePlayer(
                             .align(Alignment.BottomEnd)
                             .clickable(onClick = onAdmire),
                         shape = CircleShape,
-                        color = if (content.isAdmiring) RuningaColors.Primary else Color.White
+                        color = if (content.isAdmiring) KrietivaColors.Primary else Color.White
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Text(
                                 if (content.isAdmiring) "❤" else "+",
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = if (content.isAdmiring) Color.White else RuningaColors.Primary
+                                color = if (content.isAdmiring) Color.White else KrietivaColors.Primary
                             )
                         }
                     }

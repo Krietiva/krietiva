@@ -1,4 +1,4 @@
-﻿# Enterprise Contest Ecosystem Overhaul
+# Enterprise Contest Ecosystem Overhaul
 
 You are building an entirely gamified marketing ecosystem. This architecture shifts Contests from simple galleries into a massive engine driving user growth, brand conversions, and FOMO urgency.
 
@@ -53,4 +53,4 @@ Brands can construct requirements out of 8 templates natively mapping social hoo
 > [!TIP]
 > **The Best Gamification Path**
 > **Remove voting fees entirely**. Voting must be 100% free and frictionless. This is how you drive "FOMO" and algorithmic virality. If people have to pay to swipe, nobody will swipe. 
-> **How you monetize:** The Brands/Creators pay the Platform. When a brand creates a $10,000 contest, Runinga takes 15% ($1,500) upfront. The brand gets 100,000 real TikTok followers for free because voting is frictionless. This protects you entirely from Casino laws because users are never risking their own money natively!
+> **How you monetize:** The Brands/Creators pay the Platform. When a brand creates a $10,000 contest, Krietiva takes 15% ($1,500) upfront. The brand gets 100,000 real TikTok followers for free because voting is frictionless. This protects you entirely from Casino laws because users are never risking their own money natively!

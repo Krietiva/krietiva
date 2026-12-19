@@ -1,4 +1,4 @@
-﻿# RUNINGA - DEVELOPER QUICK REFERENCE
+# RUNINGA - DEVELOPER QUICK REFERENCE
 
 ## 🚀 Quick Start
 
@@ -25,7 +25,7 @@ open iosApp/iosApp.xcodeproj
 ## 📁 Project Structure
 
 ```
-Runinga/
+Krietiva/
 ├── backend/                    # Node.js + Express + Prisma
 │   ├── src/
 │   │   ├── modules/           # Feature modules
@@ -430,7 +430,7 @@ git push railway main
 
 - **Documentation**: See `/docs` folder
 - **Issues**: GitHub Issues
-- **Team**: Slack #runinga-dev
+- **Team**: Slack #krietiva-dev
 
 ---
 

@@ -1,10 +1,10 @@
-﻿# Logout Testing Guide
+# Logout Testing Guide
 
 ## Quick Test Steps
 
 ### Test 1: Basic Logout & Login with Different Users
 
-1. **Login as User A (admin@runinga.com)**
+1. **Login as User A (admin@krietiva.com)**
    - Navigate to Profile
    - Verify you see admin user details
    - Note the username, email, and Rc balance
@@ -105,7 +105,7 @@ Check if cache is properly cleared by looking at logs:
 ## Test Users
 
 ### Admin User (from script)
-- Email: admin@runinga.com
+- Email: admin@krietiva.com
 - Username: supaadmin
 - Password: RembrandtRAR2026!
 - Wallet: 1,000,000 Rc

@@ -42,7 +42,7 @@ fun RcAmountDisplay(
             text = krText,
             style = if (large) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.Bold,
-            color = RuningaColors.KrGold
+            color = KrietivaColors.KrGold
         )
         if (showFiat) {
             Text(

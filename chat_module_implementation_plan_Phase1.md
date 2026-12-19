@@ -1,7 +1,7 @@
-﻿# Runinga Chat & Chama Module Implementation Plan
+# Krietiva Chat & Chama Module Implementation Plan
 
 ## 🎯 Overview
-This document outlines the architecture and phased delivery of the core messaging system, stories, group-based financial systems (Chamas), personal budgeting, and advanced End-to-End Encryption (E2EE) for Runinga.
+This document outlines the architecture and phased delivery of the core messaging system, stories, group-based financial systems (Chamas), personal budgeting, and advanced End-to-End Encryption (E2EE) for Krietiva.
 
 ---
 
@@ -118,7 +118,7 @@ model Message {
 ---
 
 ## 📱 Mobile Architecture (Phase 1)
-1. **Module Structure:** Create `composeApp/src/commonMain/kotlin/com/runinga/feature/chat`
+1. **Module Structure:** Create `composeApp/src/commonMain/kotlin/com/krietiva/feature/chat`
 2. **Navigation:** Update `BottomNavigationBar.kt` to handle 6 elements natively (or a + FAB overlay).
 3. **Local DB:** Use Room Database for `LocalMessage` caching to allow offline queueing.
 4. **UI States:** `ChatListViewModel` and `ChatRoomViewModel`.

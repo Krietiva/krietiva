@@ -14,7 +14,7 @@ Configure CORS rules through the Cloudflare Dashboard (API access requires eleva
 
 ### 2. Navigate to R2
 1. Click on **R2** in the left sidebar
-2. Find and click on your bucket: **`runinga-media`**
+2. Find and click on your bucket: **`krietiva-media`**
 
 ### 3. Configure CORS Settings
 1. Click on the **Settings** tab
@@ -51,7 +51,7 @@ npm install -g wrangler
 wrangler login
 
 # Configure CORS for your bucket
-wrangler r2 bucket cors set runinga-media --cors-config cors-config.json
+wrangler r2 bucket cors set krietiva-media --cors-config cors-config.json
 ```
 
 Create `cors-config.json`:
@@ -73,9 +73,9 @@ The current configuration uses `AllowedOrigins: ["*"]` which allows uploads from
 
 ```json
 "AllowedOrigins": [
-  "https://runinga.com",
-  "https://www.runinga.com",
-  "https://app.runinga.com",
+  "https://krietiva.com",
+  "https://www.krietiva.com",
+  "https://app.krietiva.com",
   "capacitor://localhost",
   "ionic://localhost"
 ]
@@ -93,7 +93,7 @@ After configuration, test the upload:
 
 If uploads still fail after CORS configuration:
 1. Check R2 credentials in backend `.env` are correct
-2. Verify bucket name matches: `runinga-media`
+2. Verify bucket name matches: `krietiva-media`
 3. Check public URL is correct: `https://media.stokika.com`
 4. Clear app cache and restart
 5. Check backend logs for presigned URL generation errors

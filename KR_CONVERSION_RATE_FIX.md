@@ -1,7 +1,7 @@
-﻿# Rc to USD Conversion Rate Fix - Complete Summary
+# Rc to USD Conversion Rate Fix - Complete Summary
 
 ## Overview
-Fixed the Rc (Runinga Coin) to USD conversion rate throughout the entire backend application to ensure accurate currency calculations and wallet balance displays.
+Fixed the Rc (Krietiva Coin) to USD conversion rate throughout the entire backend application to ensure accurate currency calculations and wallet balance displays.
 
 ## Conversion Rate Constants
 - **RC_TO_USD_RATE**: 0.01 (Rc. 1 = 0.01 USD)

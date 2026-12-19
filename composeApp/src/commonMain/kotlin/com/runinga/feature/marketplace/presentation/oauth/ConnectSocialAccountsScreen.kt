@@ -53,7 +53,7 @@ class ConnectSocialAccountsScreen : Screen {
                         }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = RuningaColors.BackgroundElevated
+                        containerColor = KrietivaColors.BackgroundElevated
                     )
                 )
             }
@@ -77,7 +77,7 @@ class ConnectSocialAccountsScreen : Screen {
                         Card(
                             modifier = Modifier.fillMaxWidth(),
                             colors = CardDefaults.cardColors(
-                                containerColor = RuningaColors.Primary.copy(alpha = 0.1f)
+                                containerColor = KrietivaColors.Primary.copy(alpha = 0.1f)
                             )
                         ) {
                             Column(
@@ -92,7 +92,7 @@ class ConnectSocialAccountsScreen : Screen {
                                 Text(
                                     "Connect your social media accounts to verify your follower count and unlock brand partnership opportunities.",
                                     fontSize = 14.sp,
-                                    color = RuningaColors.OnSurfaceVariant
+                                    color = KrietivaColors.OnSurfaceVariant
                                 )
                             }
                         }
@@ -150,13 +150,13 @@ class ConnectSocialAccountsScreen : Screen {
                             Card(
                                 modifier = Modifier.fillMaxWidth(),
                                 colors = CardDefaults.cardColors(
-                                    containerColor = RuningaColors.Error.copy(alpha = 0.1f)
+                                    containerColor = KrietivaColors.Error.copy(alpha = 0.1f)
                                 )
                             ) {
                                 Text(
                                     error,
                                     modifier = Modifier.padding(16.dp),
-                                    color = RuningaColors.Error
+                                    color = KrietivaColors.Error
                                 )
                             }
                         }
@@ -183,9 +183,9 @@ private fun SocialPlatformCard(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
             containerColor = if (connected) {
-                RuningaColors.Success.copy(alpha = 0.1f)
+                KrietivaColors.Success.copy(alpha = 0.1f)
             } else {
-                RuningaColors.BackgroundElevated
+                KrietivaColors.BackgroundElevated
             }
         )
     ) {
@@ -217,7 +217,7 @@ private fun SocialPlatformCard(
                     Text(
                         "@${account.username}",
                         fontSize = 12.sp,
-                        color = RuningaColors.OnSurfaceVariant
+                        color = KrietivaColors.OnSurfaceVariant
                     )
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -226,14 +226,14 @@ private fun SocialPlatformCard(
                         Text(
                             "${formatNumber(account.followerCount)} followers",
                             fontSize = 12.sp,
-                            color = RuningaColors.Success
+                            color = KrietivaColors.Success
                         )
                         if (account.isVerified) {
                             Icon(
                                 painterResource(Res.drawable.ic_check),
                                 contentDescription = "Verified",
                                 modifier = Modifier.size(12.dp),
-                                tint = RuningaColors.Success
+                                tint = KrietivaColors.Success
                             )
                         }
                     }
@@ -241,14 +241,14 @@ private fun SocialPlatformCard(
                     Text(
                         "Not connected",
                         fontSize = 12.sp,
-                        color = RuningaColors.OnSurfaceVariant
+                        color = KrietivaColors.OnSurfaceVariant
                     )
                 }
             }
             
             if (connected) {
                 TextButton(onClick = { showDisconnectDialog = true }) {
-                    Text("Disconnect", color = RuningaColors.Error)
+                    Text("Disconnect", color = KrietivaColors.Error)
                 }
             } else {
                 Button(
@@ -273,7 +273,7 @@ private fun SocialPlatformCard(
                         showDisconnectDialog = false
                     }
                 ) {
-                    Text("Disconnect", color = RuningaColors.Error)
+                    Text("Disconnect", color = KrietivaColors.Error)
                 }
             },
             dismissButton = {

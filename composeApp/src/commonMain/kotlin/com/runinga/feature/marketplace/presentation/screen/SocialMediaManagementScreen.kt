@@ -157,7 +157,7 @@ private fun TotalReachCard(accounts: List<SocialMediaAccount>) {
     Card(
         Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = RuningaColors.PrimaryContainer
+            containerColor = KrietivaColors.PrimaryContainer
         )
     ) {
         Column(Modifier.padding(20.dp)) {
