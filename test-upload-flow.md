@@ -8,7 +8,7 @@ You need a JWT token. Get one by:
 ## Step 1: Request Presigned URL
 
 ```bash
-curl -X POST https://appu-app-production.up.railway.app/api/v1/uploads/presign \
+curl -X POST https://krietiva-production.up.railway.app/api/v1/uploads/presign \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer YOUR_JWT_TOKEN_HERE" \
   -d '{
@@ -77,7 +77,7 @@ $body = @{
     fileSizeBytes = 100000
 } | ConvertTo-Json
 
-$response = Invoke-RestMethod -Uri "https://appu-app-production.up.railway.app/api/v1/uploads/presign" -Method Post -Headers $headers -Body $body
+$response = Invoke-RestMethod -Uri "https://krietiva-production.up.railway.app/api/v1/uploads/presign" -Method Post -Headers $headers -Body $body
 
 # Step 2: Upload file
 $uploadUrl = $response.uploadUrl

@@ -19,14 +19,14 @@ object CertificatePinningConfig {
                    .split("/")[0]
                    .split(":")[0]
             } catch (e: Exception) {
-                "appu-app-production.up.railway.app"
+                "krietiva-production.up.railway.app"
             }
         }
 
     /**
      * Backward compatibility fallback for API_HOSTNAME property
      */
-    const val API_HOSTNAME = "appu-app-production.up.railway.app"
+    const val API_HOSTNAME = "krietiva-production.up.railway.app"
 
     /**
      * Mutable list of active SHA-256 certificate pins.

@@ -55,7 +55,7 @@ suspend fun getExchangeRate(currency: String): ExchangeRateResponseDto {
 ```bash
 # Test the API directly (replace YOUR_TOKEN)
 curl -H "Authorization: Bearer YOUR_TOKEN" \
-  "https://appu-app-production.up.railway.app/api/v1/wallet/exchange-rate?currency=KES"
+  "https://krietiva-production.up.railway.app/api/v1/wallet/exchange-rate?currency=KES"
 ```
 
 Expected response:

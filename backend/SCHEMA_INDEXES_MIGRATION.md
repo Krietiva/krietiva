@@ -155,11 +155,11 @@ Expected indexes:
 ```bash
 # Get database stats (requires super admin token)
 curl -H "Authorization: Bearer SUPER_ADMIN_TOKEN" \
-  https://appu-app-production.up.railway.app/api/v1/rembrandt-rar/database/stats
+  https://krietiva-production.up.railway.app/api/v1/rembrandt-rar/database/stats
 
 # Get performance metrics
 curl -H "Authorization: Bearer SUPER_ADMIN_TOKEN" \
-  https://appu-app-production.up.railway.app/api/v1/rembrandt-rar/database/performance
+  https://krietiva-production.up.railway.app/api/v1/rembrandt-rar/database/performance
 ```
 
 ## Benefits

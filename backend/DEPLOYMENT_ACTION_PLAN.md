@@ -1,4 +1,4 @@
-﻿# 🚀 DEPLOYMENT ACTION PLAN - READY TO EXECUTE
+# 🚀 DEPLOYMENT ACTION PLAN - READY TO EXECUTE
 
 ## Status: ✅ BACKEND FIXES COMPLETE | 🔍 MOBILE APP NEEDS INVESTIGATION
 
@@ -102,7 +102,7 @@ The exchange rate service might be failing (e.g., external API down).
 
 ```kotlin
 // Ensure this points to your Railway deployment
-const val BASE_URL = "https://appu-app-production.up.railway.app"
+const val BASE_URL = "https://krietiva-production.up.railway.app"
 ```
 
 ### Check 2: Add Logging
