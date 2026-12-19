@@ -48,7 +48,7 @@ krietiva - https://github.com/Krietiva/krietiva.git (new repo)
 
 ### CRITICAL: Rotate the Exposed Personal Access Token
 The Personal Access Token was exposed in command history:
-- **Token**: `***REMOVED***`
+- **Token**: `ghp_************************************` (redacted for security)
 - **Action Required**: Go to GitHub Settings → Developer settings → Personal access tokens → Delete this token and create a new one
 
 ### Next Steps for the Firebase Credentials
