@@ -1,4 +1,4 @@
-package com.runinga.feature.profile.data.remote.dto
+package com.krietiva.feature.profile.data.remote.dto
 
 import kotlinx.serialization.Serializable
 

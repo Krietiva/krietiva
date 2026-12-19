@@ -1,4 +1,4 @@
-package com.runinga.com.core.ui
+package com.krietiva.com.core.ui
 
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.*

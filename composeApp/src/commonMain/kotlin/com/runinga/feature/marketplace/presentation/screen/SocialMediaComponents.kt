@@ -1,10 +1,10 @@
-package com.runinga.feature.marketplace.presentation.screen
-import com.runinga.com.core.util.parseColor
-import com.runinga.com.core.util.formatString
+package com.krietiva.feature.marketplace.presentation.screen
+import com.krietiva.com.core.util.parseColor
+import com.krietiva.com.core.util.formatString
 
 import org.jetbrains.compose.resources.painterResource
-import krieta.composeapp.generated.resources.Res
-import krieta.composeapp.generated.resources.*
+import Krietiva.composeapp.generated.resources.Res
+import Krietiva.composeapp.generated.resources.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -22,7 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.runinga.feature.marketplace.domain.model.*
+import com.krietiva.feature.marketplace.domain.model.*
 
 /**
  * Displays social media accounts in a horizontal scrollable row

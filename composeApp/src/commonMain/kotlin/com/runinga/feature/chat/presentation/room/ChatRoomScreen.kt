@@ -1,4 +1,4 @@
-package com.runinga.feature.chat.presentation.room
+package com.krietiva.feature.chat.presentation.room
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.shape.CircleShape
@@ -10,8 +10,8 @@ import androidx.compose.ui.layout.ContentScale
 
 
 import org.jetbrains.compose.resources.painterResource
-import krieta.composeapp.generated.resources.Res
-import krieta.composeapp.generated.resources.*
+import Krietiva.composeapp.generated.resources.Res
+import Krietiva.composeapp.generated.resources.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -32,11 +32,11 @@ import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.koin.koinScreenModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
-import com.runinga.feature.chat.presentation.media.MediaPickerBottomSheet
-import com.runinga.feature.chat.presentation.media.MediaPreviewDialog
-import com.runinga.feature.chat.presentation.media.rememberImagePicker
-import com.runinga.feature.chat.presentation.media.rememberVideoPicker
-import com.runinga.feature.chat.presentation.media.rememberDocumentPicker
+import com.krietiva.feature.chat.presentation.media.MediaPickerBottomSheet
+import com.krietiva.feature.chat.presentation.media.MediaPreviewDialog
+import com.krietiva.feature.chat.presentation.media.rememberImagePicker
+import com.krietiva.feature.chat.presentation.media.rememberVideoPicker
+import com.krietiva.feature.chat.presentation.media.rememberDocumentPicker
 import org.koin.core.parameter.parametersOf
 
 class ChatRoomScreen(private val chatId: String, private val chatTitle: String) : Screen {
@@ -83,12 +83,12 @@ class ChatRoomScreen(private val chatId: String, private val chatTitle: String) 
             )
         }
 
-        val otherParticipant = if (state.chatType == com.runinga.feature.chat.domain.model.ChatType.DIRECT) {
+        val otherParticipant = if (state.chatType == com.krietiva.feature.chat.domain.model.ChatType.DIRECT) {
             state.chat?.participants?.firstOrNull { it.userId != state.currentUserId && it.user?.id != state.currentUserId }
                 ?: state.chat?.participants?.firstOrNull { it.userId != state.currentUserId }
         } else null
 
-        val displayTitle = if (state.chatType == com.runinga.feature.chat.domain.model.ChatType.DIRECT && otherParticipant?.user != null) {
+        val displayTitle = if (state.chatType == com.krietiva.feature.chat.domain.model.ChatType.DIRECT && otherParticipant?.user != null) {
             otherParticipant.user.displayName.ifBlank { otherParticipant.user.username }
         } else {
             chatTitle
@@ -101,12 +101,12 @@ class ChatRoomScreen(private val chatId: String, private val chatTitle: String) 
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.clickable {
-                                if (state.chatType == com.runinga.feature.chat.domain.model.ChatType.GROUP) {
-                                    navigator.push(com.runinga.feature.chat.presentation.info.GroupInfoScreen(chatId))
+                                if (state.chatType == com.krietiva.feature.chat.domain.model.ChatType.GROUP) {
+                                    navigator.push(com.krietiva.feature.chat.presentation.info.GroupInfoScreen(chatId))
                                 }
                             }
                         ) {
-                            if (state.chatType == com.runinga.feature.chat.domain.model.ChatType.DIRECT && otherParticipant?.user?.avatarUrl != null) {
+                            if (state.chatType == com.krietiva.feature.chat.domain.model.ChatType.DIRECT && otherParticipant?.user?.avatarUrl != null) {
                                 AsyncImage(
                                     model = otherParticipant.user.avatarUrl,
                                     contentDescription = displayTitle,
@@ -127,7 +127,7 @@ class ChatRoomScreen(private val chatId: String, private val chatTitle: String) 
                                         fontSize = 12.sp,
                                         color = MaterialTheme.colorScheme.primary
                                     )
-                                } else if (state.chatType == com.runinga.feature.chat.domain.model.ChatType.DIRECT && otherParticipant?.user?.username != null) {
+                                } else if (state.chatType == com.krietiva.feature.chat.domain.model.ChatType.DIRECT && otherParticipant?.user?.username != null) {
                                     Text(
                                         text = "@${otherParticipant.user.username}",
                                         fontSize = 11.sp,
@@ -256,7 +256,7 @@ class ChatRoomScreen(private val chatId: String, private val chatTitle: String) 
 
 @Composable
 fun ChatBubble(
-    message: com.runinga.feature.chat.domain.model.ChatMessage,
+    message: com.krietiva.feature.chat.domain.model.ChatMessage,
     isMine: Boolean,
     onReply: () -> Unit,
     onDelete: () -> Unit,
@@ -440,7 +440,7 @@ fun ChatBubble(
 
 @Composable
 fun ReplyChain(
-    replyTo: com.runinga.feature.chat.domain.model.ChatMessage,
+    replyTo: com.krietiva.feature.chat.domain.model.ChatMessage,
     textColor: Color,
     onNavigateToReply: (String) -> Unit
 ) {
@@ -472,7 +472,7 @@ fun ReplyChain(
 
 @Composable
 fun ReplyPreview(
-    message: com.runinga.feature.chat.domain.model.ChatMessage,
+    message: com.krietiva.feature.chat.domain.model.ChatMessage,
     textColor: Color,
     isNested: Boolean,
     onNavigateToReply: (String) -> Unit

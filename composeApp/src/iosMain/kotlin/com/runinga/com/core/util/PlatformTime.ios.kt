@@ -1,4 +1,4 @@
-﻿package com.runinga.com.core.util
+package com.krietiva.com.core.util
 
 import platform.Foundation.NSDate
 import platform.Foundation.timeIntervalSince1970

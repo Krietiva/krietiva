@@ -1,8 +1,8 @@
-package com.runinga.feature.contests.domain.validation
+package com.krietiva.feature.contests.domain.validation
 
-import com.runinga.feature.contests.domain.model.Contest
-import com.runinga.feature.contests.domain.model.ParticipationType
-import com.runinga.feature.contests.data.remote.dto.TeamDto
+import com.krietiva.feature.contests.domain.model.Contest
+import com.krietiva.feature.contests.domain.model.ParticipationType
+import com.krietiva.feature.contests.data.remote.dto.TeamDto
 
 /**
  * Validator for team participation in contests.

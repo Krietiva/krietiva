@@ -1,4 +1,4 @@
-package com.runinga.feature.chat.presentation.media
+package com.krietiva.feature.chat.presentation.media
 
 import androidx.compose.animation.*
 import androidx.compose.foundation.background
@@ -21,8 +21,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
-import com.runinga.feature.chat.data.media.UploadProgress
-import com.runinga.com.core.util.formatString
+import com.krietiva.feature.chat.data.media.UploadProgress
+import com.krietiva.com.core.util.formatString
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

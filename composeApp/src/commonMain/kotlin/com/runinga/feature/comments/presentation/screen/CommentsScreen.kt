@@ -1,4 +1,4 @@
-package com.runinga.feature.comments.presentation.screen
+package com.krietiva.feature.comments.presentation.screen
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.foundation.BorderStroke
@@ -6,8 +6,8 @@ import androidx.compose.foundation.shape.CircleShape
 
 
 import org.jetbrains.compose.resources.painterResource
-import krieta.composeapp.generated.resources.Res
-import krieta.composeapp.generated.resources.*
+import Krietiva.composeapp.generated.resources.Res
+import Krietiva.composeapp.generated.resources.*
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -36,13 +36,13 @@ import cafe.adriel.voyager.koin.koinScreenModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import coil3.compose.AsyncImage
-import com.runinga.com.core.theme.RuningaColors
-import com.runinga.com.core.util.DateTimeUtil
-import com.runinga.feature.comments.domain.model.Comment
-import com.runinga.feature.comments.domain.model.CommentSortType
-import com.runinga.feature.comments.domain.model.ContentType
-import com.runinga.feature.comments.presentation.viewmodel.CommentsViewModel
-import com.runinga.feature.profile.presentation.screen.ProfileScreen
+import com.krietiva.com.core.theme.RuningaColors
+import com.krietiva.com.core.util.DateTimeUtil
+import com.krietiva.feature.comments.domain.model.Comment
+import com.krietiva.feature.comments.domain.model.CommentSortType
+import com.krietiva.feature.comments.domain.model.ContentType
+import com.krietiva.feature.comments.presentation.viewmodel.CommentsViewModel
+import com.krietiva.feature.profile.presentation.screen.ProfileScreen
 import kotlinx.coroutines.launch
 import org.koin.core.parameter.parametersOf
 

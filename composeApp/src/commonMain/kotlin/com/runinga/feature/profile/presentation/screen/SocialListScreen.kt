@@ -1,4 +1,4 @@
-package com.runinga.feature.profile.presentation.screen
+package com.krietiva.feature.profile.presentation.screen
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.foundation.BorderStroke
@@ -6,8 +6,8 @@ import androidx.compose.foundation.shape.CircleShape
 
 
 import org.jetbrains.compose.resources.painterResource
-import krieta.composeapp.generated.resources.Res
-import krieta.composeapp.generated.resources.*
+import Krietiva.composeapp.generated.resources.Res
+import Krietiva.composeapp.generated.resources.*
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
 
@@ -30,9 +30,9 @@ import cafe.adriel.voyager.koin.koinScreenModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import coil3.compose.AsyncImage
-import com.runinga.feature.profile.domain.model.SocialUser
-import com.runinga.feature.profile.presentation.viewmodel.SocialListType
-import com.runinga.feature.profile.presentation.viewmodel.SocialListViewModel
+import com.krietiva.feature.profile.domain.model.SocialUser
+import com.krietiva.feature.profile.presentation.viewmodel.SocialListType
+import com.krietiva.feature.profile.presentation.viewmodel.SocialListViewModel
 import org.koin.core.parameter.parametersOf
 
 class SocialListScreen(

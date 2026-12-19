@@ -1,4 +1,4 @@
-package com.runinga.com.core.security
+package com.krietiva.com.core.security
 
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -42,7 +42,7 @@ class WithdrawalRateLimiter {
      * Check if withdrawal is allowed based on rate limits
      */
     suspend fun checkWithdrawal(amountKr: Double): RateLimitResult = mutex.withLock {
-        val now = Instant.fromEpochMilliseconds(com.runinga.com.core.util.currentTimeMillis())
+        val now = Instant.fromEpochMilliseconds(com.krietiva.com.core.util.currentTimeMillis())
         
         // Clean up old history (older than 24 hours)
         cleanupOldHistory(now)
@@ -122,7 +122,7 @@ class WithdrawalRateLimiter {
     suspend fun recordWithdrawal(amountKr: Double) = mutex.withLock {
         withdrawalHistory.add(
             WithdrawalAttempt(
-                timestamp = Instant.fromEpochMilliseconds(com.runinga.com.core.util.currentTimeMillis()),
+                timestamp = Instant.fromEpochMilliseconds(com.krietiva.com.core.util.currentTimeMillis()),
                 amountKr = amountKr
             )
         )
@@ -132,7 +132,7 @@ class WithdrawalRateLimiter {
      * Get withdrawal statistics for display
      */
     suspend fun getWithdrawalStats(): WithdrawalStats = mutex.withLock {
-        val now = Instant.fromEpochMilliseconds(com.runinga.com.core.util.currentTimeMillis())
+        val now = Instant.fromEpochMilliseconds(com.krietiva.com.core.util.currentTimeMillis())
         cleanupOldHistory(now)
         
         val lastHour = getWithdrawalsInWindow(now, 1.hours)

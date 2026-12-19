@@ -1,15 +1,15 @@
-package com.runinga.feature.shop.data.repository
+package com.krietiva.feature.shop.data.repository
 
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.com.core.network.safeApiCall
-import com.runinga.com.core.offline.OfflineActionQueue
-import com.runinga.feature.shop.data.local.ProductLocalDataSource
-import com.runinga.feature.shop.data.remote.ShopApi
-import com.runinga.feature.shop.data.remote.dto.*
-import com.runinga.feature.shop.domain.model.Product
-import com.runinga.feature.shop.domain.model.ProductSeller
-import com.runinga.feature.shop.domain.repository.ProductListResult
-import com.runinga.feature.shop.domain.repository.ShopRepository
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.com.core.network.safeApiCall
+import com.krietiva.com.core.offline.OfflineActionQueue
+import com.krietiva.feature.shop.data.local.ProductLocalDataSource
+import com.krietiva.feature.shop.data.remote.ShopApi
+import com.krietiva.feature.shop.data.remote.dto.*
+import com.krietiva.feature.shop.domain.model.Product
+import com.krietiva.feature.shop.domain.model.ProductSeller
+import com.krietiva.feature.shop.domain.repository.ProductListResult
+import com.krietiva.feature.shop.domain.repository.ShopRepository
 
 class ShopRepositoryImpl(
     private val api: ShopApi,
@@ -142,10 +142,10 @@ class ShopRepositoryImpl(
     override suspend fun deleteProduct(productId: String): NetworkResult<Unit> =
         safeApiCall { api.deleteProduct(productId) }
 
-    suspend fun getProductReviews(productId: String, cursor: String? = null): NetworkResult<com.runinga.feature.shop.domain.model.ReviewListResult> =
+    suspend fun getProductReviews(productId: String, cursor: String? = null): NetworkResult<com.krietiva.feature.shop.domain.model.ReviewListResult> =
         safeApiCall {
             val dto = api.getProductReviews(productId, cursor)
-            com.runinga.feature.shop.domain.model.ReviewListResult(
+            com.krietiva.feature.shop.domain.model.ReviewListResult(
                 items = dto.items.map { it.toDomain() },
                 nextCursor = dto.nextCursor
             )
@@ -158,7 +158,7 @@ class ShopRepositoryImpl(
         text: String? = null,
         videoUrl: String? = null,
         imageUrls: List<String> = emptyList()
-    ): NetworkResult<com.runinga.feature.shop.domain.model.ProductReview> =
+    ): NetworkResult<com.krietiva.feature.shop.domain.model.ProductReview> =
         safeApiCall {
             api.createReview(
                 CreateReviewRequestDto(
@@ -194,9 +194,9 @@ class ShopRepositoryImpl(
         createdAt = createdAt
     )
 
-    private fun ProductReviewDto.toDomain() = com.runinga.feature.shop.domain.model.ProductReview(
+    private fun ProductReviewDto.toDomain() = com.krietiva.feature.shop.domain.model.ProductReview(
         id = id,
-        user = com.runinga.feature.shop.domain.model.ReviewUser(
+        user = com.krietiva.feature.shop.domain.model.ReviewUser(
             id = user.id,
             username = user.username,
             displayName = user.displayName,

@@ -1,4 +1,4 @@
-package com.runinga.com.core.navigation
+package com.krietiva.com.core.navigation
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -11,8 +11,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import org.jetbrains.compose.resources.painterResource
-import krieta.composeapp.generated.resources.Res
-import krieta.composeapp.generated.resources.*
+import Krietiva.composeapp.generated.resources.Res
+import Krietiva.composeapp.generated.resources.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -31,17 +31,17 @@ import cafe.adriel.voyager.navigator.Navigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import cafe.adriel.voyager.navigator.tab.Tab
 import cafe.adriel.voyager.navigator.tab.TabOptions
-import com.runinga.com.core.theme.KrietivaColors
-import com.runinga.feature.profile.presentation.screen.ProfileScreen
-import com.runinga.feature.shop.presentation.screen.ShopScreen
+import com.krietiva.com.core.theme.KrietivaColors
+import com.krietiva.feature.profile.presentation.screen.ProfileScreen
+import com.krietiva.feature.shop.presentation.screen.ShopScreen
 import cafe.adriel.voyager.koin.koinScreenModel
-import com.runinga.feature.profile.presentation.viewmodel.SearchViewModel
-import com.runinga.feature.profile.presentation.viewmodel.SearchResult
-import com.runinga.feature.profile.presentation.viewmodel.SearchResultType
-import com.runinga.feature.profile.domain.model.SocialUser
+import com.krietiva.feature.profile.presentation.viewmodel.SearchViewModel
+import com.krietiva.feature.profile.presentation.viewmodel.SearchResult
+import com.krietiva.feature.profile.presentation.viewmodel.SearchResultType
+import com.krietiva.feature.profile.domain.model.SocialUser
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import com.runinga.feature.explore.presentation.screen.HashtagFeedScreen
+import com.krietiva.feature.explore.presentation.screen.HashtagFeedScreen
 
 // ─── HOME TAB ─────────────────────────────────────────────────────
 object HomeTab : Tab {
@@ -54,7 +54,7 @@ object HomeTab : Tab {
     @Composable
     override fun Content() {
         Navigator(
-            screen = com.runinga.feature.feed.presentation.screen.HomeScreen(),
+            screen = com.krietiva.feature.feed.presentation.screen.HomeScreen(),
             key = "HomeTabNavigator"
         ) {
             CurrentScreen()
@@ -93,7 +93,7 @@ object MarketplaceTab : Tab {
     @Composable
     override fun Content() {
         Navigator(
-            screen = com.runinga.feature.marketplace.presentation.screen.MarketplaceHomeScreen(),
+            screen = com.krietiva.feature.marketplace.presentation.screen.MarketplaceHomeScreen(),
             key = "MarketplaceTabNavigator"
         ) {
             CurrentScreen()
@@ -108,7 +108,7 @@ class ExploreScreen : Screen {
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
         val searchViewModel = koinScreenModel<SearchViewModel>()
-        val exploreViewModel = koinScreenModel<com.runinga.feature.explore.presentation.viewmodel.ExploreViewModel>()
+        val exploreViewModel = koinScreenModel<com.krietiva.feature.explore.presentation.viewmodel.ExploreViewModel>()
         
         val searchState by searchViewModel.state.collectAsState()
         val exploreState by exploreViewModel.state.collectAsState()
@@ -202,7 +202,7 @@ class ExploreScreen : Screen {
                             contentPadding = PaddingValues(horizontal = 16.dp),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            items(com.runinga.feature.explore.domain.model.ContentCategory.values()) { category ->
+                            items(com.krietiva.feature.explore.domain.model.ContentCategory.values()) { category ->
                                 CategoryPill(
                                     category = category,
                                     isSelected = category == exploreState.selectedCategory,
@@ -224,7 +224,7 @@ class ExploreScreen : Screen {
                                 items(exploreState.trendingShorts) { short ->
                                     ShortThumbnail(short, onClick = {
                                         // Navigate to shorts feed
-                                        navigator.push(com.runinga.feature.shorts.presentation.screen.ShortsScreen())
+                                        navigator.push(com.krietiva.feature.shorts.presentation.screen.ShortsScreen())
                                     })
                                 }
                             }
@@ -245,7 +245,7 @@ class ExploreScreen : Screen {
                                 contest = contest,
                                 onClick = {
                                     // Navigate to contest submissions feed to watch entries
-                                    navigator.push(com.runinga.feature.contests.presentation.screen.ContestSubmissionFeedScreen())
+                                    navigator.push(com.krietiva.feature.contests.presentation.screen.ContestSubmissionFeedScreen())
                                 },
                                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
                             )
@@ -289,7 +289,7 @@ class ExploreScreen : Screen {
                                 subtitle = "Compete, win prizes & grow",
                                 gradient = listOf(KrietivaColors.Warning.copy(alpha = 0.8f), KrietivaColors.Warning),
                                 modifier = Modifier.weight(1f),
-                                onClick = { navigator.push(com.runinga.feature.contests.presentation.screen.ContestFeedScreen()) }
+                                onClick = { navigator.push(com.krietiva.feature.contests.presentation.screen.ContestFeedScreen()) }
                             )
                             ExploreCard(
                                 emoji = "🛒",
@@ -297,7 +297,7 @@ class ExploreScreen : Screen {
                                 subtitle = "Brand partnerships & deals",
                                 gradient = listOf(androidx.compose.ui.graphics.Color(0xFF9C27B0).copy(alpha = 0.8f), androidx.compose.ui.graphics.Color(0xFF7B1FA2)),
                                 modifier = Modifier.weight(1f),
-                                onClick = { navigator.push(com.runinga.feature.marketplace.presentation.screen.MarketplaceHomeScreen()) }
+                                onClick = { navigator.push(com.krietiva.feature.marketplace.presentation.screen.MarketplaceHomeScreen()) }
                             )
                         }
                         Spacer(Modifier.height(16.dp))
@@ -341,10 +341,10 @@ class ExploreScreen : Screen {
                         SearchResultRow(result = result, onClick = {
                             when (result.type) {
                                 SearchResultType.USER -> navigator.push(ProfileScreen(result.id))
-                                SearchResultType.GROUP -> navigator.push(com.runinga.feature.chat.presentation.room.ChatRoomScreen(result.id, result.title))
-                                SearchResultType.PRODUCT -> navigator.push(com.runinga.feature.shop.presentation.screen.ProductDetailScreen(result.id))
-                                SearchResultType.CONTEST -> navigator.push(com.runinga.feature.contests.presentation.screen.ContestDetailScreen(result.id))
-                                SearchResultType.SHORT -> navigator.push(com.runinga.feature.shorts.presentation.screen.ShortsScreen())
+                                SearchResultType.GROUP -> navigator.push(com.krietiva.feature.chat.presentation.room.ChatRoomScreen(result.id, result.title))
+                                SearchResultType.PRODUCT -> navigator.push(com.krietiva.feature.shop.presentation.screen.ProductDetailScreen(result.id))
+                                SearchResultType.CONTEST -> navigator.push(com.krietiva.feature.contests.presentation.screen.ContestDetailScreen(result.id))
+                                SearchResultType.SHORT -> navigator.push(com.krietiva.feature.shorts.presentation.screen.ShortsScreen())
                                 SearchResultType.HASHTAG -> navigator.push(HashtagFeedScreen(result.id))
                             }
                         })
@@ -415,7 +415,7 @@ private fun SectionHeader(title: String) {
 }
 
 @Composable
-private fun HashtagChip(hashtag: com.runinga.feature.explore.domain.model.TrendingHashtag, onClick: (String) -> Unit) {
+private fun HashtagChip(hashtag: com.krietiva.feature.explore.domain.model.TrendingHashtag, onClick: (String) -> Unit) {
     Surface(
         shape = RoundedCornerShape(20.dp),
         color = KrietivaColors.PrimaryContainer,
@@ -442,7 +442,7 @@ private fun HashtagChip(hashtag: com.runinga.feature.explore.domain.model.Trendi
 
 @Composable
 private fun CategoryPill(
-    category: com.runinga.feature.explore.domain.model.ContentCategory,
+    category: com.krietiva.feature.explore.domain.model.ContentCategory,
     isSelected: Boolean,
     onClick: () -> Unit
 ) {
@@ -466,7 +466,7 @@ private fun CategoryPill(
 
 @Composable
 private fun ShortThumbnail(
-    short: com.runinga.feature.explore.domain.model.TrendingShort,
+    short: com.krietiva.feature.explore.domain.model.TrendingShort,
     onClick: () -> Unit
 ) {
     Card(
@@ -512,7 +512,7 @@ private fun ShortThumbnail(
 
 @Composable
 private fun ContestCard(
-    contest: com.runinga.feature.explore.domain.model.TrendingContest,
+    contest: com.krietiva.feature.explore.domain.model.TrendingContest,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -551,7 +551,7 @@ private fun ContestCard(
                 Spacer(Modifier.height(4.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(
-                        "💰 ${com.runinga.com.core.util.KrCurrencyFormatter.formatKr(contest.prizeKr)}",
+                        "💰 ${com.krietiva.com.core.util.KrCurrencyFormatter.formatKr(contest.prizeKr)}",
                         fontSize = 12.sp,
                         color = KrietivaColors.Primary,
                         fontWeight = FontWeight.SemiBold
@@ -581,7 +581,7 @@ private fun ContestCard(
 
 @Composable
 private fun CreatorCard(
-    creator: com.runinga.feature.explore.domain.model.TrendingCreator,
+    creator: com.krietiva.feature.explore.domain.model.TrendingCreator,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {

@@ -1,6 +1,6 @@
-package com.runinga.com.core.security.pinning
+package com.krietiva.com.core.security.pinning
 
-import com.runinga.com.core.security.AppConfig
+import com.krietiva.com.core.security.AppConfig
 
 /**
  * Dynamic Certificate Pinning Configuration with Fallback Support

@@ -1,4 +1,4 @@
-package com.runinga.feature.comments.presentation.screen
+package com.krietiva.feature.comments.presentation.screen
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -17,15 +17,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import com.runinga.com.core.theme.RuningaColors
-import com.runinga.com.core.util.DateTimeUtil
-import com.runinga.feature.comments.domain.model.Comment
-import com.runinga.feature.comments.domain.model.CommentSortType
-import com.runinga.feature.comments.presentation.viewmodel.CommentsViewModel
+import com.krietiva.com.core.theme.RuningaColors
+import com.krietiva.com.core.util.DateTimeUtil
+import com.krietiva.feature.comments.domain.model.Comment
+import com.krietiva.feature.comments.domain.model.CommentSortType
+import com.krietiva.feature.comments.presentation.viewmodel.CommentsViewModel
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
-import krieta.composeapp.generated.resources.Res
-import krieta.composeapp.generated.resources.*
+import Krietiva.composeapp.generated.resources.Res
+import Krietiva.composeapp.generated.resources.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

@@ -1,4 +1,4 @@
-﻿package com.runinga.com.security
+package com.krietiva.com.security
 
 import android.content.Context
 import android.os.Build

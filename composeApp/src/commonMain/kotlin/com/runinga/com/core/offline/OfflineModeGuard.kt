@@ -1,4 +1,4 @@
-package com.runinga.com.core.offline
+package com.krietiva.com.core.offline
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

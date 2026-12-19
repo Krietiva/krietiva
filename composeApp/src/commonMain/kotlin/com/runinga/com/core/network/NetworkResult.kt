@@ -1,4 +1,4 @@
-package com.runinga.com.core.network
+package com.krietiva.com.core.network
 
 import io.ktor.client.call.body
 import io.ktor.client.statement.bodyAsText

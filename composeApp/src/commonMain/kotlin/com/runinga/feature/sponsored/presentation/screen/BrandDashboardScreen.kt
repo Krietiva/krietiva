@@ -1,4 +1,4 @@
-package com.runinga.feature.sponsored.presentation.screen
+package com.krietiva.feature.sponsored.presentation.screen
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.foundation.BorderStroke
@@ -6,8 +6,8 @@ import androidx.compose.foundation.shape.CircleShape
 
 
 import org.jetbrains.compose.resources.painterResource
-import krieta.composeapp.generated.resources.Res
-import krieta.composeapp.generated.resources.*
+import Krietiva.composeapp.generated.resources.Res
+import Krietiva.composeapp.generated.resources.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -22,10 +22,10 @@ import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
-import com.runinga.feature.sponsored.domain.model.SponsoredAnalytics
-import com.runinga.feature.sponsored.domain.model.SponsoredContent
-import com.runinga.feature.sponsored.data.remote.SponsoredApi
-import com.runinga.feature.marketplace.presentation.screen.CreateCampaignScreen
+import com.krietiva.feature.sponsored.domain.model.SponsoredAnalytics
+import com.krietiva.feature.sponsored.domain.model.SponsoredContent
+import com.krietiva.feature.sponsored.data.remote.SponsoredApi
+import com.krietiva.feature.marketplace.presentation.screen.CreateCampaignScreen
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 

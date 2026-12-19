@@ -1,7 +1,7 @@
-package com.runinga.feature.shop.domain.repository
+package com.krietiva.feature.shop.domain.repository
 
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.feature.shop.domain.model.Product
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.feature.shop.domain.model.Product
 
 data class ProductListResult(val items: List<Product>, val nextCursor: String?)
 

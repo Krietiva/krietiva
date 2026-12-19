@@ -1,6 +1,6 @@
-package com.runinga.feature.shop.data.remote
+package com.krietiva.feature.shop.data.remote
 
-import com.runinga.feature.shop.domain.model.Product
+import com.krietiva.feature.shop.domain.model.Product
 import io.ktor.client.*
 import io.ktor.client.plugins.websocket.*
 import io.ktor.websocket.*

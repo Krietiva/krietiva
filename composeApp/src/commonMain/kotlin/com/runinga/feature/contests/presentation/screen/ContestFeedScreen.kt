@@ -1,4 +1,4 @@
-package com.runinga.feature.contests.presentation.screen
+package com.krietiva.feature.contests.presentation.screen
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.foundation.BorderStroke
@@ -6,8 +6,8 @@ import androidx.compose.foundation.shape.CircleShape
 
 
 import org.jetbrains.compose.resources.painterResource
-import krieta.composeapp.generated.resources.Res
-import krieta.composeapp.generated.resources.*
+import Krietiva.composeapp.generated.resources.Res
+import Krietiva.composeapp.generated.resources.*
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
 
@@ -28,12 +28,12 @@ import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.koin.koinScreenModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
-import com.runinga.com.core.util.KrCurrencyFormatter
-import com.runinga.feature.contests.domain.model.Contest
-import com.runinga.feature.contests.domain.model.ContestStatus
-import com.runinga.com.core.location.UserCurrencyProvider
-import com.runinga.feature.contests.presentation.viewmodel.ContestFeedState
-import com.runinga.feature.contests.presentation.viewmodel.ContestFeedViewModel
+import com.krietiva.com.core.util.KrCurrencyFormatter
+import com.krietiva.feature.contests.domain.model.Contest
+import com.krietiva.feature.contests.domain.model.ContestStatus
+import com.krietiva.com.core.location.UserCurrencyProvider
+import com.krietiva.feature.contests.presentation.viewmodel.ContestFeedState
+import com.krietiva.feature.contests.presentation.viewmodel.ContestFeedViewModel
 import org.koin.compose.koinInject
 
 class ContestFeedScreen : Screen {
@@ -180,7 +180,7 @@ class ContestFeedScreen : Screen {
 
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (isSponsored) {
-                        com.runinga.feature.sponsored.presentation.SponsoredBadge(
+                        com.krietiva.feature.sponsored.presentation.SponsoredBadge(
                             modifier = Modifier.padding(end = 8.dp)
                         )
                     }
@@ -206,7 +206,7 @@ class ContestFeedScreen : Screen {
 
                 Text(contest.title, fontWeight = FontWeight.Bold, fontSize = 16.sp)
                 Spacer(Modifier.height(4.dp))
-                com.runinga.com.core.ui.components.HashtagMentionText(
+                com.krietiva.com.core.ui.components.HashtagMentionText(
                     text = contest.description,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = MaterialTheme.typography.bodySmall.fontSize,

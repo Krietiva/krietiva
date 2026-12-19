@@ -1,10 +1,10 @@
-package com.runinga.feature.analytics.data.repository
+package com.krietiva.feature.analytics.data.repository
 
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.com.core.network.safeApiCall
-import com.runinga.feature.analytics.data.remote.AnalyticsApi
-import com.runinga.feature.analytics.domain.model.*
-import com.runinga.feature.analytics.domain.repository.AnalyticsRepository
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.com.core.network.safeApiCall
+import com.krietiva.feature.analytics.data.remote.AnalyticsApi
+import com.krietiva.feature.analytics.domain.model.*
+import com.krietiva.feature.analytics.domain.repository.AnalyticsRepository
 
 class AnalyticsRepositoryImpl(
     private val api: AnalyticsApi

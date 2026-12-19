@@ -1,6 +1,6 @@
-package com.runinga.feature.marketplace.data.remote
+package com.krietiva.feature.marketplace.data.remote
 
-import com.runinga.feature.marketplace.domain.model.*
+import com.krietiva.feature.marketplace.domain.model.*
 import io.ktor.client.*
 import io.ktor.client.call.*
 import io.ktor.client.request.*

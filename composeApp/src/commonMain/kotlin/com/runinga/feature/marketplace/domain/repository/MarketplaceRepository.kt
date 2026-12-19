@@ -1,9 +1,9 @@
-package com.runinga.feature.marketplace.domain.repository
+package com.krietiva.feature.marketplace.domain.repository
 
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.feature.marketplace.data.remote.ConnectedAccountsResponse
-import com.runinga.feature.marketplace.data.remote.OAuthUrlResponse
-import com.runinga.feature.marketplace.domain.model.*
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.feature.marketplace.data.remote.ConnectedAccountsResponse
+import com.krietiva.feature.marketplace.data.remote.OAuthUrlResponse
+import com.krietiva.feature.marketplace.domain.model.*
 
 interface MarketplaceRepository {
     suspend fun searchInfluencers(

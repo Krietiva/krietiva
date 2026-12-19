@@ -1,18 +1,18 @@
-package com.runinga.feature.chat.di
+package com.krietiva.feature.chat.di
 
-import com.runinga.com.core.network.ApiConstants
-import com.runinga.feature.chat.data.local.ChatLocalDataSource
-import com.runinga.feature.chat.data.media.ChatMediaUploadService
-import com.runinga.feature.chat.data.media.ImageCompressor
-import com.runinga.feature.chat.data.remote.ChatApi
-import com.runinga.feature.chat.data.repository.ChatRepositoryImpl
-import com.runinga.feature.chat.domain.repository.ChatRepository
-import com.runinga.feature.chat.domain.ChatEventBus
-import com.runinga.feature.chat.presentation.list.ChatListViewModel
-import com.runinga.feature.chat.presentation.room.ChatRoomViewModel
-import com.runinga.feature.chat.presentation.settings.GroupSettingsViewModel
-import com.runinga.feature.chat.presentation.screen.UserSearchViewModel
-import com.runinga.feature.chat.presentation.screen.CreateGroupViewModel
+import com.krietiva.com.core.network.ApiConstants
+import com.krietiva.feature.chat.data.local.ChatLocalDataSource
+import com.krietiva.feature.chat.data.media.ChatMediaUploadService
+import com.krietiva.feature.chat.data.media.ImageCompressor
+import com.krietiva.feature.chat.data.remote.ChatApi
+import com.krietiva.feature.chat.data.repository.ChatRepositoryImpl
+import com.krietiva.feature.chat.domain.repository.ChatRepository
+import com.krietiva.feature.chat.domain.ChatEventBus
+import com.krietiva.feature.chat.presentation.list.ChatListViewModel
+import com.krietiva.feature.chat.presentation.room.ChatRoomViewModel
+import com.krietiva.feature.chat.presentation.settings.GroupSettingsViewModel
+import com.krietiva.feature.chat.presentation.screen.UserSearchViewModel
+import com.krietiva.feature.chat.presentation.screen.CreateGroupViewModel
 import org.koin.dsl.module
 
 val chatModule = module {

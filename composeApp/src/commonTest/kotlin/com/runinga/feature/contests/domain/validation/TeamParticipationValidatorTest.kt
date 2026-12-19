@@ -1,8 +1,8 @@
-﻿package com.runinga.feature.contests.domain.validation
+package com.krietiva.feature.contests.domain.validation
 
-import com.runinga.feature.contests.data.remote.dto.TeamDto
-import com.runinga.feature.contests.data.remote.dto.TeamMemberDto
-import com.runinga.feature.contests.domain.model.*
+import com.krietiva.feature.contests.data.remote.dto.TeamDto
+import com.krietiva.feature.contests.data.remote.dto.TeamMemberDto
+import com.krietiva.feature.contests.domain.model.*
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue

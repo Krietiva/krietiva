@@ -1,11 +1,11 @@
-package com.runinga.feature.wallet.presentation.screen
+package com.krietiva.feature.wallet.presentation.screen
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 
 import org.jetbrains.compose.resources.painterResource
-import krieta.composeapp.generated.resources.Res
-import krieta.composeapp.generated.resources.*
+import Krietiva.composeapp.generated.resources.Res
+import Krietiva.composeapp.generated.resources.*
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
 
@@ -25,10 +25,10 @@ import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.koin.koinScreenModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
-import com.runinga.com.core.util.BrowserUtil
-import com.runinga.com.core.util.KrCurrencyFormatter
-import com.runinga.feature.wallet.presentation.viewmodel.PaymentProvider
-import com.runinga.feature.wallet.presentation.viewmodel.TopupViewModel
+import com.krietiva.com.core.util.BrowserUtil
+import com.krietiva.com.core.util.KrCurrencyFormatter
+import com.krietiva.feature.wallet.presentation.viewmodel.PaymentProvider
+import com.krietiva.feature.wallet.presentation.viewmodel.TopupViewModel
 
 class TopupScreen : Screen {
     @OptIn(ExperimentalMaterial3Api::class)

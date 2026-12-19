@@ -1,4 +1,4 @@
-package com.runinga.feature.chat.domain
+package com.krietiva.feature.chat.domain
 
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow

@@ -1,11 +1,11 @@
-package com.runinga.feature.contests.presentation.screen
+package com.krietiva.feature.contests.presentation.screen
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.foundation.BorderStroke
 
 import org.jetbrains.compose.resources.painterResource
-import krieta.composeapp.generated.resources.Res
-import krieta.composeapp.generated.resources.*
+import Krietiva.composeapp.generated.resources.Res
+import Krietiva.composeapp.generated.resources.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -28,8 +28,8 @@ import cafe.adriel.voyager.koin.koinScreenModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import coil3.compose.AsyncImage
-import com.runinga.com.core.util.formatString
-import com.runinga.feature.contests.presentation.viewmodel.JudgeInvitationsViewModel
+import com.krietiva.com.core.util.formatString
+import com.krietiva.feature.contests.presentation.viewmodel.JudgeInvitationsViewModel
 
 /**
  * Screen for viewing and managing judge invitations
@@ -144,7 +144,7 @@ object JudgeInvitationsScreen : Screen {
 
 @Composable
 private fun JudgeInvitationCard(
-    invite: com.runinga.feature.contests.domain.model.JudgeInvite,
+    invite: com.krietiva.feature.contests.domain.model.JudgeInvite,
     onAccept: () -> Unit,
     onDecline: () -> Unit,
     isProcessing: Boolean

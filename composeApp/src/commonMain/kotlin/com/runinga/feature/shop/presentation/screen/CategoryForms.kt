@@ -1,4 +1,4 @@
-package com.runinga.feature.shop.presentation.screen
+package com.krietiva.feature.shop.presentation.screen
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -9,8 +9,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.runinga.feature.shop.presentation.viewmodel.CreateListingViewModel
-import com.runinga.feature.shop.presentation.viewmodel.CreateListingState
+import com.krietiva.feature.shop.presentation.viewmodel.CreateListingViewModel
+import com.krietiva.feature.shop.presentation.viewmodel.CreateListingState
 
 private val fieldShape = RoundedCornerShape(12.dp)
 

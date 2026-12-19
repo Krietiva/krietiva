@@ -1,4 +1,4 @@
-package com.runinga.com.core.theme
+package com.krietiva.com.core.theme
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable

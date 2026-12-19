@@ -1,4 +1,4 @@
-package com.runinga.com.core.security
+package com.krietiva.com.core.security
 
 expect object AppConfig {
     val RAILWAY_URL: String

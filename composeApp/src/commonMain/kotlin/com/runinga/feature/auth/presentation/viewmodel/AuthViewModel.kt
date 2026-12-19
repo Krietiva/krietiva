@@ -1,11 +1,11 @@
-package com.runinga.feature.auth.presentation.viewmodel
+package com.krietiva.feature.auth.presentation.viewmodel
 
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.feature.auth.data.remote.dto.LoginRequestDto
-import com.runinga.feature.auth.domain.model.User
-import com.runinga.feature.auth.domain.repository.AuthRepository
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.feature.auth.data.remote.dto.LoginRequestDto
+import com.krietiva.feature.auth.domain.model.User
+import com.krietiva.feature.auth.domain.repository.AuthRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

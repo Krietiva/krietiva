@@ -1,7 +1,7 @@
-package com.runinga.feature.shop.data.remote
+package com.krietiva.feature.shop.data.remote
 
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.com.core.network.safeApiCall
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.com.core.network.safeApiCall
 import io.ktor.client.*
 import io.ktor.client.call.*
 import io.ktor.client.request.*

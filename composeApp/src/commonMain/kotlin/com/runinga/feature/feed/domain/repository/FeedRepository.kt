@@ -1,9 +1,9 @@
-package com.runinga.feature.feed.domain.repository
+package com.krietiva.feature.feed.domain.repository
 
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.feature.feed.domain.model.Post
-import com.runinga.feature.feed.presentation.viewmodel.ContentItem
-import com.runinga.feature.feed.presentation.viewmodel.FeedComposition
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.feature.feed.domain.model.Post
+import com.krietiva.feature.feed.presentation.viewmodel.ContentItem
+import com.krietiva.feature.feed.presentation.viewmodel.FeedComposition
 
 data class FeedResult(val items: List<Post>, val nextCursor: String?)
 data class DiscoverFeedResult(

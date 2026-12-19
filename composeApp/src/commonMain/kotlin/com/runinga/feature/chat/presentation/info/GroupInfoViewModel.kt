@@ -1,10 +1,10 @@
-package com.runinga.feature.chat.presentation.info
+package com.krietiva.feature.chat.presentation.info
 
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.feature.chat.domain.model.Chat
-import com.runinga.feature.chat.domain.repository.ChatRepository
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.feature.chat.domain.model.Chat
+import com.krietiva.feature.chat.domain.repository.ChatRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

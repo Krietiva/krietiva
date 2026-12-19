@@ -1,8 +1,8 @@
-package com.runinga.feature.shorts.presentation.screen
+package com.krietiva.feature.shorts.presentation.screen
 
 import org.jetbrains.compose.resources.painterResource
-import krieta.composeapp.generated.resources.Res
-import krieta.composeapp.generated.resources.*
+import Krietiva.composeapp.generated.resources.Res
+import Krietiva.composeapp.generated.resources.*
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
 
@@ -38,34 +38,34 @@ import cafe.adriel.voyager.koin.koinScreenModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import coil3.compose.AsyncImage
-import com.runinga.com.core.ui.components.VideoPlayer
-import com.runinga.com.core.util.KrCurrencyFormatter
-import com.runinga.com.core.util.currentTimeMillis
-import com.runinga.feature.comments.domain.model.ContentType
-import com.runinga.feature.comments.presentation.screen.CommentsScreen
-import com.runinga.feature.comments.presentation.screen.CommentsBottomSheet
-import com.runinga.feature.comments.presentation.viewmodel.CommentsViewModel
+import com.krietiva.com.core.ui.components.VideoPlayer
+import com.krietiva.com.core.util.KrCurrencyFormatter
+import com.krietiva.com.core.util.currentTimeMillis
+import com.krietiva.feature.comments.domain.model.ContentType
+import com.krietiva.feature.comments.presentation.screen.CommentsScreen
+import com.krietiva.feature.comments.presentation.screen.CommentsBottomSheet
+import com.krietiva.feature.comments.presentation.viewmodel.CommentsViewModel
 import org.koin.core.parameter.parametersOf
 import cafe.adriel.voyager.koin.koinScreenModel
-import com.runinga.feature.shorts.domain.model.LinkedProduct
-import com.runinga.feature.shorts.domain.model.Short
-import com.runinga.feature.shorts.presentation.viewmodel.ShortsViewModel
-import com.runinga.com.core.location.UserCurrencyProvider
-import com.runinga.com.core.ui.components.TippingModal
-import com.runinga.feature.wallet.presentation.viewmodel.WalletViewModel
-import com.runinga.feature.wallet.presentation.viewmodel.WalletState
-import com.runinga.feature.wallet.domain.repository.WalletRepository
-import com.runinga.feature.sponsored.presentation.SponsoredBadge
-import com.runinga.feature.profile.domain.repository.ProfileRepository
-import com.runinga.feature.profile.presentation.screen.ProfileScreen
-import com.runinga.com.core.network.NetworkResult
+import com.krietiva.feature.shorts.domain.model.LinkedProduct
+import com.krietiva.feature.shorts.domain.model.Short
+import com.krietiva.feature.shorts.presentation.viewmodel.ShortsViewModel
+import com.krietiva.com.core.location.UserCurrencyProvider
+import com.krietiva.com.core.ui.components.TippingModal
+import com.krietiva.feature.wallet.presentation.viewmodel.WalletViewModel
+import com.krietiva.feature.wallet.presentation.viewmodel.WalletState
+import com.krietiva.feature.wallet.domain.repository.WalletRepository
+import com.krietiva.feature.sponsored.presentation.SponsoredBadge
+import com.krietiva.feature.profile.domain.repository.ProfileRepository
+import com.krietiva.feature.profile.presentation.screen.ProfileScreen
+import com.krietiva.com.core.network.NetworkResult
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
-import com.runinga.feature.shorts.presentation.viewmodel.ShortsFeedType
+import com.krietiva.feature.shorts.presentation.viewmodel.ShortsFeedType
 import kotlinx.coroutines.delay
-import com.runinga.feature.wallet.presentation.screen.TopupScreen
-import com.runinga.com.core.upload.UploadCompletionNotifier
-import com.runinga.com.core.upload.UploadType
+import com.krietiva.feature.wallet.presentation.screen.TopupScreen
+import com.krietiva.com.core.upload.UploadCompletionNotifier
+import com.krietiva.com.core.upload.UploadType
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 
@@ -78,8 +78,8 @@ class ShortsScreen(private val feedType: ShortsFeedType = ShortsFeedType.DISCOVE
         val walletRepository = koinInject<WalletRepository>()
         val profileRepository = koinInject<ProfileRepository>()
         val currencyProvider = koinInject<UserCurrencyProvider>()
-        val tokenManager = koinInject<com.runinga.com.core.security.TokenManager>()
-        val shareManager = koinInject<com.runinga.com.core.util.ShareManager>()
+        val tokenManager = koinInject<com.krietiva.com.core.security.TokenManager>()
+        val shareManager = koinInject<com.krietiva.com.core.util.ShareManager>()
         val scope = rememberCoroutineScope()
 
         val state by viewModel.state.collectAsState()
@@ -202,7 +202,7 @@ class ShortsScreen(private val feedType: ShortsFeedType = ShortsFeedType.DISCOVE
                                     viewModel.trackShare(short.id)
                                     shareManager.share(
                                         text = "Check out this short by @${short.creator.username}: ${short.caption}",
-                                        url = "https://runinga.com/shorts/${short.id}"
+                                        url = "https://Krietiva.com/shorts/${short.id}"
                                     )
                                 }
                             },
@@ -360,7 +360,7 @@ class ShortsScreen(private val feedType: ShortsFeedType = ShortsFeedType.DISCOVE
                     fontSize = 15.sp
                 )
                 Spacer(Modifier.height(4.dp))
-                com.runinga.com.core.ui.components.HashtagMentionText(
+                com.krietiva.com.core.ui.components.HashtagMentionText(
                     text = short.caption,
                     color = Color.White,
                     fontSize = 14.sp,

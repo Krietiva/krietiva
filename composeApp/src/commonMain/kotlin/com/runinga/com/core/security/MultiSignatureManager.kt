@@ -1,11 +1,11 @@
-package com.runinga.com.core.security
+package com.krietiva.com.core.security
 
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
 import kotlin.time.Duration.Companion.minutes
-import com.runinga.com.core.util.currentTimeMillis
+import com.krietiva.com.core.util.currentTimeMillis
 
 /**
  * Multi-signature manager for high-value transactions

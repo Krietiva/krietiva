@@ -1,4 +1,4 @@
-package com.runinga.feature.feed.presentation.screen
+package com.krietiva.feature.feed.presentation.screen
 
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -33,14 +33,14 @@ class HomeScreen : Screen {
             // Full-screen feed rendered first, sits behind everything
             key(selectedTab) {
                 when (selectedTab) {
-                    0 -> com.runinga.feature.contests.presentation.screen
+                    0 -> com.krietiva.feature.contests.presentation.screen
                         .ContestSubmissionFeedScreen().Content()
-                    1 -> com.runinga.feature.shorts.presentation.screen
-                        .ShortsScreen(com.runinga.feature.shorts.presentation.viewmodel.ShortsFeedType.DISCOVER).Content()
-                    2 -> com.runinga.feature.shorts.presentation.screen
-                        .ShortsScreen(com.runinga.feature.shorts.presentation.viewmodel.ShortsFeedType.LOVERS).Content()
-                    3 -> com.runinga.feature.shorts.presentation.screen
-                        .ShortsScreen(com.runinga.feature.shorts.presentation.viewmodel.ShortsFeedType.ADMIRING).Content()
+                    1 -> com.krietiva.feature.shorts.presentation.screen
+                        .ShortsScreen(com.krietiva.feature.shorts.presentation.viewmodel.ShortsFeedType.DISCOVER).Content()
+                    2 -> com.krietiva.feature.shorts.presentation.screen
+                        .ShortsScreen(com.krietiva.feature.shorts.presentation.viewmodel.ShortsFeedType.LOVERS).Content()
+                    3 -> com.krietiva.feature.shorts.presentation.screen
+                        .ShortsScreen(com.krietiva.feature.shorts.presentation.viewmodel.ShortsFeedType.ADMIRING).Content()
                 }
             }
 

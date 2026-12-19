@@ -1,10 +1,10 @@
-package com.runinga.feature.sponsored.di
+package com.krietiva.feature.sponsored.di
 
-import com.runinga.feature.sponsored.data.remote.SponsoredApi
-import com.runinga.feature.sponsored.presentation.SponsoredContentManager
-import com.runinga.feature.sponsored.presentation.viewmodel.BrandDashboardViewModel
-import com.runinga.feature.sponsored.presentation.viewmodel.CampaignAnalyticsViewModel
-import com.runinga.feature.sponsored.presentation.viewmodel.CreateCampaignViewModel
+import com.krietiva.feature.sponsored.data.remote.SponsoredApi
+import com.krietiva.feature.sponsored.presentation.SponsoredContentManager
+import com.krietiva.feature.sponsored.presentation.viewmodel.BrandDashboardViewModel
+import com.krietiva.feature.sponsored.presentation.viewmodel.CampaignAnalyticsViewModel
+import com.krietiva.feature.sponsored.presentation.viewmodel.CreateCampaignViewModel
 import org.koin.dsl.module
 
 val sponsoredModule = module {

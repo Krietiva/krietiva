@@ -1,6 +1,6 @@
-package com.runinga.com.core.video
+package com.krietiva.com.core.video
 
-import com.runinga.com.core.util.currentTimeMillis
+import com.krietiva.com.core.util.currentTimeMillis
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job

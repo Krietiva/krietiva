@@ -1,4 +1,4 @@
-﻿import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.io.File
 import java.io.FileInputStream
 import java.util.Properties
@@ -168,15 +168,15 @@ kotlin {
 
 sqldelight {
     databases {
-        create("RuningaDatabase") {
-            packageName.set("com.runinga.db")
+        create("krietivaDatabase") {
+            packageName.set("com.krietiva.db")
             dialect("app.cash.sqldelight:sqlite-3-38-dialect:2.0.2")
         }
     }
 }
 
 buildConfig {
-    packageName("com.runinga.com")
+    packageName("com.krietiva.com")
     
     val localProps = Properties()
     val localPropsFile = project.rootProject.file("local.properties")
@@ -191,11 +191,11 @@ buildConfig {
 }
 
 android {
-    namespace = "com.runinga.com"
+    namespace = "com.krietiva.com"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
 
     defaultConfig {
-        applicationId = "com.runinga.com"
+        applicationId = "com.krietiva.com"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 1
@@ -207,8 +207,8 @@ android {
         }
     }
 
-    // Signing config — reads from runinga-release.properties (DO NOT commit to VCS)
-    val releasePropsFile = File(project.rootProject.rootDir, "runinga-release.properties")
+    // Signing config — reads from krietiva-release.properties (DO NOT commit to VCS)
+    val releasePropsFile = File(project.rootProject.rootDir, "krietiva-release.properties")
     if (releasePropsFile.exists()) {
         val releaseProps = Properties()
         releaseProps.load(FileInputStream(releasePropsFile))

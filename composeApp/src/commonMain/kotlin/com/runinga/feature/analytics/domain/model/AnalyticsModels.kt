@@ -1,4 +1,4 @@
-package com.runinga.feature.analytics.domain.model
+package com.krietiva.feature.analytics.domain.model
 
 data class CreatorAnalytics(
     val periodDays: Int,

@@ -1,4 +1,4 @@
-package com.runinga.com.core.navigation
+package com.krietiva.com.core.navigation
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.foundation.BorderStroke
@@ -6,8 +6,8 @@ import androidx.compose.foundation.shape.CircleShape
 
 
 import org.jetbrains.compose.resources.painterResource
-import krieta.composeapp.generated.resources.Res
-import krieta.composeapp.generated.resources.*
+import Krietiva.composeapp.generated.resources.Res
+import Krietiva.composeapp.generated.resources.*
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
 
@@ -31,7 +31,7 @@ import cafe.adriel.voyager.navigator.tab.CurrentTab
 import cafe.adriel.voyager.navigator.tab.LocalTabNavigator
 import cafe.adriel.voyager.navigator.tab.Tab
 import cafe.adriel.voyager.navigator.tab.TabNavigator
-import com.runinga.com.core.theme.KrietivaColors
+import com.krietiva.com.core.theme.KrietivaColors
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -51,8 +51,8 @@ import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import com.runinga.com.core.util.BackHandler
-import com.runinga.com.core.util.exitApp
+import com.krietiva.com.core.util.BackHandler
+import com.krietiva.com.core.util.exitApp
 
 @OptIn(ExperimentalMaterial3Api::class)
 class MainScreen : Screen {
@@ -190,19 +190,19 @@ private fun CreateBottomSheet(onDismiss: () -> Unit) {
                 horizontalArrangement = Arrangement.SpaceEvenly
             ) {
                 CreateOption("Post", "📸", KrietivaColors.Primary) {
-                    navigator.push(com.runinga.feature.feed.presentation.screen.CreatePostScreen())
+                    navigator.push(com.krietiva.feature.feed.presentation.screen.CreatePostScreen())
                     onDismiss()
                 }
                 CreateOption("Short", "🎥", Color(0xFFE53935)) {
-                    navigator.push(com.runinga.feature.shorts.presentation.screen.CreateShortScreen())
+                    navigator.push(com.krietiva.feature.shorts.presentation.screen.CreateShortScreen())
                     onDismiss()
                 }
                 CreateOption("Contest", "🏆", Color(0xFFFFB300)) {
-                    navigator.push(com.runinga.feature.contests.presentation.screen.CreateContestScreen())
+                    navigator.push(com.krietiva.feature.contests.presentation.screen.CreateContestScreen())
                     onDismiss()
                 }
                 CreateOption("Product", "🛍️", Color(0xFF43A047)) {
-                    navigator.push(com.runinga.feature.shop.presentation.screen.CreateListingScreen())
+                    navigator.push(com.krietiva.feature.shop.presentation.screen.CreateListingScreen())
                     onDismiss()
                 }
             }

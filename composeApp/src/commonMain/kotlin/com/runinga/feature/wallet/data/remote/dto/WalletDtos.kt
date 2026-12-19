@@ -1,4 +1,4 @@
-package com.runinga.feature.wallet.data.remote.dto
+package com.krietiva.feature.wallet.data.remote.dto
 
 import kotlinx.serialization.Serializable
 

@@ -1,4 +1,4 @@
-package com.runinga.feature.ads.presentation.components
+package com.krietiva.feature.ads.presentation.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable

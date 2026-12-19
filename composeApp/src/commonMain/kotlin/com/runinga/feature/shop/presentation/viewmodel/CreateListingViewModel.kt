@@ -1,10 +1,10 @@
-package com.runinga.feature.shop.presentation.viewmodel
-import com.runinga.com.core.util.SafeConversion
+package com.krietiva.feature.shop.presentation.viewmodel
+import com.krietiva.com.core.util.SafeConversion
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.feature.shop.domain.model.Product
-import com.runinga.feature.shop.domain.repository.ShopRepository
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.feature.shop.domain.model.Product
+import com.krietiva.feature.shop.domain.repository.ShopRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -13,7 +13,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.JsonObject
-import com.runinga.com.core.network.ApiConstants
+import com.krietiva.com.core.network.ApiConstants
 
 enum class ProductCategory(val displayName: String, val backendValue: String) {
     VEHICLES("Vehicles", "VEHICLES"),
@@ -245,8 +245,8 @@ data class CreateListingState(
 
 class CreateListingViewModel(
     private val repository: ShopRepository,
-    private val r2MediaUploader: com.runinga.com.core.network.R2MediaUploader,
-    private val currencyProvider: com.runinga.com.core.location.UserCurrencyProvider
+    private val r2MediaUploader: com.krietiva.com.core.network.R2MediaUploader,
+    private val currencyProvider: com.krietiva.com.core.location.UserCurrencyProvider
 ) : ScreenModel {
 
     private val _state = MutableStateFlow(CreateListingState())
@@ -526,7 +526,7 @@ class CreateListingViewModel(
             val brand = extractBrand(s)
             val condition = extractCondition(s)
 
-            val result = (repository as com.runinga.feature.shop.data.repository.ShopRepositoryImpl).createProductWithDetails(
+            val result = (repository as com.krietiva.feature.shop.data.repository.ShopRepositoryImpl).createProductWithDetails(
                 title = s.title,
                 description = s.description,
                 imageUrls = s.imageUrls,

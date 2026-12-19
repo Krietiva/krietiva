@@ -1,6 +1,6 @@
-package com.runinga.com.core.network
+package com.krietiva.com.core.network
 
-import com.runinga.com.core.security.AppConfig
+import com.krietiva.com.core.security.AppConfig
 
 object ApiConstants {
     // Railway backend base URL securely passed via local.properties

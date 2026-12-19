@@ -1,8 +1,8 @@
-package com.runinga.feature.profile.presentation.screen
+package com.krietiva.feature.profile.presentation.screen
 
 import org.jetbrains.compose.resources.painterResource
-import krieta.composeapp.generated.resources.Res
-import krieta.composeapp.generated.resources.*
+import Krietiva.composeapp.generated.resources.Res
+import Krietiva.composeapp.generated.resources.*
 import cafe.adriel.voyager.core.screen.Screen
 import coil3.compose.AsyncImage
 import androidx.compose.ui.layout.ContentScale
@@ -31,13 +31,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cafe.adriel.voyager.koin.koinScreenModel
-import com.runinga.feature.profile.presentation.viewmodel.ProfileViewModel
-import com.runinga.feature.profile.presentation.viewmodel.BioLinksViewModel
-import com.runinga.feature.profile.domain.model.BioLink
-import com.runinga.feature.wallet.presentation.screen.WalletScreen
-import com.runinga.com.core.theme.RuningaColors
+import com.krietiva.feature.profile.presentation.viewmodel.ProfileViewModel
+import com.krietiva.feature.profile.presentation.viewmodel.BioLinksViewModel
+import com.krietiva.feature.profile.domain.model.BioLink
+import com.krietiva.feature.wallet.presentation.screen.WalletScreen
+import com.krietiva.com.core.theme.RuningaColors
 import androidx.compose.ui.platform.LocalUriHandler
-import com.runinga.feature.auth.presentation.screen.LoginScreen
+import com.krietiva.feature.auth.presentation.screen.LoginScreen
 import androidx.compose.foundation.BorderStroke
 import org.koin.core.parameter.parametersOf
 import org.koin.compose.koinInject
@@ -70,7 +70,7 @@ class ProfileScreen(val userId: String? = null) : Screen {
         }
         val profileViewModel = koinScreenModel<ProfileViewModel> { parametersOf(userId) }
         val bioLinksViewModel = koinScreenModel<BioLinksViewModel>()
-        val chatRepository = koinInject<com.runinga.feature.chat.domain.repository.ChatRepository>()
+        val chatRepository = koinInject<com.krietiva.feature.chat.domain.repository.ChatRepository>()
         val scope = rememberCoroutineScope()
         
         val profileState by profileViewModel.state.collectAsState()
@@ -99,10 +99,10 @@ class ProfileScreen(val userId: String? = null) : Screen {
         LaunchedEffect(Unit) {
             profileViewModel.navigationEvents.collectLatest { event ->
                 when (event) {
-                    is com.runinga.feature.profile.presentation.viewmodel.ProfileViewModel.NavigationEvent.OpenChat -> {
-                        navigator.push(com.runinga.feature.chat.presentation.room.ChatRoomScreen(event.chatId, ""))
+                    is com.krietiva.feature.profile.presentation.viewmodel.ProfileViewModel.NavigationEvent.OpenChat -> {
+                        navigator.push(com.krietiva.feature.chat.presentation.room.ChatRoomScreen(event.chatId, ""))
                     }
-                    is com.runinga.feature.profile.presentation.viewmodel.ProfileViewModel.NavigationEvent.ShowError -> {
+                    is com.krietiva.feature.profile.presentation.viewmodel.ProfileViewModel.NavigationEvent.ShowError -> {
                         errorMessage = event.message
                     }
                 }
@@ -861,7 +861,7 @@ class ProfileScreen(val userId: String? = null) : Screen {
                                     description = if (isOwnProfile) "Join live contests, compete with other creators, win cash prizes, and build your reputation!" else "This user hasn't participated in any contests yet.",
                                     buttonText = "Explore Contests",
                                     onButtonClick = {
-                                        navigator.push(com.runinga.feature.contests.presentation.screen.ContestFeedScreen())
+                                        navigator.push(com.krietiva.feature.contests.presentation.screen.ContestFeedScreen())
                                     }
                                 )
                                 2 -> TabEmptyState(
@@ -870,7 +870,7 @@ class ProfileScreen(val userId: String? = null) : Screen {
                                     description = if (isOwnProfile) "Content you admire or love across the platform will appear here in your private archive." else "Liked contents are kept private.",
                                     buttonText = "Browse Feed",
                                     onButtonClick = {
-                                        rootNavigator.replaceAll(com.runinga.feature.feed.presentation.screen.HomeScreen())
+                                        rootNavigator.replaceAll(com.krietiva.feature.feed.presentation.screen.HomeScreen())
                                     }
                                 )
                             }

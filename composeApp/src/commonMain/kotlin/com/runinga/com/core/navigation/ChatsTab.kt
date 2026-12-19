@@ -1,8 +1,8 @@
-package com.runinga.com.core.navigation
+package com.krietiva.com.core.navigation
 
 import org.jetbrains.compose.resources.painterResource
-import krieta.composeapp.generated.resources.Res
-import krieta.composeapp.generated.resources.*
+import Krietiva.composeapp.generated.resources.Res
+import Krietiva.composeapp.generated.resources.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 
@@ -10,7 +10,7 @@ import cafe.adriel.voyager.navigator.Navigator
 import cafe.adriel.voyager.navigator.CurrentScreen
 import cafe.adriel.voyager.navigator.tab.Tab
 import cafe.adriel.voyager.navigator.tab.TabOptions
-import com.runinga.feature.chat.presentation.list.ChatListScreen
+import com.krietiva.feature.chat.presentation.list.ChatListScreen
 
 object ChatsTab : Tab {
     override val options: TabOptions

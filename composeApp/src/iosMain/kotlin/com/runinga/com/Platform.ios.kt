@@ -1,4 +1,4 @@
-﻿package com.runinga.com
+package com.krietiva.com
 
 import platform.UIKit.UIDevice
 

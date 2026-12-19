@@ -1,11 +1,11 @@
-package com.runinga.feature.feed.presentation.viewmodel
+package com.krietiva.feature.feed.presentation.viewmodel
 
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
-import com.runinga.com.core.network.R2MediaUploader
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.com.core.network.ApiConstants
-import com.runinga.feature.feed.domain.repository.FeedRepository
+import com.krietiva.com.core.network.R2MediaUploader
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.com.core.network.ApiConstants
+import com.krietiva.feature.feed.domain.repository.FeedRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -87,9 +87,9 @@ class CreatePostViewModel(
             // In a complete implementation we could zip multiple jobs or pass an array of URIs
             val firstFile = currentState.imageFiles.firstOrNull()
             if (firstFile != null) {
-                val filePath = com.runinga.com.core.util.FileStreamer.getFilePathOrUri(firstFile)
-                com.runinga.com.core.upload.BackgroundUploader.enqueueUpload(
-                    type = com.runinga.com.core.upload.UploadType.POST,
+                val filePath = com.krietiva.com.core.util.FileStreamer.getFilePathOrUri(firstFile)
+                com.krietiva.com.core.upload.BackgroundUploader.enqueueUpload(
+                    type = com.krietiva.com.core.upload.UploadType.POST,
                     filePath = filePath,
                     caption = currentState.caption,
                     isLocked = currentState.isLocked,

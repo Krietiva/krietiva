@@ -1,6 +1,6 @@
-﻿package com.runinga.com.core.security
+package com.krietiva.com.core.security
 
-import com.runinga.com.BuildConfig
+import com.krietiva.com.BuildConfig
 
 actual object AppConfig {
     actual val RAILWAY_URL: String = BuildConfig.RAILWAY_URL

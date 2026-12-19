@@ -1,10 +1,10 @@
-package com.runinga.feature.comments.domain.repository
+package com.krietiva.feature.comments.domain.repository
 
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.feature.comments.domain.model.Comment
-import com.runinga.feature.comments.domain.model.CommentSettings
-import com.runinga.feature.comments.domain.model.CommentSortType
-import com.runinga.feature.comments.domain.model.ContentType
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.feature.comments.domain.model.Comment
+import com.krietiva.feature.comments.domain.model.CommentSettings
+import com.krietiva.feature.comments.domain.model.CommentSortType
+import com.krietiva.feature.comments.domain.model.ContentType
 
 interface CommentsRepository {
     suspend fun getComments(

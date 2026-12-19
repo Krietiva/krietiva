@@ -1,29 +1,29 @@
-package com.runinga.com.core.di
+package com.krietiva.com.core.di
 
-import com.runinga.com.core.location.UserCurrencyProvider
-import com.runinga.com.core.network.KtorClientFactory
-import com.runinga.com.core.offline.MediaCacheManager
-import com.runinga.com.core.offline.OfflineActionQueue
-import com.runinga.com.core.offline.OfflineModeGuard
-import com.runinga.com.core.security.DatabaseEncryption
-import com.runinga.com.core.security.DataIntegrityChecker
-import com.runinga.com.core.security.FinancialTransactionSecurity
-import com.runinga.com.core.security.SecurityManager
-import com.runinga.com.core.security.TokenManager
-import com.runinga.com.core.security.DeviceSecurity
-import com.runinga.com.core.session.SessionManager
-import com.runinga.feature.auth.di.authModule
-import com.runinga.feature.contests.di.contestsModule
-import com.runinga.feature.feed.di.feedModule
-import com.runinga.feature.shorts.di.shortsModule
-import com.runinga.feature.wallet.di.walletModule
-import com.runinga.feature.profile.di.profileModule
-import com.runinga.feature.shop.di.shopModule
-import com.runinga.feature.analytics.di.analyticsModule
-import com.runinga.feature.comments.di.commentsModule
-import com.runinga.feature.marketplace.di.marketplaceModule
-import com.runinga.feature.explore.di.exploreModule
-import com.runinga.com.core.network.WebSocketService
+import com.krietiva.com.core.location.UserCurrencyProvider
+import com.krietiva.com.core.network.KtorClientFactory
+import com.krietiva.com.core.offline.MediaCacheManager
+import com.krietiva.com.core.offline.OfflineActionQueue
+import com.krietiva.com.core.offline.OfflineModeGuard
+import com.krietiva.com.core.security.DatabaseEncryption
+import com.krietiva.com.core.security.DataIntegrityChecker
+import com.krietiva.com.core.security.FinancialTransactionSecurity
+import com.krietiva.com.core.security.SecurityManager
+import com.krietiva.com.core.security.TokenManager
+import com.krietiva.com.core.security.DeviceSecurity
+import com.krietiva.com.core.session.SessionManager
+import com.krietiva.feature.auth.di.authModule
+import com.krietiva.feature.contests.di.contestsModule
+import com.krietiva.feature.feed.di.feedModule
+import com.krietiva.feature.shorts.di.shortsModule
+import com.krietiva.feature.wallet.di.walletModule
+import com.krietiva.feature.profile.di.profileModule
+import com.krietiva.feature.shop.di.shopModule
+import com.krietiva.feature.analytics.di.analyticsModule
+import com.krietiva.feature.comments.di.commentsModule
+import com.krietiva.feature.marketplace.di.marketplaceModule
+import com.krietiva.feature.explore.di.exploreModule
+import com.krietiva.com.core.network.WebSocketService
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
@@ -31,17 +31,17 @@ import org.koin.core.module.Module
 import org.koin.dsl.module
 
 expect fun platformModule(): Module
-expect fun getShareManager(): com.runinga.com.core.util.ShareManager
+expect fun getShareManager(): com.krietiva.com.core.util.ShareManager
 
 val coreModule = module {
     single<HttpClient> { KtorClientFactory.create(get<TokenManager>(), get<DeviceSecurity>(), get<SessionManager>()) }
     single { WebSocketService(get(), get()) }
-    single { com.runinga.com.core.network.R2Uploader(get()) }
-    single { com.runinga.com.core.network.R2MediaUploader(get()) }
-    single<com.runinga.com.core.upload.UploadApi> { com.runinga.com.core.upload.UploadApiImpl(get()) }
+    single { com.krietiva.com.core.network.R2Uploader(get()) }
+    single { com.krietiva.com.core.network.R2MediaUploader(get()) }
+    single<com.krietiva.com.core.upload.UploadApi> { com.krietiva.com.core.upload.UploadApiImpl(get()) }
     single { SessionManager() }
     single { UserCurrencyProvider(get(), get()) }
-    single<com.runinga.com.core.util.ShareManager> { getShareManager() }
+    single<com.krietiva.com.core.util.ShareManager> { getShareManager() }
     
     // Offline support
     single { CoroutineScope(SupervisorJob()) }
@@ -69,8 +69,8 @@ val appModules: List<Module>
         analyticsModule,
         commentsModule,
         exploreModule,
-        com.runinga.feature.chat.di.chatModule,
-        com.runinga.feature.stories.di.storiesModule,
-        com.runinga.feature.sponsored.di.sponsoredModule,
+        com.krietiva.feature.chat.di.chatModule,
+        com.krietiva.feature.stories.di.storiesModule,
+        com.krietiva.feature.sponsored.di.sponsoredModule,
         marketplaceModule,
     )

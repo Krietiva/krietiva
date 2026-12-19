@@ -1,11 +1,11 @@
-package com.runinga.feature.shorts.presentation.viewmodel
+package com.krietiva.feature.shorts.presentation.viewmodel
 
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
-import com.runinga.com.core.network.R2MediaUploader
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.com.core.network.ApiConstants
-import com.runinga.feature.shorts.domain.repository.ShortsRepository
+import com.krietiva.com.core.network.R2MediaUploader
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.com.core.network.ApiConstants
+import com.krietiva.feature.shorts.domain.repository.ShortsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -72,9 +72,9 @@ class CreateShortViewModel(
             _state.value = currentState.copy(isPosting = true, error = null)
 
             try {
-                val filePath = com.runinga.com.core.util.FileStreamer.getFilePathOrUri(currentState.videoFile!!)
-                com.runinga.com.core.upload.BackgroundUploader.enqueueUpload(
-                    type = com.runinga.com.core.upload.UploadType.SHORT,
+                val filePath = com.krietiva.com.core.util.FileStreamer.getFilePathOrUri(currentState.videoFile!!)
+                com.krietiva.com.core.upload.BackgroundUploader.enqueueUpload(
+                    type = com.krietiva.com.core.upload.UploadType.SHORT,
                     filePath = filePath,
                     caption = currentState.caption,
                     isLocked = currentState.isLocked,

@@ -1,4 +1,4 @@
-package com.runinga.com.core.security
+package com.krietiva.com.core.security
 
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -31,7 +31,7 @@ class FinancialTransactionSecurity {
     @OptIn(ExperimentalEncodingApi::class)
     suspend fun initializeSessionSecret(secret: String, expiresAt: Long) = mutex.withLock {
         require(secret.isNotEmpty()) { "Session secret cannot be empty" }
-        require(expiresAt > com.runinga.com.core.util.currentTimeMillis()) { "Secret already expired" }
+        require(expiresAt > com.krietiva.com.core.util.currentTimeMillis()) { "Secret already expired" }
         
         sessionSecret = Base64.decode(secret)
         secretExpiresAt = expiresAt
@@ -43,7 +43,7 @@ class FinancialTransactionSecurity {
      * Check if session secret is valid and not expired
      */
     suspend fun isSessionValid(): Boolean = mutex.withLock {
-        sessionSecret != null && com.runinga.com.core.util.currentTimeMillis() < secretExpiresAt
+        sessionSecret != null && com.krietiva.com.core.util.currentTimeMillis() < secretExpiresAt
     }
     
     /**

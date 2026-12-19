@@ -1,12 +1,12 @@
-package com.runinga.feature.shop.presentation.viewmodel
+package com.krietiva.feature.shop.presentation.viewmodel
 
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.feature.shop.data.remote.ShopSocketEvent
-import com.runinga.feature.shop.data.remote.ShopWebSocketManager
-import com.runinga.feature.shop.domain.model.Product
-import com.runinga.feature.shop.domain.repository.ShopRepository
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.feature.shop.data.remote.ShopSocketEvent
+import com.krietiva.feature.shop.data.remote.ShopWebSocketManager
+import com.krietiva.feature.shop.domain.model.Product
+import com.krietiva.feature.shop.domain.repository.ShopRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

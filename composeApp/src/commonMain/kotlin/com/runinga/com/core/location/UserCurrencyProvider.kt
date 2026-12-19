@@ -1,8 +1,8 @@
-package com.runinga.com.core.location
+package com.krietiva.com.core.location
 
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.feature.wallet.domain.model.ExchangeRate
-import com.runinga.feature.wallet.domain.repository.WalletRepository
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.feature.wallet.domain.model.ExchangeRate
+import com.krietiva.feature.wallet.domain.repository.WalletRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -121,7 +121,7 @@ class UserCurrencyProvider(
      * Format Kr amount with Kr symbol: "Kr 500"
      */
     fun formatWithKr(krAmount: Double): String {
-        return com.runinga.com.core.util.KrCurrencyFormatter.formatKr(krAmount)
+        return com.krietiva.com.core.util.KrCurrencyFormatter.formatKr(krAmount)
     }
 
     /**
@@ -129,7 +129,7 @@ class UserCurrencyProvider(
      */
     fun formatWithFiat(krAmount: Double): String {
         val fiat = krToFiat(krAmount)
-        return com.runinga.com.core.util.KrCurrencyFormatter.formatKrWithFiat(
+        return com.krietiva.com.core.util.KrCurrencyFormatter.formatKrWithFiat(
             krAmount, fiat, currencyCode
         )
     }

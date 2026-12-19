@@ -1,8 +1,8 @@
-package com.runinga.feature.marketplace.presentation.screen
-import com.runinga.com.core.util.SafeConversion
+package com.krietiva.feature.marketplace.presentation.screen
+import com.krietiva.com.core.util.SafeConversion
 import org.jetbrains.compose.resources.painterResource
-import krieta.composeapp.generated.resources.Res
-import krieta.composeapp.generated.resources.*
+import Krietiva.composeapp.generated.resources.Res
+import Krietiva.composeapp.generated.resources.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -11,7 +11,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.runinga.feature.marketplace.presentation.viewmodel.*
+import com.krietiva.feature.marketplace.presentation.viewmodel.*
 import org.koin.compose.koinInject
 
 @OptIn(ExperimentalMaterial3Api::class)

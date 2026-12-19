@@ -1,10 +1,10 @@
-package com.runinga.feature.shop.presentation.viewmodel
+package com.krietiva.feature.shop.presentation.viewmodel
 
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.feature.shop.domain.model.Product
-import com.runinga.feature.shop.domain.repository.ShopRepository
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.feature.shop.domain.model.Product
+import com.krietiva.feature.shop.domain.repository.ShopRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -17,7 +17,7 @@ data class ProductDetailState(
     val bargainPrice: String = "",
     val bargainError: String? = null,
     val bargainSuccess: Boolean = false,
-    val reviews: List<com.runinga.feature.shop.domain.model.ProductReview> = emptyList(),
+    val reviews: List<com.krietiva.feature.shop.domain.model.ProductReview> = emptyList(),
     val reviewsLoading: Boolean = false,
     val reviewsCursor: String? = null,
     val hasMoreReviews: Boolean = false,
@@ -59,7 +59,7 @@ class ProductDetailViewModel(
     private fun loadReviews(cursor: String? = null) {
         screenModelScope.launch {
             _state.value = _state.value.copy(reviewsLoading = true)
-            when (val result = (repository as com.runinga.feature.shop.data.repository.ShopRepositoryImpl).getProductReviews(productId, cursor)) {
+            when (val result = (repository as com.krietiva.feature.shop.data.repository.ShopRepositoryImpl).getProductReviews(productId, cursor)) {
                 is NetworkResult.Success -> {
                     val currentReviews = if (cursor == null) emptyList() else _state.value.reviews
                     _state.value = _state.value.copy(
@@ -162,7 +162,7 @@ class ProductDetailViewModel(
 
         screenModelScope.launch {
             _state.value = _state.value.copy(reviewSubmitting = true, reviewError = null)
-            when (val result = (repository as com.runinga.feature.shop.data.repository.ShopRepositoryImpl).createReview(
+            when (val result = (repository as com.krietiva.feature.shop.data.repository.ShopRepositoryImpl).createReview(
                 productId = productId,
                 rating = rating,
                 title = title.ifBlank { null },

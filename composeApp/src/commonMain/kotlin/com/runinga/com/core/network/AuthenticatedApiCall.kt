@@ -1,7 +1,7 @@
-package com.runinga.com.core.network
+package com.krietiva.com.core.network
 
-import com.runinga.com.core.security.TokenManager
-import com.runinga.com.core.session.SessionManager
+import com.krietiva.com.core.security.TokenManager
+import com.krietiva.com.core.session.SessionManager
 import io.ktor.client.plugins.ClientRequestException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

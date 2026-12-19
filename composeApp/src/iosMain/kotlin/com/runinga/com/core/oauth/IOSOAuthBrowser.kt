@@ -1,4 +1,4 @@
-﻿package com.runinga.com.core.oauth
+package com.krietiva.com.core.oauth
 
 import kotlinx.cinterop.ExperimentalForeignApi
 import platform.AuthenticationServices.*

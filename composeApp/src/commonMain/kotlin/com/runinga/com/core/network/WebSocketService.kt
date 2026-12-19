@@ -1,7 +1,7 @@
-package com.runinga.com.core.network
+package com.krietiva.com.core.network
 
-import com.runinga.com.core.security.TokenManager
-import com.runinga.com.core.util.currentTimeMillis
+import com.krietiva.com.core.security.TokenManager
+import com.krietiva.com.core.util.currentTimeMillis
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.websocket.webSocketSession
 import io.ktor.websocket.Frame

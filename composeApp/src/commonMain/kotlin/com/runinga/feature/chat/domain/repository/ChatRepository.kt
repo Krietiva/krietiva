@@ -1,8 +1,8 @@
-package com.runinga.feature.chat.domain.repository
+package com.krietiva.feature.chat.domain.repository
 
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.feature.chat.domain.model.Chat
-import com.runinga.feature.chat.domain.model.ChatMessage
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.feature.chat.domain.model.Chat
+import com.krietiva.feature.chat.domain.model.ChatMessage
 
 interface ChatRepository {
     suspend fun getChats(page: Int = 1): NetworkResult<List<Chat>>

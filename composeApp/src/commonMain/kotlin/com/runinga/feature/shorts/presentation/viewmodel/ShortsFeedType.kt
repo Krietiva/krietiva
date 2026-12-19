@@ -1,4 +1,4 @@
-package com.runinga.feature.shorts.presentation.viewmodel
+package com.krietiva.feature.shorts.presentation.viewmodel
 
 enum class ShortsFeedType {
     ADMIRING,  // Own shorts + people you admire who DON'T admire you back (one-way). Excludes: Lovers

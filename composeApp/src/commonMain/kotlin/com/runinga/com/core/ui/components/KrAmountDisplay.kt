@@ -1,4 +1,4 @@
-package com.runinga.com.core.ui.components
+package com.krietiva.com.core.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,7 +9,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.runinga.com.core.theme.RuningaColors
+import com.krietiva.com.core.theme.RuningaColors
 
 /**
  * Displays a Rc amount with fiat equivalent below.
@@ -30,8 +30,8 @@ fun RcAmountDisplay(
     showFiat: Boolean = true,
     large: Boolean = false
 ) {
-    val krText = com.runinga.com.core.util.KrCurrencyFormatter.formatKr(krAmount)
-    val fiatText = com.runinga.com.core.util.KrCurrencyFormatter.formatFiat(fiatAmount, currencyCode)
+    val krText = com.krietiva.com.core.util.KrCurrencyFormatter.formatKr(krAmount)
+    val fiatText = com.krietiva.com.core.util.KrCurrencyFormatter.formatFiat(fiatAmount, currencyCode)
 
     Column(
         modifier = modifier,

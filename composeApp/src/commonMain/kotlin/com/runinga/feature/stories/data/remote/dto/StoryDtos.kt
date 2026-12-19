@@ -1,4 +1,4 @@
-package com.runinga.feature.stories.data.remote.dto
+package com.krietiva.feature.stories.data.remote.dto
 
 import kotlinx.serialization.Serializable
 

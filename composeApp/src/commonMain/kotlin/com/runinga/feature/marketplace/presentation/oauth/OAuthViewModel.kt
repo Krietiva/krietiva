@@ -1,11 +1,11 @@
-package com.runinga.feature.marketplace.presentation.oauth
+package com.krietiva.feature.marketplace.presentation.oauth
 
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.com.core.oauth.OAuthBrowser
-import com.runinga.com.core.oauth.OAuthResult
-import com.runinga.feature.marketplace.domain.repository.MarketplaceRepository
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.com.core.oauth.OAuthBrowser
+import com.krietiva.com.core.oauth.OAuthResult
+import com.krietiva.feature.marketplace.domain.repository.MarketplaceRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -80,7 +80,7 @@ class OAuthViewModel(
             when (val result = repository.getOAuthUrl(platform)) {
                 is NetworkResult.Success -> {
                     val authUrl = result.data.authUrl
-                    val callbackScheme = "runinga"
+                    val callbackScheme = "Krietiva"
                     
                     when (val browserResult = oauthBrowser.openAuthUrl(authUrl, callbackScheme)) {
                         is OAuthResult.Success -> {

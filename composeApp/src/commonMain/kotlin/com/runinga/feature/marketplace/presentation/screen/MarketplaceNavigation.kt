@@ -1,8 +1,8 @@
-package com.runinga.feature.marketplace.presentation.screen
+package com.krietiva.feature.marketplace.presentation.screen
 
 import org.jetbrains.compose.resources.painterResource
-import krieta.composeapp.generated.resources.Res
-import krieta.composeapp.generated.resources.*
+import Krietiva.composeapp.generated.resources.Res
+import Krietiva.composeapp.generated.resources.*
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -24,7 +24,7 @@ class InfluencerSearchScreenNav : Screen {
         InfluencerSearchScreen(
             onInfluencerClick = { userId ->
                 // Navigate to influencer profile
-                navigator.push(com.runinga.feature.profile.presentation.screen.ProfileScreen(userId))
+                navigator.push(com.krietiva.feature.profile.presentation.screen.ProfileScreen(userId))
             }
         )
     }

@@ -1,4 +1,4 @@
-package com.runinga.com.core.security
+package com.krietiva.com.core.security
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -97,7 +97,7 @@ object SecurityLogger {
     data class SecurityEvent(
         val type: EventType,
         val message: String,
-        val timestamp: Long = com.runinga.com.core.util.currentTimeMillis()
+        val timestamp: Long = com.krietiva.com.core.util.currentTimeMillis()
     )
     
     enum class EventType {

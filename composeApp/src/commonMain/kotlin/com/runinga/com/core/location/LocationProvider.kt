@@ -1,4 +1,4 @@
-package com.runinga.com.core.location
+package com.krietiva.com.core.location
 
 /**
  * Platform-specific location/country detection.

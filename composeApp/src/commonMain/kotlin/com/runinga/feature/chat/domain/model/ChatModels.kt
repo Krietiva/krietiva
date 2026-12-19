@@ -1,4 +1,4 @@
-package com.runinga.feature.chat.domain.model
+package com.krietiva.feature.chat.domain.model
 
 import kotlinx.datetime.Instant
 

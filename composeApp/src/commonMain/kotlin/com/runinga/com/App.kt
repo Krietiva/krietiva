@@ -1,4 +1,4 @@
-package com.runinga.com
+package com.krietiva.com
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -11,12 +11,12 @@ import androidx.compose.ui.graphics.Color
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.Navigator
 import cafe.adriel.voyager.transitions.SlideTransition
-import com.runinga.feature.auth.presentation.screen.LoginScreen
-import com.runinga.com.core.navigation.MainScreen
-import com.runinga.com.core.security.TokenManager
-import com.runinga.com.core.session.SessionManager
-import com.runinga.com.core.theme.KrietivaTheme
-import com.runinga.com.core.theme.KrietivaColors
+import com.krietiva.feature.auth.presentation.screen.LoginScreen
+import com.krietiva.com.core.navigation.MainScreen
+import com.krietiva.com.core.security.TokenManager
+import com.krietiva.com.core.session.SessionManager
+import com.krietiva.com.core.theme.KrietivaTheme
+import com.krietiva.com.core.theme.KrietivaColors
 import org.koin.compose.KoinContext
 import org.koin.compose.koinInject
 

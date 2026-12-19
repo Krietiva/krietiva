@@ -1,9 +1,9 @@
-package com.runinga.feature.stories.di
+package com.krietiva.feature.stories.di
 
-import com.runinga.feature.stories.data.remote.StoryApi
-import com.runinga.feature.stories.data.repository.StoryRepositoryImpl
-import com.runinga.feature.stories.domain.repository.StoryRepository
-import com.runinga.feature.stories.presentation.viewmodel.StoriesViewModel
+import com.krietiva.feature.stories.data.remote.StoryApi
+import com.krietiva.feature.stories.data.repository.StoryRepositoryImpl
+import com.krietiva.feature.stories.domain.repository.StoryRepository
+import com.krietiva.feature.stories.presentation.viewmodel.StoriesViewModel
 import org.koin.dsl.module
 
 val storiesModule = module {

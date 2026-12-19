@@ -1,8 +1,8 @@
-package com.runinga.feature.contests.domain.repository
+package com.krietiva.feature.contests.domain.repository
 
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.feature.contests.data.remote.dto.*
-import com.runinga.feature.contests.domain.model.Contest
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.feature.contests.data.remote.dto.*
+import com.krietiva.feature.contests.domain.model.Contest
 
 /**
  * Repository interface for team-related operations.

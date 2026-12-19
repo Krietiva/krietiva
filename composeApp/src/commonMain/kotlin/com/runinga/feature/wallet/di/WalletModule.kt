@@ -1,12 +1,12 @@
-package com.runinga.feature.wallet.di
+package com.krietiva.feature.wallet.di
 
-import com.runinga.com.core.location.LocationProvider
-import com.runinga.feature.wallet.data.remote.WalletApi
-import com.runinga.feature.wallet.data.repository.WalletRepositoryImpl
-import com.runinga.feature.wallet.domain.repository.WalletRepository
-import com.runinga.feature.wallet.presentation.viewmodel.TopupViewModel
-import com.runinga.feature.wallet.presentation.viewmodel.WalletViewModel
-import com.runinga.feature.wallet.presentation.viewmodel.WithdrawViewModel
+import com.krietiva.com.core.location.LocationProvider
+import com.krietiva.feature.wallet.data.remote.WalletApi
+import com.krietiva.feature.wallet.data.repository.WalletRepositoryImpl
+import com.krietiva.feature.wallet.domain.repository.WalletRepository
+import com.krietiva.feature.wallet.presentation.viewmodel.TopupViewModel
+import com.krietiva.feature.wallet.presentation.viewmodel.WalletViewModel
+import com.krietiva.feature.wallet.presentation.viewmodel.WithdrawViewModel
 import org.koin.dsl.module
 
 val walletModule = module {
@@ -19,7 +19,7 @@ val walletModule = module {
         TopupViewModel(get(), locationProvider.getCurrentCurrency())
     }
     factory {
-        com.runinga.feature.wallet.presentation.viewmodel.WithdrawViewModel(
+        com.krietiva.feature.wallet.presentation.viewmodel.WithdrawViewModel(
             walletRepository = get(),
             userCurrency = get<LocationProvider>().getCurrentCurrency(),
             biometricAuthenticator = get(),
@@ -28,7 +28,7 @@ val walletModule = module {
         )
     }
     factory {
-        com.runinga.feature.wallet.presentation.withdraw.WithdrawViewModel(
+        com.krietiva.feature.wallet.presentation.withdraw.WithdrawViewModel(
             repository = get(),
             deviceSecurityChecker = get()
         )

@@ -1,4 +1,4 @@
-package com.runinga.feature.ads.presentation.screen
+package com.krietiva.feature.ads.presentation.screen
 
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*

@@ -1,16 +1,16 @@
-package com.runinga.feature.contests.presentation.viewmodel
+package com.krietiva.feature.contests.presentation.viewmodel
 
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
-import com.runinga.com.core.network.R2MediaUploader
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.com.core.network.ApiConstants
-import com.runinga.com.core.util.SafeConversion
-import com.runinga.com.core.security.InputValidator
-import com.runinga.feature.contests.data.remote.dto.CreateContestRequestDto
-import com.runinga.feature.contests.data.remote.dto.PrizeDistributionDto
-import com.runinga.feature.contests.data.remote.dto.RequiredActionDto
-import com.runinga.feature.contests.domain.repository.ContestsRepository
+import com.krietiva.com.core.network.R2MediaUploader
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.com.core.network.ApiConstants
+import com.krietiva.com.core.util.SafeConversion
+import com.krietiva.com.core.security.InputValidator
+import com.krietiva.feature.contests.data.remote.dto.CreateContestRequestDto
+import com.krietiva.feature.contests.data.remote.dto.PrizeDistributionDto
+import com.krietiva.feature.contests.data.remote.dto.RequiredActionDto
+import com.krietiva.feature.contests.domain.repository.ContestsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -20,7 +20,7 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.Instant
 import kotlinx.datetime.plus
 import kotlin.time.ExperimentalTime
-import com.runinga.com.core.util.formatString
+import com.krietiva.com.core.util.formatString
 
 // Enums for wizard configuration
 enum class ParticipationType {
@@ -121,7 +121,7 @@ data class CreateContestState(
     // Step 5: Judge Assignment (Subtask 2.6)
     val judges: List<Judge> = emptyList(),
     val judgeSearchQuery: String = "",
-    val judgeSearchResults: List<com.runinga.feature.profile.domain.model.SocialUser> = emptyList(),
+    val judgeSearchResults: List<com.krietiva.feature.profile.domain.model.SocialUser> = emptyList(),
     val isSearchingJudges: Boolean = false,
     
     // Legacy fields (kept for backward compatibility)
@@ -254,9 +254,9 @@ data class CreateContestState(
 class CreateContestViewModel(
     private val repository: ContestsRepository,
     private val r2MediaUploader: R2MediaUploader,
-    private val currencyProvider: com.runinga.com.core.location.UserCurrencyProvider,
-    private val profileRepository: com.runinga.feature.profile.domain.repository.ProfileRepository,
-    private val walletRepository: com.runinga.feature.wallet.domain.repository.WalletRepository
+    private val currencyProvider: com.krietiva.com.core.location.UserCurrencyProvider,
+    private val profileRepository: com.krietiva.feature.profile.domain.repository.ProfileRepository,
+    private val walletRepository: com.krietiva.feature.wallet.domain.repository.WalletRepository
 ) : ScreenModel {
 
     private val _state = MutableStateFlow(CreateContestState())
@@ -466,7 +466,7 @@ class CreateContestViewModel(
                 when (currentState.taskType) {
                     TaskType.FOLLOW_RUNINGA -> {
                         if (currentState.taskConfiguration.isBlank()) {
-                            errors["taskConfiguration"] = "Runinga username is required"
+                            errors["taskConfiguration"] = "Krietiva username is required"
                         }
                     }
                     TaskType.SUBSCRIBE_YOUTUBE -> {
@@ -613,7 +613,7 @@ class CreateContestViewModel(
      */
     fun convertToKr(fiatAmount: Double, applyMargin: Boolean = true): Double {
         val rate = currencyProvider.exchangeRate.value?.baseRate ?: 0.0
-        return com.runinga.com.core.util.KrCurrencyFormatter.fiatToKr(fiatAmount, rate, applyMargin)
+        return com.krietiva.com.core.util.KrCurrencyFormatter.fiatToKr(fiatAmount, rate, applyMargin)
     }
     
     /**
@@ -626,7 +626,7 @@ class CreateContestViewModel(
      */
     fun convertToFiat(krAmount: Double, applyMargin: Boolean = true): Double {
         val rate = currencyProvider.exchangeRate.value?.baseRate ?: 0.0
-        return com.runinga.com.core.util.KrCurrencyFormatter.krToFiat(krAmount, rate, applyMargin)
+        return com.krietiva.com.core.util.KrCurrencyFormatter.krToFiat(krAmount, rate, applyMargin)
     }
     
     /**
@@ -649,7 +649,7 @@ class CreateContestViewModel(
      */
     fun formatFiat(fiatAmount: Double): String {
         val currencyCode = currencyProvider.currencyCode
-        return com.runinga.com.core.util.KrCurrencyFormatter.formatFiat(fiatAmount, currencyCode)
+        return com.krietiva.com.core.util.KrCurrencyFormatter.formatFiat(fiatAmount, currencyCode)
     }
     
     /**
@@ -660,7 +660,7 @@ class CreateContestViewModel(
      * @return Formatted Rc string
      */
     fun formatKr(krAmount: Double): String {
-        return com.runinga.com.core.util.KrCurrencyFormatter.formatKr(krAmount)
+        return com.krietiva.com.core.util.KrCurrencyFormatter.formatKr(krAmount)
     }
     
     /**
@@ -946,7 +946,7 @@ class CreateContestViewModel(
         }
     }
     
-    fun addJudgeFromSearchResult(user: com.runinga.feature.profile.domain.model.SocialUser) {
+    fun addJudgeFromSearchResult(user: com.krietiva.feature.profile.domain.model.SocialUser) {
         val judge = Judge(
             userId = user.id,
             username = user.username,
@@ -992,9 +992,9 @@ class CreateContestViewModel(
             _state.value = currentState.copy(isPosting = true, error = null)
 
             if (currentState.coverImageFile != null) {
-                val filePath = com.runinga.com.core.util.FileStreamer.getFilePathOrUri(currentState.coverImageFile)
-                com.runinga.com.core.upload.BackgroundUploader.enqueueUpload(
-                    type = com.runinga.com.core.upload.UploadType.CONTEST,
+                val filePath = com.krietiva.com.core.util.FileStreamer.getFilePathOrUri(currentState.coverImageFile)
+                com.krietiva.com.core.upload.BackgroundUploader.enqueueUpload(
+                    type = com.krietiva.com.core.upload.UploadType.CONTEST,
                     filePath = filePath,
                     caption = currentState.title,
                     additionalData = mapOf(
@@ -1128,7 +1128,7 @@ class CreateContestViewModel(
                     judgingCriteria = judgingCriteria,
                     sponsorName = null, // Not configured in wizard yet
                     sponsorUrl = null, // Not configured in wizard yet
-                    deadline = currentState.endDate?.toString() ?: kotlinx.datetime.Instant.fromEpochMilliseconds(com.runinga.com.core.util.currentTimeMillis()).plus(7, DateTimeUnit.DAY, kotlinx.datetime.TimeZone.UTC).toString(),
+                    deadline = currentState.endDate?.toString() ?: kotlinx.datetime.Instant.fromEpochMilliseconds(com.krietiva.com.core.util.currentTimeMillis()).plus(7, DateTimeUnit.DAY, kotlinx.datetime.TimeZone.UTC).toString(),
                     coverMediaUrl = null, // Cover image upload not implemented in wizard yet
                     // Task 12.1: Add participationType, teamSize, maxTeams fields (Requirements 13.2, 13.3, 13.4)
                     participationType = participationTypeString,
@@ -1200,7 +1200,7 @@ class CreateContestViewModel(
 // Helper function to get task type labels
 private fun getTaskTypeLabel(taskType: TaskType): String {
     return when (taskType) {
-        TaskType.FOLLOW_RUNINGA -> "Follow Runinga"
+        TaskType.FOLLOW_RUNINGA -> "Follow Krietiva"
         TaskType.SUBSCRIBE_YOUTUBE -> "Subscribe YouTube"
         TaskType.FOLLOW_SPOTIFY -> "Follow Spotify"
         TaskType.FOLLOW_INSTAGRAM -> "Follow Instagram"

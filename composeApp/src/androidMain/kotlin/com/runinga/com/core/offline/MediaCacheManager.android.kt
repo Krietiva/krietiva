@@ -1,4 +1,4 @@
-﻿package com.runinga.com.core.offline
+package com.krietiva.com.core.offline
 
 import android.content.Context
 import kotlinx.coroutines.Dispatchers

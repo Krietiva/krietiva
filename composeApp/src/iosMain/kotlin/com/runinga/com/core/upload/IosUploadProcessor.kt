@@ -1,12 +1,12 @@
-﻿package com.runinga.com.core.upload
+package com.krietiva.com.core.upload
 
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
-import com.runinga.com.core.network.R2MediaUploader
-import com.runinga.feature.shorts.domain.repository.ShortsRepository
-import com.runinga.feature.feed.domain.repository.FeedRepository
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.com.core.network.ApiConstants
+import com.krietiva.com.core.network.R2MediaUploader
+import com.krietiva.feature.shorts.domain.repository.ShortsRepository
+import com.krietiva.feature.feed.domain.repository.FeedRepository
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.com.core.network.ApiConstants
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 

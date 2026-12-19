@@ -1,4 +1,4 @@
-package com.runinga.feature.shop.presentation.screen
+package com.krietiva.feature.shop.presentation.screen
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.foundation.BorderStroke
@@ -6,8 +6,8 @@ import androidx.compose.foundation.shape.CircleShape
 
 
 import org.jetbrains.compose.resources.painterResource
-import krieta.composeapp.generated.resources.Res
-import krieta.composeapp.generated.resources.*
+import Krietiva.composeapp.generated.resources.Res
+import Krietiva.composeapp.generated.resources.*
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
 
@@ -33,10 +33,10 @@ import cafe.adriel.voyager.koin.koinScreenModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import coil3.compose.AsyncImage
-import com.runinga.com.core.util.KrCurrencyFormatter
-import com.runinga.com.core.location.UserCurrencyProvider
-import com.runinga.feature.shop.domain.model.Product
-import com.runinga.feature.shop.presentation.viewmodel.ShopListViewModel
+import com.krietiva.com.core.util.KrCurrencyFormatter
+import com.krietiva.com.core.location.UserCurrencyProvider
+import com.krietiva.feature.shop.domain.model.Product
+import com.krietiva.feature.shop.presentation.viewmodel.ShopListViewModel
 import org.koin.compose.koinInject
 
 class ShopScreen : Screen {

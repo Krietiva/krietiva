@@ -1,4 +1,4 @@
-﻿package com.runinga.com.core.util
+package com.krietiva.com.core.util
 
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject

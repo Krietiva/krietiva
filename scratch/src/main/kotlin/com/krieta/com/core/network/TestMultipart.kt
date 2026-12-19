@@ -1,4 +1,4 @@
-package com.krieta.com.core.network
+package com.Krietiva.com.core.network
 
 import io.ktor.client.request.forms.MultiPartFormDataContent
 import io.ktor.client.request.forms.formData

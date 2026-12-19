@@ -1,14 +1,14 @@
-package com.runinga.feature.contests.presentation.viewmodel
+package com.krietiva.feature.contests.presentation.viewmodel
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.feature.contests.domain.model.Contest
-import com.runinga.feature.contests.domain.model.ContestAction
-import com.runinga.feature.contests.domain.repository.ContestsRepository
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.feature.contests.domain.model.Contest
+import com.krietiva.feature.contests.domain.model.ContestAction
+import com.krietiva.feature.contests.domain.repository.ContestsRepository
 import kotlinx.coroutines.launch
 
 data class SubmitContestState(

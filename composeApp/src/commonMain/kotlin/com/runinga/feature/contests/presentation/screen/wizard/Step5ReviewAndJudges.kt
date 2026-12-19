@@ -1,9 +1,9 @@
-package com.runinga.feature.contests.presentation.screen.wizard
-import com.runinga.com.core.util.formatString
+package com.krietiva.feature.contests.presentation.screen.wizard
+import com.krietiva.com.core.util.formatString
 
 import org.jetbrains.compose.resources.painterResource
-import krieta.composeapp.generated.resources.Res
-import krieta.composeapp.generated.resources.*
+import Krietiva.composeapp.generated.resources.Res
+import Krietiva.composeapp.generated.resources.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -24,7 +24,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
-import com.runinga.feature.contests.presentation.viewmodel.*
+import com.krietiva.feature.contests.presentation.viewmodel.*
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import androidx.compose.foundation.BorderStroke
@@ -256,7 +256,7 @@ private fun JudgeSearchField(
  */
 @Composable
 private fun UserSearchResultItem(
-    user: com.runinga.feature.profile.domain.model.SocialUser,
+    user: com.krietiva.feature.profile.domain.model.SocialUser,
     onAddClick: () -> Unit
 ) {
     Row(
@@ -853,7 +853,7 @@ private fun ReviewItem(
  */
 private fun getTaskTypeLabel(type: TaskType): String {
     return when (type) {
-        TaskType.FOLLOW_RUNINGA -> "Follow on Runinga"
+        TaskType.FOLLOW_RUNINGA -> "Follow on Krietiva"
         TaskType.SUBSCRIBE_YOUTUBE -> "Subscribe on YouTube"
         TaskType.FOLLOW_SPOTIFY -> "Follow on Spotify"
         TaskType.FOLLOW_INSTAGRAM -> "Follow on Instagram"

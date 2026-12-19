@@ -1,4 +1,4 @@
-﻿package com.runinga.com
+package com.krietiva.com
 
 import kotlin.test.Test
 import kotlin.test.assertEquals

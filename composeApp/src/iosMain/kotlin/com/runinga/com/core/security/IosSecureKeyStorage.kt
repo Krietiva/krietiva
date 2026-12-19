@@ -1,4 +1,4 @@
-﻿package com.runinga.com.core.security
+package com.krietiva.com.core.security
 
 import kotlinx.cinterop.*
 import platform.CoreFoundation.*

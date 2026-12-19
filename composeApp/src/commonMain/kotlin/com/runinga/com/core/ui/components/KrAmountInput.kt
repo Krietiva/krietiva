@@ -1,4 +1,4 @@
-package com.runinga.com.core.ui.components
+package com.krietiva.com.core.ui.components
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
@@ -21,9 +21,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import com.runinga.com.core.theme.RuningaColors
-import com.runinga.com.core.util.KrCurrencyFormatter
-import com.runinga.com.core.util.SafeConversion
+import com.krietiva.com.core.theme.RuningaColors
+import com.krietiva.com.core.util.KrCurrencyFormatter
+import com.krietiva.com.core.util.SafeConversion
 
 /**
  * Input field for entering amounts in the user's local fiat currency with

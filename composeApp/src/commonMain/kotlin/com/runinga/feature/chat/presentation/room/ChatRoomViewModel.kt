@@ -1,19 +1,19 @@
-package com.runinga.feature.chat.presentation.room
+package com.krietiva.feature.chat.presentation.room
 
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.com.core.network.WebSocketService
-import com.runinga.com.core.security.TokenManager
-import com.runinga.com.core.security.InputValidator
-import com.runinga.feature.chat.data.media.ChatMediaUploadService
-import com.runinga.feature.chat.data.media.UploadProgress
-import com.runinga.feature.chat.data.remote.dto.MessageDto
-import com.runinga.feature.chat.domain.ChatEventBus
-import com.runinga.feature.chat.domain.ChatEvent
-import com.runinga.feature.chat.domain.model.ChatMessage
-import com.runinga.feature.chat.domain.model.UserSnippet
-import com.runinga.feature.chat.domain.repository.ChatRepository
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.com.core.network.WebSocketService
+import com.krietiva.com.core.security.TokenManager
+import com.krietiva.com.core.security.InputValidator
+import com.krietiva.feature.chat.data.media.ChatMediaUploadService
+import com.krietiva.feature.chat.data.media.UploadProgress
+import com.krietiva.feature.chat.data.remote.dto.MessageDto
+import com.krietiva.feature.chat.domain.ChatEventBus
+import com.krietiva.feature.chat.domain.ChatEvent
+import com.krietiva.feature.chat.domain.model.ChatMessage
+import com.krietiva.feature.chat.domain.model.UserSnippet
+import com.krietiva.feature.chat.domain.repository.ChatRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -36,8 +36,8 @@ data class SelectedMedia(
 data class ChatRoomState(
     val messages: List<ChatMessage> = emptyList(),
     val currentUserId: String = "",
-    val chat: com.runinga.feature.chat.domain.model.Chat? = null,
-    val chatType: com.runinga.feature.chat.domain.model.ChatType? = null,
+    val chat: com.krietiva.feature.chat.domain.model.Chat? = null,
+    val chatType: com.krietiva.feature.chat.domain.model.ChatType? = null,
     val replyingTo: ChatMessage? = null,
     val selectedMessage: ChatMessage? = null,
     val isLoading: Boolean = false,
@@ -320,7 +320,7 @@ class ChatRoomViewModel(
         screenModelScope.launch {
             webSocketService.chatTypingFlow.collect { payload ->
                 try {
-                    val typingDto = json.decodeFromString<com.runinga.feature.chat.data.remote.dto.TypingIndicatorDto>(payload)
+                    val typingDto = json.decodeFromString<com.krietiva.feature.chat.data.remote.dto.TypingIndicatorDto>(payload)
                     if (typingDto.chatId == chatId) {
                         val user = UserSnippet(
                             typingDto.user.id,

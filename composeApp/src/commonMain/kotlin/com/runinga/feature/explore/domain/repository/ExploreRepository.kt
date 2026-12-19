@@ -1,6 +1,6 @@
-package com.runinga.feature.explore.domain.repository
+package com.krietiva.feature.explore.domain.repository
 
-import com.runinga.feature.explore.domain.model.*
+import com.krietiva.feature.explore.domain.model.*
 
 interface ExploreRepository {
     suspend fun getTrendingHashtags(limit: Int = 10): List<TrendingHashtag>

@@ -1,8 +1,8 @@
-package com.runinga.feature.contests.data.remote.dto
+package com.krietiva.feature.contests.data.remote.dto
 
-import com.runinga.feature.contests.domain.model.ContestSummary
-import com.runinga.feature.contests.domain.model.JudgeInvite
-import com.runinga.feature.contests.domain.model.JudgeInviteStatus
+import com.krietiva.feature.contests.domain.model.ContestSummary
+import com.krietiva.feature.contests.domain.model.JudgeInvite
+import com.krietiva.feature.contests.domain.model.JudgeInviteStatus
 
 fun JudgeInviteDto.toDomain(): JudgeInvite {
     return JudgeInvite(

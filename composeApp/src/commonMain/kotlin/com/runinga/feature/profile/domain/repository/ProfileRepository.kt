@@ -1,7 +1,7 @@
-package com.runinga.feature.profile.domain.repository
+package com.krietiva.feature.profile.domain.repository
 
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.feature.profile.domain.model.*
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.feature.profile.domain.model.*
 import kotlinx.coroutines.flow.SharedFlow
 
 data class SocialListResult(val items: List<SocialUser>, val nextCursor: String?)

@@ -1,4 +1,4 @@
-package com.runinga.feature.comments.domain.model
+package com.krietiva.feature.comments.domain.model
 
 import kotlinx.datetime.Instant
 

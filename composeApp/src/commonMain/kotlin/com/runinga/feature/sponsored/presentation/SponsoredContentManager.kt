@@ -1,7 +1,7 @@
-package com.runinga.feature.sponsored.presentation
+package com.krietiva.feature.sponsored.presentation
 
-import com.runinga.feature.sponsored.data.remote.SponsoredApi
-import com.runinga.feature.sponsored.domain.model.SponsoredContent
+import com.krietiva.feature.sponsored.data.remote.SponsoredApi
+import com.krietiva.feature.sponsored.domain.model.SponsoredContent
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 

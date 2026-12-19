@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.chat.data.media
+package com.krietiva.feature.chat.data.media
 
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory

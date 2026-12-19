@@ -1,4 +1,4 @@
-﻿package com.runinga.com.core.util
+package com.krietiva.com.core.util
 
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.toComposeImageBitmap

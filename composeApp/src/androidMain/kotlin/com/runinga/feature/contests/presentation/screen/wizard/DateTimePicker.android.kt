@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.contests.presentation.screen.wizard
+package com.krietiva.feature.contests.presentation.screen.wizard
 
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog

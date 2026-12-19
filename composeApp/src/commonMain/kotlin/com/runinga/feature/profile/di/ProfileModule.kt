@@ -1,11 +1,11 @@
-package com.runinga.feature.profile.di
+package com.krietiva.feature.profile.di
 
-import com.runinga.feature.profile.data.local.ProfileLocalDataSource
-import com.runinga.feature.profile.data.local.SecureProfileLocalDataSource
-import com.runinga.feature.profile.data.remote.ProfileApi
-import com.runinga.feature.profile.data.repository.ProfileRepositoryImpl
-import com.runinga.feature.profile.domain.repository.ProfileRepository
-import com.runinga.feature.profile.presentation.viewmodel.*
+import com.krietiva.feature.profile.data.local.ProfileLocalDataSource
+import com.krietiva.feature.profile.data.local.SecureProfileLocalDataSource
+import com.krietiva.feature.profile.data.remote.ProfileApi
+import com.krietiva.feature.profile.data.repository.ProfileRepositoryImpl
+import com.krietiva.feature.profile.domain.repository.ProfileRepository
+import com.krietiva.feature.profile.presentation.viewmodel.*
 import org.koin.dsl.module
 
 val profileModule = module {

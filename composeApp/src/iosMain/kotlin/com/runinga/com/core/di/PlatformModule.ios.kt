@@ -1,18 +1,18 @@
-﻿package com.runinga.com.core.di
+package com.krietiva.com.core.di
 
-import com.runinga.com.core.location.LocationProvider
-import com.runinga.com.core.oauth.IOSOAuthBrowser
-import com.runinga.com.core.oauth.OAuthBrowser
-import com.runinga.com.core.offline.MediaCacheManager
-import com.runinga.com.core.security.DeviceSecurity
-import com.runinga.com.core.security.IosDeviceSecurity
-import com.runinga.com.core.security.IosTokenManager
-import com.runinga.com.core.security.TokenManager
-import com.runinga.com.core.security.BiometricAuthenticator
-import com.runinga.com.core.security.IosBiometricAuthenticator
-import com.runinga.com.core.security.SecureKeyStorage
-import com.runinga.com.core.security.IosSecureKeyStorage
-import com.runinga.com.security.DeviceSecurityChecker
+import com.krietiva.com.core.location.LocationProvider
+import com.krietiva.com.core.oauth.IOSOAuthBrowser
+import com.krietiva.com.core.oauth.OAuthBrowser
+import com.krietiva.com.core.offline.MediaCacheManager
+import com.krietiva.com.core.security.DeviceSecurity
+import com.krietiva.com.core.security.IosDeviceSecurity
+import com.krietiva.com.core.security.IosTokenManager
+import com.krietiva.com.core.security.TokenManager
+import com.krietiva.com.core.security.BiometricAuthenticator
+import com.krietiva.com.core.security.IosBiometricAuthenticator
+import com.krietiva.com.core.security.SecureKeyStorage
+import com.krietiva.com.core.security.IosSecureKeyStorage
+import com.krietiva.com.security.DeviceSecurityChecker
 import org.koin.core.module.Module
 import org.koin.dsl.module
 
@@ -27,6 +27,6 @@ actual fun platformModule(): Module = module {
     single { MediaCacheManager() }
 }
 
-actual fun getShareManager(): com.runinga.com.core.util.ShareManager {
-    return com.runinga.com.core.util.IosShareManager()
+actual fun getShareManager(): com.krietiva.com.core.util.ShareManager {
+    return com.krietiva.com.core.util.IosShareManager()
 }

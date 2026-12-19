@@ -1,4 +1,4 @@
-package com.runinga.com.core.memory
+package com.krietiva.com.core.memory
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

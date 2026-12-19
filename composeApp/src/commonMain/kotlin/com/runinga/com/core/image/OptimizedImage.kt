@@ -1,4 +1,4 @@
-package com.runinga.com.core.image
+package com.krietiva.com.core.image
 
 import androidx.compose.foundation.Image
 import androidx.compose.runtime.Composable

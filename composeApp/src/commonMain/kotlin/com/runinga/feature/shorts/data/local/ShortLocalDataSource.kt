@@ -1,8 +1,8 @@
-package com.runinga.feature.shorts.data.local
+package com.krietiva.feature.shorts.data.local
 
-import com.runinga.db.KrietivaDatabase
-import com.runinga.feature.shorts.domain.model.Short
-import com.runinga.feature.shorts.domain.model.ShortCreator
+import com.krietiva.db.KrietivaDatabase
+import com.krietiva.feature.shorts.domain.model.Short
+import com.krietiva.feature.shorts.domain.model.ShortCreator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
@@ -57,7 +57,7 @@ class ShortLocalDataSource(private val database: KrietivaDatabase) {
         queries.deleteAllShorts()
     }
     
-    private fun mapToShort(entity: com.runinga.db.Short) = Short(
+    private fun mapToShort(entity: com.krietiva.db.Short) = Short(
         id = entity.id,
         creator = ShortCreator(
             id = entity.userId,

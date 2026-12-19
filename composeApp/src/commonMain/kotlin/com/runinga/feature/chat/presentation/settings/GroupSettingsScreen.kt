@@ -1,4 +1,4 @@
-package com.runinga.feature.chat.presentation.settings
+package com.krietiva.feature.chat.presentation.settings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -22,8 +22,8 @@ import cafe.adriel.voyager.koin.koinScreenModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import coil3.compose.AsyncImage
-import com.runinga.com.core.util.ImagePicker
-import com.runinga.feature.chat.domain.model.ChatParticipant
+import com.krietiva.com.core.util.ImagePicker
+import com.krietiva.feature.chat.domain.model.ChatParticipant
 import org.koin.core.parameter.parametersOf
 
 data class GroupSettingsScreen(val chatId: String) : Screen {

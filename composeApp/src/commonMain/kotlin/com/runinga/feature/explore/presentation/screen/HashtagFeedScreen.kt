@@ -1,4 +1,4 @@
-package com.runinga.feature.explore.presentation.screen
+package com.krietiva.feature.explore.presentation.screen
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.foundation.BorderStroke
@@ -24,10 +24,10 @@ import androidx.compose.ui.unit.sp
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
-import com.runinga.com.core.theme.RuningaColors
+import com.krietiva.com.core.theme.RuningaColors
 import org.jetbrains.compose.resources.painterResource
-import krieta.composeapp.generated.resources.Res
-import krieta.composeapp.generated.resources.*
+import Krietiva.composeapp.generated.resources.Res
+import Krietiva.composeapp.generated.resources.*
 import io.ktor.client.*
 import io.ktor.client.call.*
 import io.ktor.client.request.*
@@ -79,7 +79,7 @@ class HashtagFeedScreen(private val hashtag: String) : Screen {
             try {
                 val contentType = if (selectedTab == 0) "SHORT" else "POST"
                 val normalizedTag = hashtag.removePrefix("#")
-                val response = httpClient.get("https://api.runinga.com/api/v1/explore/hashtag/$normalizedTag") {
+                val response = httpClient.get("https://api.Krietiva.com/api/v1/explore/hashtag/$normalizedTag") {
                     parameter("contentType", contentType)
                     parameter("limit", 20)
                 }.body<HashtagContentResponse>()
@@ -127,7 +127,7 @@ class HashtagFeedScreen(private val hashtag: String) : Screen {
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(16.dp)
-                        .clickable { navigator.push(com.runinga.feature.ads.presentation.screen.RuningaAdsManagerScreen()) },
+                        .clickable { navigator.push(com.krietiva.feature.ads.presentation.screen.RuningaAdsManagerScreen()) },
                     colors = CardDefaults.cardColors(
                         containerColor = KrietivaColors.Primary.copy(alpha = 0.1f)
                     )
@@ -147,7 +147,7 @@ class HashtagFeedScreen(private val hashtag: String) : Screen {
                         )
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                "Runinga Ads Manager",
+                                "Krietiva Ads Manager",
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 16.sp
                             )
@@ -214,7 +214,7 @@ class HashtagFeedScreen(private val hashtag: String) : Screen {
                                     item = item,
                                     onClick = {
                                         if (item.type == "SHORT") {
-                                            navigator.push(com.runinga.feature.shorts.presentation.screen.ShortsScreen())
+                                            navigator.push(com.krietiva.feature.shorts.presentation.screen.ShortsScreen())
                                         }
                                     }
                                 )

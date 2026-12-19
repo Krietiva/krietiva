@@ -1,12 +1,12 @@
-package com.runinga.feature.profile.presentation.viewmodel
+package com.krietiva.feature.profile.presentation.viewmodel
 
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.feature.profile.domain.model.RelationshipStatus
-import com.runinga.feature.profile.domain.model.SubscriptionTier
-import com.runinga.feature.profile.domain.model.UserProfile
-import com.runinga.feature.profile.domain.repository.ProfileRepository
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.feature.profile.domain.model.RelationshipStatus
+import com.krietiva.feature.profile.domain.model.SubscriptionTier
+import com.krietiva.feature.profile.domain.model.UserProfile
+import com.krietiva.feature.profile.domain.repository.ProfileRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-import com.runinga.feature.auth.domain.repository.AuthRepository
+import com.krietiva.feature.auth.domain.repository.AuthRepository
 
 data class ProfileState(
     val profile: UserProfile? = null,
@@ -176,7 +176,7 @@ class ProfileViewModel(
         }
     }
 
-    fun initiateChat(chatRepository: com.runinga.feature.chat.domain.repository.ChatRepository) {
+    fun initiateChat(chatRepository: com.krietiva.feature.chat.domain.repository.ChatRepository) {
         val profile = _state.value.profile ?: return
         screenModelScope.launch {
             _state.value = _state.value.copy(isLoading = true)

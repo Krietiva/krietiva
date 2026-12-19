@@ -1,4 +1,4 @@
-package com.runinga.com.core.ui.components
+package com.krietiva.com.core.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -10,7 +10,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.interop.UIKitView
-import com.runinga.com.core.theme.RuningaColors
+import com.krietiva.com.core.theme.RuningaColors
 import kotlinx.cinterop.*
 import platform.AVFoundation.*
 import platform.AVKit.AVPlayerViewController

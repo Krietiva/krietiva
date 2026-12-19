@@ -1,4 +1,4 @@
-package com.runinga.feature.shop.presentation.screen
+package com.krietiva.feature.shop.presentation.screen
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -7,8 +7,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardType
 import org.jetbrains.compose.resources.painterResource
-import krieta.composeapp.generated.resources.Res
-import krieta.composeapp.generated.resources.*
+import Krietiva.composeapp.generated.resources.Res
+import Krietiva.composeapp.generated.resources.*
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.layout.*
@@ -33,9 +33,9 @@ import cafe.adriel.voyager.koin.koinScreenModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import coil3.compose.AsyncImage
-import com.runinga.com.core.util.KrCurrencyFormatter
-import com.runinga.com.core.location.UserCurrencyProvider
-import com.runinga.feature.shop.presentation.viewmodel.ProductDetailViewModel
+import com.krietiva.com.core.util.KrCurrencyFormatter
+import com.krietiva.com.core.location.UserCurrencyProvider
+import com.krietiva.feature.shop.presentation.viewmodel.ProductDetailViewModel
 import io.ktor.http.encodeURLParameter
 import org.koin.compose.koinInject
 import org.koin.core.parameter.parametersOf
@@ -552,7 +552,7 @@ class ProductDetailScreen(private val productId: String) : Screen {
                                         if (product.imageUrls.isNotEmpty()) {
                                             append("${product.imageUrls.first()}\n\n")
                                         }
-                                        append("View product: https://runinga.app/shop/${product.id}")
+                                        append("View product: https://Krietiva.app/shop/${product.id}")
                                     }
                                     val encoded = message.encodeURLParameter()
                                     val whatsappUrl = "https://wa.me/${product.whatsappNumber}?text=$encoded"
@@ -584,7 +584,7 @@ class ProductDetailScreen(private val productId: String) : Screen {
                                 ) {
                                     Icon(Icons.Default.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                                     Text(
-                                        "Runinga Shop is a listing platform. All transactions are completed directly with sellers via WhatsApp. No payment processing or escrow services provided.",
+                                        "Krietiva Shop is a listing platform. All transactions are completed directly with sellers via WhatsApp. No payment processing or escrow services provided.",
                                         fontSize = 12.sp,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )

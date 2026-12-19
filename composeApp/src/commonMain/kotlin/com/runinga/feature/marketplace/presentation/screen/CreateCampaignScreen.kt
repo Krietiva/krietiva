@@ -1,4 +1,4 @@
-package com.runinga.feature.marketplace.presentation.screen
+package com.krietiva.feature.marketplace.presentation.screen
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -12,20 +12,20 @@ import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import org.jetbrains.compose.resources.painterResource
-import krieta.composeapp.generated.resources.Res
-import krieta.composeapp.generated.resources.*
-import com.runinga.com.core.util.SafeConversion
-import com.runinga.com.core.util.currentTimeMillis
-import com.runinga.com.core.util.formatString
-import com.runinga.com.core.util.KrCurrencyFormatter
-import com.runinga.feature.marketplace.domain.model.InfluencerTier
-import com.runinga.feature.marketplace.presentation.viewmodel.CreateCampaignViewModel
-import com.runinga.feature.marketplace.presentation.viewmodel.CreateCampaignState
-import com.runinga.feature.sponsored.domain.model.CreateSponsoredCampaignRequest
-import com.runinga.feature.sponsored.domain.model.PricingModel
-import com.runinga.feature.sponsored.domain.model.SponsoredContentType
-import com.runinga.feature.sponsored.domain.model.SponsoredTargeting
-import com.runinga.feature.sponsored.data.remote.SponsoredApi
+import Krietiva.composeapp.generated.resources.Res
+import Krietiva.composeapp.generated.resources.*
+import com.krietiva.com.core.util.SafeConversion
+import com.krietiva.com.core.util.currentTimeMillis
+import com.krietiva.com.core.util.formatString
+import com.krietiva.com.core.util.KrCurrencyFormatter
+import com.krietiva.feature.marketplace.domain.model.InfluencerTier
+import com.krietiva.feature.marketplace.presentation.viewmodel.CreateCampaignViewModel
+import com.krietiva.feature.marketplace.presentation.viewmodel.CreateCampaignState
+import com.krietiva.feature.sponsored.domain.model.CreateSponsoredCampaignRequest
+import com.krietiva.feature.sponsored.domain.model.PricingModel
+import com.krietiva.feature.sponsored.domain.model.SponsoredContentType
+import com.krietiva.feature.sponsored.domain.model.SponsoredTargeting
+import com.krietiva.feature.sponsored.data.remote.SponsoredApi
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
@@ -85,7 +85,7 @@ class CreateCampaignScreen : Screen {
 @Composable
 private fun SponsoredContentCampaignForm(onSuccess: () -> Unit) {
     val api = koinInject<SponsoredApi>()
-    val currencyProvider = koinInject<com.runinga.com.core.location.UserCurrencyProvider>()
+    val currencyProvider = koinInject<com.krietiva.com.core.location.UserCurrencyProvider>()
     val scope = rememberCoroutineScope()
 
     val exchangeRate by currencyProvider.exchangeRate.collectAsState()

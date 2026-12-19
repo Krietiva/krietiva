@@ -1,4 +1,4 @@
-package com.runinga.feature.chat.data.media
+package com.krietiva.feature.chat.data.media
 
 import io.ktor.client.*
 import io.ktor.client.request.*

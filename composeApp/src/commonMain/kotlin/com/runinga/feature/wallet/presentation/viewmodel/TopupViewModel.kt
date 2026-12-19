@@ -1,11 +1,11 @@
-package com.runinga.feature.wallet.presentation.viewmodel
+package com.krietiva.feature.wallet.presentation.viewmodel
 
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.com.core.util.SafeConversion
-import com.runinga.feature.wallet.domain.model.ExchangeRate
-import com.runinga.feature.wallet.domain.repository.WalletRepository
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.com.core.util.SafeConversion
+import com.krietiva.feature.wallet.domain.model.ExchangeRate
+import com.krietiva.feature.wallet.domain.repository.WalletRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow

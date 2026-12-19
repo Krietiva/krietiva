@@ -1,4 +1,4 @@
-package com.runinga.feature.shop.domain.model
+package com.krietiva.feature.shop.domain.model
 
 import kotlinx.serialization.Serializable
 

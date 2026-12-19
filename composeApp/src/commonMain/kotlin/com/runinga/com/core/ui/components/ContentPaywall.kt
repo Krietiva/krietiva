@@ -1,8 +1,8 @@
-package com.runinga.com.core.ui.components
+package com.krietiva.com.core.ui.components
 
 import org.jetbrains.compose.resources.painterResource
-import krieta.composeapp.generated.resources.Res
-import krieta.composeapp.generated.resources.*
+import Krietiva.composeapp.generated.resources.Res
+import Krietiva.composeapp.generated.resources.*
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -30,8 +30,8 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.runinga.com.core.theme.RuningaColors
-import com.runinga.com.core.util.KrCurrencyFormatter
+import com.krietiva.com.core.theme.RuningaColors
+import com.krietiva.com.core.util.KrCurrencyFormatter
 
 /**
  * Paywall overlay for locked content.

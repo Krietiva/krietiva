@@ -1,19 +1,19 @@
-package com.runinga.feature.wallet.presentation.withdraw
-import com.runinga.com.core.util.SafeConversion
+package com.krietiva.feature.wallet.presentation.withdraw
+import com.krietiva.com.core.util.SafeConversion
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.feature.wallet.domain.repository.WalletRepository
-import com.runinga.feature.wallet.domain.repository.Bank
-import com.runinga.feature.wallet.domain.repository.Country
-import com.runinga.com.security.DeviceSecurityChecker
-import com.runinga.com.core.security.WithdrawalSecurity
-import com.runinga.com.core.security.ValidationResult
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.feature.wallet.domain.repository.WalletRepository
+import com.krietiva.feature.wallet.domain.repository.Bank
+import com.krietiva.feature.wallet.domain.repository.Country
+import com.krietiva.com.security.DeviceSecurityChecker
+import com.krietiva.com.core.security.WithdrawalSecurity
+import com.krietiva.com.core.security.ValidationResult
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import com.runinga.com.core.util.currentTimeMillis
+import com.krietiva.com.core.util.currentTimeMillis
 
 data class WithdrawState(
     val provider: String = "mpesa", // mpesa, paystack, bank
@@ -309,7 +309,7 @@ class WithdrawViewModel(
                 timestamp = timestamp
             )
             
-            val request = com.runinga.feature.wallet.domain.repository.WithdrawRequest(
+            val request = com.krietiva.feature.wallet.domain.repository.WithdrawRequest(
                 provider = currentState.provider,
                 krAmount = amount,
                 currency = when (currentState.provider) {

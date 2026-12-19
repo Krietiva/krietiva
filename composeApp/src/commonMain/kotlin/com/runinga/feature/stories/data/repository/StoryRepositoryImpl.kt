@@ -1,16 +1,16 @@
-package com.runinga.feature.stories.data.repository
+package com.krietiva.feature.stories.data.repository
 
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.feature.stories.data.remote.StoryApi
-import com.runinga.feature.stories.data.remote.dto.CreateStoryRequestDto
-import com.runinga.feature.stories.domain.model.Story
-import com.runinga.feature.stories.domain.model.StoryCreator
-import com.runinga.feature.stories.domain.model.StoryGroup
-import com.runinga.feature.stories.domain.model.StoryPrivacy
-import com.runinga.feature.stories.domain.repository.StoryRepository
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.feature.stories.data.remote.StoryApi
+import com.krietiva.feature.stories.data.remote.dto.CreateStoryRequestDto
+import com.krietiva.feature.stories.domain.model.Story
+import com.krietiva.feature.stories.domain.model.StoryCreator
+import com.krietiva.feature.stories.domain.model.StoryGroup
+import com.krietiva.feature.stories.domain.model.StoryPrivacy
+import com.krietiva.feature.stories.domain.repository.StoryRepository
 import kotlinx.datetime.Instant
 
-import com.runinga.com.core.network.safeApiCall
+import com.krietiva.com.core.network.safeApiCall
 
 class StoryRepositoryImpl(
     private val api: StoryApi

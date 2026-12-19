@@ -1,10 +1,10 @@
-package com.runinga.feature.contests.presentation.screen
+package com.krietiva.feature.contests.presentation.screen
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 
 import org.jetbrains.compose.resources.painterResource
-import krieta.composeapp.generated.resources.Res
-import krieta.composeapp.generated.resources.*
+import Krietiva.composeapp.generated.resources.Res
+import Krietiva.composeapp.generated.resources.*
 /**
  * CreateContestScreen - Contest Creation Wizard
  * 
@@ -45,12 +45,12 @@ import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.koin.koinScreenModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
-import com.runinga.feature.contests.presentation.viewmodel.CreateContestViewModel
-import com.runinga.feature.contests.presentation.screen.wizard.Step1DetailsAndDates
-import com.runinga.feature.contests.presentation.screen.wizard.Step2AudienceAndFees
-import com.runinga.feature.contests.presentation.screen.wizard.Step3TasksAndConnectors
-import com.runinga.feature.contests.presentation.screen.wizard.Step4PrizesAndValidation
-import com.runinga.feature.contests.presentation.screen.wizard.Step5ReviewAndJudges
+import com.krietiva.feature.contests.presentation.viewmodel.CreateContestViewModel
+import com.krietiva.feature.contests.presentation.screen.wizard.Step1DetailsAndDates
+import com.krietiva.feature.contests.presentation.screen.wizard.Step2AudienceAndFees
+import com.krietiva.feature.contests.presentation.screen.wizard.Step3TasksAndConnectors
+import com.krietiva.feature.contests.presentation.screen.wizard.Step4PrizesAndValidation
+import com.krietiva.feature.contests.presentation.screen.wizard.Step5ReviewAndJudges
 import kotlinx.coroutines.launch
 
 class CreateContestScreen : Screen {
@@ -140,7 +140,7 @@ class CreateContestScreen : Screen {
                         isInsufficientBalance = state.insufficientBalance,
                         onTopup = {
                             // Navigate to TopupScreen
-                            navigator.push(com.runinga.feature.wallet.presentation.screen.TopupScreen())
+                            navigator.push(com.krietiva.feature.wallet.presentation.screen.TopupScreen())
                         }
                     )
                 }

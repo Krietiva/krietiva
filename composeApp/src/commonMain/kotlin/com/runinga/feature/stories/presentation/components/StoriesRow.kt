@@ -1,4 +1,4 @@
-package com.runinga.feature.stories.presentation.components
+package com.krietiva.feature.stories.presentation.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -21,7 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.layout.ContentScale
 import coil3.compose.AsyncImage
-import com.runinga.feature.stories.domain.model.StoryGroup
+import com.krietiva.feature.stories.domain.model.StoryGroup
 
 @Composable
 fun StoriesRow(

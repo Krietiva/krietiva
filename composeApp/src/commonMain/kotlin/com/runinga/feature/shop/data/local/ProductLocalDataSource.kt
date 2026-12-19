@@ -1,8 +1,8 @@
-package com.runinga.feature.shop.data.local
+package com.krietiva.feature.shop.data.local
 
-import com.runinga.db.KrietivaDatabase
-import com.runinga.feature.shop.domain.model.Product
-import com.runinga.feature.shop.domain.model.ProductSeller
+import com.krietiva.db.KrietivaDatabase
+import com.krietiva.feature.shop.domain.model.Product
+import com.krietiva.feature.shop.domain.model.ProductSeller
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
@@ -69,7 +69,7 @@ class ProductLocalDataSource(private val database: KrietivaDatabase) {
         productQueries.deleteAllProducts()
     }
     
-    private fun mapToProduct(entity: com.runinga.db.Product, images: List<String>) = Product(
+    private fun mapToProduct(entity: com.krietiva.db.Product, images: List<String>) = Product(
         id = entity.id,
         seller = ProductSeller(
             id = entity.sellerId,

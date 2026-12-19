@@ -1,11 +1,11 @@
-package com.runinga.feature.marketplace.presentation.viewmodel
+package com.krietiva.feature.marketplace.presentation.viewmodel
 
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.feature.marketplace.domain.model.SocialMediaAccount
-import com.runinga.feature.marketplace.domain.model.SocialPlatform
-import com.runinga.feature.marketplace.domain.repository.MarketplaceRepository
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.feature.marketplace.domain.model.SocialMediaAccount
+import com.krietiva.feature.marketplace.domain.model.SocialPlatform
+import com.krietiva.feature.marketplace.domain.repository.MarketplaceRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

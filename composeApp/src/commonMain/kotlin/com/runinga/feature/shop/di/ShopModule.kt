@@ -1,14 +1,14 @@
-package com.runinga.feature.shop.di
+package com.krietiva.feature.shop.di
 
-import com.runinga.com.core.security.AppConfig
-import com.runinga.feature.shop.data.local.ProductLocalDataSource
-import com.runinga.feature.shop.data.remote.ShopApi
-import com.runinga.feature.shop.data.remote.ShopWebSocketManager
-import com.runinga.feature.shop.data.repository.ShopRepositoryImpl
-import com.runinga.feature.shop.domain.repository.ShopRepository
-import com.runinga.feature.shop.presentation.viewmodel.CreateListingViewModel
-import com.runinga.feature.shop.presentation.viewmodel.ProductDetailViewModel
-import com.runinga.feature.shop.presentation.viewmodel.ShopListViewModel
+import com.krietiva.com.core.security.AppConfig
+import com.krietiva.feature.shop.data.local.ProductLocalDataSource
+import com.krietiva.feature.shop.data.remote.ShopApi
+import com.krietiva.feature.shop.data.remote.ShopWebSocketManager
+import com.krietiva.feature.shop.data.repository.ShopRepositoryImpl
+import com.krietiva.feature.shop.domain.repository.ShopRepository
+import com.krietiva.feature.shop.presentation.viewmodel.CreateListingViewModel
+import com.krietiva.feature.shop.presentation.viewmodel.ProductDetailViewModel
+import com.krietiva.feature.shop.presentation.viewmodel.ShopListViewModel
 import org.koin.dsl.module
 
 val shopModule = module {

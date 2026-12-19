@@ -1,4 +1,4 @@
-package com.runinga.feature.feed.domain.model
+package com.krietiva.feature.feed.domain.model
 
 data class PostCreator(
     val id: String,

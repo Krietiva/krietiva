@@ -1,8 +1,8 @@
-package com.runinga.feature.contests.presentation.screen
+package com.krietiva.feature.contests.presentation.screen
 
 import org.jetbrains.compose.resources.painterResource
-import krieta.composeapp.generated.resources.Res
-import krieta.composeapp.generated.resources.*
+import Krietiva.composeapp.generated.resources.Res
+import Krietiva.composeapp.generated.resources.*
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -33,14 +33,14 @@ import cafe.adriel.voyager.koin.koinScreenModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import coil3.compose.AsyncImage
-import com.runinga.feature.ads.presentation.components.ContestSponsorBanner
-import com.runinga.com.core.location.UserCurrencyProvider
-import com.runinga.com.core.ui.components.VideoPlayer
-import com.runinga.feature.comments.domain.model.ContentType
-import com.runinga.feature.comments.presentation.screen.CommentsScreen
-import com.runinga.feature.contests.domain.model.ContestSubmission
-import com.runinga.feature.contests.presentation.viewmodel.ContestSubmissionFeedViewModel
-import com.runinga.feature.profile.presentation.screen.ProfileScreen
+import com.krietiva.feature.ads.presentation.components.ContestSponsorBanner
+import com.krietiva.com.core.location.UserCurrencyProvider
+import com.krietiva.com.core.ui.components.VideoPlayer
+import com.krietiva.feature.comments.domain.model.ContentType
+import com.krietiva.feature.comments.presentation.screen.CommentsScreen
+import com.krietiva.feature.contests.domain.model.ContestSubmission
+import com.krietiva.feature.contests.presentation.viewmodel.ContestSubmissionFeedViewModel
+import com.krietiva.feature.profile.presentation.screen.ProfileScreen
 import org.koin.compose.koinInject
 import org.koin.core.parameter.parametersOf
 import kotlin.math.abs
@@ -53,7 +53,7 @@ class ContestSubmissionFeedScreen : Screen {
         val viewModel = koinScreenModel<ContestSubmissionFeedViewModel> { parametersOf(null) }
         val state by viewModel.state.collectAsState()
         val currencyProvider = koinInject<UserCurrencyProvider>()
-        val tokenManager = koinInject<com.runinga.com.core.security.TokenManager>()
+        val tokenManager = koinInject<com.krietiva.com.core.security.TokenManager>()
         val scope = rememberCoroutineScope()
         
         var currentUserId by remember { mutableStateOf<String?>(null) }
@@ -207,7 +207,7 @@ class ContestSubmissionFeedScreen : Screen {
                     seekToPosition = seekToPosition
                 )
                 
-                com.runinga.com.core.ui.components.VideoProgressBar(
+                com.krietiva.com.core.ui.components.VideoProgressBar(
                     currentPosition = currentPosition,
                     duration = duration,
                     onSeek = { position -> seekToPosition = position },

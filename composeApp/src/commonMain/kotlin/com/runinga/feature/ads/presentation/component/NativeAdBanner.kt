@@ -1,8 +1,8 @@
-package com.runinga.feature.ads.presentation.component
+package com.krietiva.feature.ads.presentation.component
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import com.runinga.feature.sponsored.presentation.SponsoredBadge
+import com.krietiva.feature.sponsored.presentation.SponsoredBadge
 
 /**
  * DEPRECATED: Replaced by native sponsored shorts in feed

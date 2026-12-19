@@ -1,4 +1,4 @@
-package com.runinga.feature.contests.domain.model
+package com.krietiva.feature.contests.domain.model
 
 import kotlinx.datetime.Instant
 

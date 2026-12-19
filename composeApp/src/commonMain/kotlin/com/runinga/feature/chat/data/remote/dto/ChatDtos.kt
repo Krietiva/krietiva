@@ -1,4 +1,4 @@
-package com.runinga.feature.chat.data.remote.dto
+package com.krietiva.feature.chat.data.remote.dto
 
 import kotlinx.serialization.Serializable
 

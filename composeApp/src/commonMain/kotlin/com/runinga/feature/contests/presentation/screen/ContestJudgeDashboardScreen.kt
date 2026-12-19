@@ -1,4 +1,4 @@
-package com.runinga.feature.contests.presentation.screen
+package com.krietiva.feature.contests.presentation.screen
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.foundation.BorderStroke
@@ -19,9 +19,9 @@ import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.koin.koinScreenModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
-import com.runinga.feature.contests.domain.model.Contest
-import com.runinga.feature.contests.presentation.viewmodel.ContestJudgeViewModel
-import com.runinga.feature.contests.domain.model.ContestStatus
+import com.krietiva.feature.contests.domain.model.Contest
+import com.krietiva.feature.contests.presentation.viewmodel.ContestJudgeViewModel
+import com.krietiva.feature.contests.domain.model.ContestStatus
 
 class ContestJudgeDashboardScreen : Screen {
     @OptIn(ExperimentalMaterial3Api::class)
@@ -54,10 +54,10 @@ class ContestJudgeDashboardScreen : Screen {
                 Spacer(modifier = Modifier.height(16.dp))
 
                 when (val currentState = state) {
-                    is com.runinga.feature.contests.presentation.viewmodel.JudgeState.Loading -> {
+                    is com.krietiva.feature.contests.presentation.viewmodel.JudgeState.Loading -> {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                     }
-                    is com.runinga.feature.contests.presentation.viewmodel.JudgeState.Success -> {
+                    is com.krietiva.feature.contests.presentation.viewmodel.JudgeState.Success -> {
                         if (currentState.assignedContests.isEmpty()) {
                             Text("You have no pending Contests requiring your moderation.")
                         } else {

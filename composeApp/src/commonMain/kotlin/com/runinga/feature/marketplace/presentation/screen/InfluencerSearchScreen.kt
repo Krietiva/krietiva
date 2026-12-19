@@ -1,4 +1,4 @@
-package com.runinga.feature.marketplace.presentation.screen
+package com.krietiva.feature.marketplace.presentation.screen
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.foundation.BorderStroke
@@ -6,8 +6,8 @@ import androidx.compose.foundation.shape.CircleShape
 
 
 import org.jetbrains.compose.resources.painterResource
-import krieta.composeapp.generated.resources.Res
-import krieta.composeapp.generated.resources.*
+import Krietiva.composeapp.generated.resources.Res
+import Krietiva.composeapp.generated.resources.*
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -19,10 +19,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.runinga.feature.marketplace.domain.model.InfluencerProfile
-import com.runinga.feature.marketplace.domain.model.InfluencerTier
-import com.runinga.feature.marketplace.presentation.viewmodel.InfluencerSearchState
-import com.runinga.feature.marketplace.presentation.viewmodel.InfluencerSearchViewModel
+import com.krietiva.feature.marketplace.domain.model.InfluencerProfile
+import com.krietiva.feature.marketplace.domain.model.InfluencerTier
+import com.krietiva.feature.marketplace.presentation.viewmodel.InfluencerSearchState
+import com.krietiva.feature.marketplace.presentation.viewmodel.InfluencerSearchViewModel
 import org.koin.compose.koinInject
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -178,7 +178,7 @@ fun FilterSection(
 @Composable
 fun InfluencerCard(
     influencer: InfluencerProfile,
-    socialAccounts: List<com.runinga.feature.marketplace.domain.model.SocialMediaAccount>,
+    socialAccounts: List<com.krietiva.feature.marketplace.domain.model.SocialMediaAccount>,
     onClick: () -> Unit
 ) {
     Card(

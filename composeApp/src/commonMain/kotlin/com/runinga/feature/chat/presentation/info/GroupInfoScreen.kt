@@ -1,4 +1,4 @@
-package com.runinga.feature.chat.presentation.info
+package com.krietiva.feature.chat.presentation.info
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -24,11 +24,11 @@ import cafe.adriel.voyager.koin.koinScreenModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import coil3.compose.AsyncImage
-import com.runinga.feature.chat.domain.model.Chat
-import com.runinga.feature.chat.domain.model.ChatParticipant
+import com.krietiva.feature.chat.domain.model.Chat
+import com.krietiva.feature.chat.domain.model.ChatParticipant
 import org.jetbrains.compose.resources.painterResource
-import krieta.composeapp.generated.resources.Res
-import krieta.composeapp.generated.resources.*
+import Krietiva.composeapp.generated.resources.Res
+import Krietiva.composeapp.generated.resources.*
 import org.koin.core.parameter.parametersOf
 import kotlinx.coroutines.runBlocking
 
@@ -39,7 +39,7 @@ class GroupInfoScreen(private val chatId: String) : Screen {
         val navigator = LocalNavigator.currentOrThrow
         val viewModel = koinScreenModel<GroupInfoViewModel> { parametersOf(chatId) }
         val state by viewModel.state.collectAsState()
-        val tokenManager = org.koin.compose.koinInject<com.runinga.com.core.security.TokenManager>()
+        val tokenManager = org.koin.compose.koinInject<com.krietiva.com.core.security.TokenManager>()
         val currentUserId = runBlocking { tokenManager.getUserId() }
         
         var showEditDialog by remember { mutableStateOf(false) }

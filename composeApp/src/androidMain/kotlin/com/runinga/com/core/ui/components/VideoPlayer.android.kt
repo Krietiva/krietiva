@@ -1,4 +1,4 @@
-package com.runinga.com.core.ui.components
+package com.krietiva.com.core.ui.components
 
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -21,7 +21,7 @@ import androidx.media3.ui.PlayerView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.runinga.com.core.theme.RuningaColors
+import com.krietiva.com.core.theme.RuningaColors
 
 @Composable
 actual fun VideoPlayer(

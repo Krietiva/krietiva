@@ -1,10 +1,10 @@
-package com.runinga.feature.wallet.presentation.screen
+package com.krietiva.feature.wallet.presentation.screen
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 
 import org.jetbrains.compose.resources.painterResource
-import krieta.composeapp.generated.resources.Res
-import krieta.composeapp.generated.resources.*
+import Krietiva.composeapp.generated.resources.Res
+import Krietiva.composeapp.generated.resources.*
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
 
@@ -24,9 +24,9 @@ import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.koin.koinScreenModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
-import com.runinga.com.core.util.KrCurrencyFormatter
-import com.runinga.feature.wallet.presentation.viewmodel.WithdrawProvider
-import com.runinga.feature.wallet.presentation.viewmodel.WithdrawViewModel
+import com.krietiva.com.core.util.KrCurrencyFormatter
+import com.krietiva.feature.wallet.presentation.viewmodel.WithdrawProvider
+import com.krietiva.feature.wallet.presentation.viewmodel.WithdrawViewModel
 import androidx.compose.foundation.BorderStroke
 
 class WithdrawScreen : Screen {

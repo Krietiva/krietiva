@@ -1,4 +1,4 @@
-package com.runinga.feature.shop.presentation.screen
+package com.krietiva.feature.shop.presentation.screen
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -19,17 +19,17 @@ import cafe.adriel.voyager.koin.koinScreenModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import coil3.compose.AsyncImage
-import com.runinga.feature.shop.presentation.viewmodel.CreateListingViewModel
-import com.runinga.feature.shop.presentation.viewmodel.ProductCategory
-import com.runinga.feature.shop.presentation.viewmodel.CreateListingState
-import com.runinga.feature.shop.presentation.viewmodel.CategorySubcategories
+import com.krietiva.feature.shop.presentation.viewmodel.CreateListingViewModel
+import com.krietiva.feature.shop.presentation.viewmodel.ProductCategory
+import com.krietiva.feature.shop.presentation.viewmodel.CreateListingState
+import com.krietiva.feature.shop.presentation.viewmodel.CategorySubcategories
 import io.github.vinceglb.filekit.compose.rememberFilePickerLauncher
 import io.github.vinceglb.filekit.core.PickerType
 import io.github.vinceglb.filekit.core.PickerMode
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
-import krieta.composeapp.generated.resources.Res
-import krieta.composeapp.generated.resources.*
+import Krietiva.composeapp.generated.resources.Res
+import Krietiva.composeapp.generated.resources.*
 
 class CreateListingScreen : Screen {
     @OptIn(ExperimentalMaterial3Api::class)
@@ -38,7 +38,7 @@ class CreateListingScreen : Screen {
         val navigator = LocalNavigator.currentOrThrow
         val viewModel = koinScreenModel<CreateListingViewModel>()
         val state by viewModel.state.collectAsState()
-        val currencyProvider = org.koin.compose.koinInject<com.runinga.com.core.location.UserCurrencyProvider>()
+        val currencyProvider = org.koin.compose.koinInject<com.krietiva.com.core.location.UserCurrencyProvider>()
 
         LaunchedEffect(state.saveSuccess) {
             if (state.saveSuccess) navigator.pop()
@@ -52,7 +52,7 @@ class CreateListingScreen : Screen {
         ) { files ->
             files?.forEach { file ->
                 scope.launch {
-                    val filePath = com.runinga.com.core.util.FileStreamer.getFilePathOrUri(file)
+                    val filePath = com.krietiva.com.core.util.FileStreamer.getFilePathOrUri(file)
                     viewModel.uploadImage(filePath)
                 }
             }

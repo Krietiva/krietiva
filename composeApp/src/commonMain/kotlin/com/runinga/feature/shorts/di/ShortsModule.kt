@@ -1,11 +1,11 @@
-package com.runinga.feature.shorts.di
+package com.krietiva.feature.shorts.di
 
-import com.runinga.feature.shorts.data.local.ShortLocalDataSource
-import com.runinga.feature.shorts.data.remote.ShortsApi
-import com.runinga.feature.shorts.data.repository.ShortsRepositoryImpl
-import com.runinga.feature.shorts.domain.repository.ShortsRepository
-import com.runinga.feature.shorts.presentation.viewmodel.ShortsFeedType
-import com.runinga.feature.shorts.presentation.viewmodel.ShortsViewModel
+import com.krietiva.feature.shorts.data.local.ShortLocalDataSource
+import com.krietiva.feature.shorts.data.remote.ShortsApi
+import com.krietiva.feature.shorts.data.repository.ShortsRepositoryImpl
+import com.krietiva.feature.shorts.domain.repository.ShortsRepository
+import com.krietiva.feature.shorts.presentation.viewmodel.ShortsFeedType
+import com.krietiva.feature.shorts.presentation.viewmodel.ShortsViewModel
 import org.koin.dsl.module
 
 val shortsModule = module {
@@ -13,5 +13,5 @@ val shortsModule = module {
     single { ShortLocalDataSource(get()) }
     single<ShortsRepository> { ShortsRepositoryImpl(get(), get(), get()) }
     factory { params -> ShortsViewModel(get(), get(), get(), params.getOrNull<ShortsFeedType>() ?: ShortsFeedType.DISCOVER) }
-    factory { com.runinga.feature.shorts.presentation.viewmodel.CreateShortViewModel(get(), get()) }
+    factory { com.krietiva.feature.shorts.presentation.viewmodel.CreateShortViewModel(get(), get()) }
 }

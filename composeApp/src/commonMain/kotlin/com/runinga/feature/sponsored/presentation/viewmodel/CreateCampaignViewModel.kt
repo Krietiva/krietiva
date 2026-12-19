@@ -1,18 +1,18 @@
-package com.runinga.feature.sponsored.presentation.viewmodel
+package com.krietiva.feature.sponsored.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.runinga.com.core.location.UserCurrencyProvider
-import com.runinga.feature.sponsored.data.remote.SponsoredApi
-import com.runinga.feature.sponsored.domain.model.CreateSponsoredCampaignRequest
-import com.runinga.feature.sponsored.domain.model.PricingModel
-import com.runinga.feature.sponsored.domain.model.SponsoredContentType
-import com.runinga.feature.sponsored.domain.model.SponsoredTargeting
+import com.krietiva.com.core.location.UserCurrencyProvider
+import com.krietiva.feature.sponsored.data.remote.SponsoredApi
+import com.krietiva.feature.sponsored.domain.model.CreateSponsoredCampaignRequest
+import com.krietiva.feature.sponsored.domain.model.PricingModel
+import com.krietiva.feature.sponsored.domain.model.SponsoredContentType
+import com.krietiva.feature.sponsored.domain.model.SponsoredTargeting
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import com.runinga.com.core.util.currentTimeMillis
+import com.krietiva.com.core.util.currentTimeMillis
 
 sealed class CreateCampaignState {
     object Idle : CreateCampaignState()
@@ -40,7 +40,7 @@ class CreateCampaignViewModel(
     
     fun fiatToKr(fiatAmount: Double): Double {
         val rate = currencyProvider.exchangeRate.value?.baseRate ?: 0.0
-        return com.runinga.com.core.util.KrCurrencyFormatter.fiatToKr(fiatAmount, rate)
+        return com.krietiva.com.core.util.KrCurrencyFormatter.fiatToKr(fiatAmount, rate)
     }
     
     fun createCampaign(

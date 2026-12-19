@@ -1,4 +1,4 @@
-package com.runinga.feature.auth.presentation.screen
+package com.krietiva.feature.auth.presentation.screen
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 
@@ -21,8 +21,8 @@ import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.koin.koinScreenModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
-import com.runinga.feature.auth.presentation.viewmodel.AuthState
-import com.runinga.feature.auth.presentation.viewmodel.AuthViewModel
+import com.krietiva.feature.auth.presentation.viewmodel.AuthState
+import com.krietiva.feature.auth.presentation.viewmodel.AuthViewModel
 
 class LoginScreen : Screen {
     @Composable
@@ -39,7 +39,7 @@ class LoginScreen : Screen {
         // Listen for successes
         LaunchedEffect(authState) {
             if (authState is AuthState.Success) {
-                navigator.replaceAll(com.runinga.com.core.navigation.MainScreen())
+                navigator.replaceAll(com.krietiva.com.core.navigation.MainScreen())
             }
         }
 
@@ -54,7 +54,7 @@ class LoginScreen : Screen {
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "Karibu Runinga!",
+                    text = "Karibu Krietiva!",
                     fontSize = 28.sp,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary

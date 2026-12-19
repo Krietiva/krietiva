@@ -1,4 +1,4 @@
-package com.runinga.feature.marketplace.presentation.screen
+package com.krietiva.feature.marketplace.presentation.screen
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.foundation.BorderStroke
@@ -6,8 +6,8 @@ import androidx.compose.foundation.shape.CircleShape
 
 
 import org.jetbrains.compose.resources.painterResource
-import krieta.composeapp.generated.resources.Res
-import krieta.composeapp.generated.resources.*
+import Krietiva.composeapp.generated.resources.Res
+import Krietiva.composeapp.generated.resources.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -27,9 +27,9 @@ import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import cafe.adriel.voyager.koin.koinScreenModel
 import org.koin.core.parameter.parametersOf
-import com.runinga.com.core.theme.RuningaColors
-import com.runinga.feature.profile.domain.model.AccountType
-import com.runinga.feature.profile.presentation.viewmodel.ProfileViewModel
+import com.krietiva.com.core.theme.RuningaColors
+import com.krietiva.feature.profile.domain.model.AccountType
+import com.krietiva.feature.profile.presentation.viewmodel.ProfileViewModel
 
 class MarketplaceHomeScreen : Screen {
     @OptIn(ExperimentalMaterial3Api::class)
@@ -112,7 +112,7 @@ private fun BusinessOptions(navigator: cafe.adriel.voyager.navigator.Navigator) 
             gradient = listOf(KrietivaColors.Warning.copy(alpha = 0.8f), KrietivaColors.Warning),
             onClick = { 
                 // Navigate to contest list to select one to sponsor
-                navigator.push(com.runinga.feature.contests.presentation.screen.ContestFeedScreen())
+                navigator.push(com.krietiva.feature.contests.presentation.screen.ContestFeedScreen())
             }
         )
         
@@ -122,7 +122,7 @@ private fun BusinessOptions(navigator: cafe.adriel.voyager.navigator.Navigator) 
             subtitle = "Track campaign performance",
             gradient = listOf(Color(0xFF43A047).copy(alpha = 0.8f), Color(0xFF2E7D32)),
             onClick = { 
-                navigator.push(com.runinga.feature.sponsored.presentation.screen.BrandDashboardScreen())
+                navigator.push(com.krietiva.feature.sponsored.presentation.screen.BrandDashboardScreen())
             }
         )
     }
@@ -157,7 +157,7 @@ private fun CreatorOptions(navigator: cafe.adriel.voyager.navigator.Navigator) {
             subtitle = "View creator stats & rating",
             gradient = listOf(KrietivaColors.Warning.copy(alpha = 0.8f), KrietivaColors.Warning),
             onClick = { 
-                navigator.push(com.runinga.feature.profile.presentation.screen.ProfileScreen())
+                navigator.push(com.krietiva.feature.profile.presentation.screen.ProfileScreen())
             }
         )
         
@@ -167,7 +167,7 @@ private fun CreatorOptions(navigator: cafe.adriel.voyager.navigator.Navigator) {
             subtitle = "Compete and win prizes",
             gradient = listOf(Color(0xFF43A047).copy(alpha = 0.8f), Color(0xFF2E7D32)),
             onClick = { 
-                navigator.push(com.runinga.feature.contests.presentation.screen.ContestFeedScreen())
+                navigator.push(com.krietiva.feature.contests.presentation.screen.ContestFeedScreen())
             }
         )
     }

@@ -1,4 +1,4 @@
-﻿package com.runinga.com.security
+package com.krietiva.com.security
 
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
@@ -24,8 +24,8 @@ object CertificatePinningConfig {
                     certificatePinner(
                         CertificatePinner.Builder()
                             // Replace with your actual domain and certificate pins
-                            // Example: .add("api.runinga.com", "sha256/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=")
-                            // .add("api.runinga.com", "sha256/BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=") // Backup pin
+                            // Example: .add("api.Krietiva.com", "sha256/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=")
+                            // .add("api.Krietiva.com", "sha256/BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBB=") // Backup pin
                             .build()
                     )
                     

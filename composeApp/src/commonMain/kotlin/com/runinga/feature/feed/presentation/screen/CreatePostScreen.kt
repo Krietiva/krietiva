@@ -1,4 +1,4 @@
-package com.runinga.feature.feed.presentation.screen
+package com.krietiva.feature.feed.presentation.screen
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.foundation.BorderStroke
@@ -6,8 +6,8 @@ import androidx.compose.foundation.shape.CircleShape
 
 
 import org.jetbrains.compose.resources.painterResource
-import krieta.composeapp.generated.resources.Res
-import krieta.composeapp.generated.resources.*
+import Krietiva.composeapp.generated.resources.Res
+import Krietiva.composeapp.generated.resources.*
 import androidx.compose.foundation.layout.*
 
 import androidx.compose.material3.*
@@ -22,7 +22,7 @@ import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 
 import cafe.adriel.voyager.koin.koinScreenModel
-import com.runinga.feature.feed.presentation.viewmodel.CreatePostViewModel
+import com.krietiva.feature.feed.presentation.viewmodel.CreatePostViewModel
 import io.github.vinceglb.filekit.compose.rememberFilePickerLauncher
 import io.github.vinceglb.filekit.core.PickerType
 import io.github.vinceglb.filekit.core.PickerMode
@@ -35,7 +35,7 @@ class CreatePostScreen : Screen {
         val navigator = LocalNavigator.currentOrThrow
         val viewModel = koinScreenModel<CreatePostViewModel>()
         val state by viewModel.state.collectAsState()
-        val currencyProvider = org.koin.compose.koinInject<com.runinga.com.core.location.UserCurrencyProvider>()
+        val currencyProvider = org.koin.compose.koinInject<com.krietiva.com.core.location.UserCurrencyProvider>()
         val exchangeRate by currencyProvider.exchangeRate.collectAsState()
 
         LaunchedEffect(Unit) {
@@ -83,7 +83,7 @@ class CreatePostScreen : Screen {
                     onValueChange = { viewModel.updateCaption(it) },
                     placeholder = { Text("What's on your mind?") },
                     modifier = Modifier.fillMaxWidth().height(150.dp),
-                    visualTransformation = com.runinga.com.core.ui.components.HashtagVisualTransformation(MaterialTheme.colorScheme.primary)
+                    visualTransformation = com.krietiva.com.core.ui.components.HashtagVisualTransformation(MaterialTheme.colorScheme.primary)
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -149,7 +149,7 @@ class CreatePostScreen : Screen {
                             if (state.unlockPriceKr != null) {
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Text(
-                                    "≈ ${com.runinga.com.core.util.KrCurrencyFormatter.formatKr(state.unlockPriceKr!!)}",
+                                    "≈ ${com.krietiva.com.core.util.KrCurrencyFormatter.formatKr(state.unlockPriceKr!!)}",
                                     fontSize = 14.sp,
                                     color = MaterialTheme.colorScheme.primary,
                                     fontWeight = FontWeight.Bold

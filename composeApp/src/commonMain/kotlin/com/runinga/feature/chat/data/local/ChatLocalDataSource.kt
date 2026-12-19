@@ -1,12 +1,12 @@
-package com.runinga.feature.chat.data.local
+package com.krietiva.feature.chat.data.local
 
-import com.runinga.db.KrietivaDatabase
-import com.runinga.feature.chat.domain.model.Chat
-import com.runinga.feature.chat.domain.model.ChatMessage
-import com.runinga.feature.chat.domain.model.ChatParticipant
-import com.runinga.feature.chat.domain.model.ChatType
-import com.runinga.feature.chat.domain.model.UserSnippet
-import com.runinga.com.core.util.currentTimeMillis
+import com.krietiva.db.KrietivaDatabase
+import com.krietiva.feature.chat.domain.model.Chat
+import com.krietiva.feature.chat.domain.model.ChatMessage
+import com.krietiva.feature.chat.domain.model.ChatParticipant
+import com.krietiva.feature.chat.domain.model.ChatType
+import com.krietiva.feature.chat.domain.model.UserSnippet
+import com.krietiva.com.core.util.currentTimeMillis
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext

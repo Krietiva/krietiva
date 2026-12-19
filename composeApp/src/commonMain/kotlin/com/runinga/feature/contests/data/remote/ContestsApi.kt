@@ -1,12 +1,12 @@
-package com.runinga.feature.contests.data.remote
+package com.krietiva.feature.contests.data.remote
 
-import com.runinga.com.core.network.ApiConstants
-import com.runinga.feature.contests.data.remote.dto.ContestRequirementsResponseDto
-import com.runinga.feature.contests.data.remote.dto.ContestDto
-import com.runinga.feature.contests.data.remote.dto.ContestListResponseDto
-import com.runinga.feature.contests.data.remote.dto.ContestSubmissionDto
-import com.runinga.feature.contests.data.remote.dto.SubmissionsResponseDto
-import com.runinga.feature.contests.data.remote.dto.SubmitEntryRequestDto
+import com.krietiva.com.core.network.ApiConstants
+import com.krietiva.feature.contests.data.remote.dto.ContestRequirementsResponseDto
+import com.krietiva.feature.contests.data.remote.dto.ContestDto
+import com.krietiva.feature.contests.data.remote.dto.ContestListResponseDto
+import com.krietiva.feature.contests.data.remote.dto.ContestSubmissionDto
+import com.krietiva.feature.contests.data.remote.dto.SubmissionsResponseDto
+import com.krietiva.feature.contests.data.remote.dto.SubmitEntryRequestDto
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
@@ -50,7 +50,7 @@ class ContestsApi(private val httpClient: HttpClient) {
         return httpClient.get("${ApiConstants.CONTESTS}/$contestId/leaderboard").body()
     }
 
-    suspend fun createContest(request: com.runinga.feature.contests.data.remote.dto.CreateContestRequestDto): com.runinga.feature.contests.data.remote.dto.CreateContestResponseDto {
+    suspend fun createContest(request: com.krietiva.feature.contests.data.remote.dto.CreateContestRequestDto): com.krietiva.feature.contests.data.remote.dto.CreateContestResponseDto {
         return httpClient.post(ApiConstants.CONTESTS) {
             setBody(request)
         }.body()
@@ -67,13 +67,13 @@ class ContestsApi(private val httpClient: HttpClient) {
     }
     
     // Judge Invite Endpoints
-    suspend fun inviteJudges(contestId: String, request: com.runinga.feature.contests.data.remote.dto.JudgeInviteRequestDto): com.runinga.feature.contests.data.remote.dto.JudgeInviteResponseDto {
+    suspend fun inviteJudges(contestId: String, request: com.krietiva.feature.contests.data.remote.dto.JudgeInviteRequestDto): com.krietiva.feature.contests.data.remote.dto.JudgeInviteResponseDto {
         return httpClient.post("${ApiConstants.CONTESTS}/$contestId/judges/invite") {
             setBody(request)
         }.body()
     }
     
-    suspend fun getJudgeInvitations(): List<com.runinga.feature.contests.data.remote.dto.JudgeInviteDto> {
+    suspend fun getJudgeInvitations(): List<com.krietiva.feature.contests.data.remote.dto.JudgeInviteDto> {
         return httpClient.get("${ApiConstants.CONTESTS}/judge/invitations").body()
     }
     

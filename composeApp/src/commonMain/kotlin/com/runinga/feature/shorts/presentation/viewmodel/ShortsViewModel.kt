@@ -1,13 +1,13 @@
-package com.runinga.feature.shorts.presentation.viewmodel
+package com.krietiva.feature.shorts.presentation.viewmodel
 
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.feature.shorts.domain.model.Short
-import com.runinga.feature.shorts.domain.model.ToggleLikeResponse
-import com.runinga.feature.shorts.domain.repository.ShortsRepository
-import com.runinga.feature.feed.domain.repository.FeedRepository
-import com.runinga.feature.sponsored.presentation.SponsoredContentManager
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.feature.shorts.domain.model.Short
+import com.krietiva.feature.shorts.domain.model.ToggleLikeResponse
+import com.krietiva.feature.shorts.domain.repository.ShortsRepository
+import com.krietiva.feature.feed.domain.repository.FeedRepository
+import com.krietiva.feature.sponsored.presentation.SponsoredContentManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

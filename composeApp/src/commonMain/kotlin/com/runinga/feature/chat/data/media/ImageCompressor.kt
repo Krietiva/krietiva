@@ -1,4 +1,4 @@
-package com.runinga.feature.chat.data.media
+package com.krietiva.feature.chat.data.media
 
 expect class ImageCompressor() {
     suspend fun compress(

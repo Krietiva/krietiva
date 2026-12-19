@@ -1,9 +1,9 @@
-package com.runinga.feature.marketplace.di
+package com.krietiva.feature.marketplace.di
 
-import com.runinga.feature.marketplace.data.remote.MarketplaceApiService
-import com.runinga.feature.marketplace.data.repository.MarketplaceRepositoryImpl
-import com.runinga.feature.marketplace.domain.repository.MarketplaceRepository
-import com.runinga.feature.marketplace.presentation.viewmodel.*
+import com.krietiva.feature.marketplace.data.remote.MarketplaceApiService
+import com.krietiva.feature.marketplace.data.repository.MarketplaceRepositoryImpl
+import com.krietiva.feature.marketplace.domain.repository.MarketplaceRepository
+import com.krietiva.feature.marketplace.presentation.viewmodel.*
 import org.koin.dsl.module
 
 val marketplaceModule = module {

@@ -1,4 +1,4 @@
-package com.runinga.com.core.video
+package com.krietiva.com.core.video
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.pager.PagerState

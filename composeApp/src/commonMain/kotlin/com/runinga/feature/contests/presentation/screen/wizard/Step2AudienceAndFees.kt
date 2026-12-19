@@ -1,4 +1,4 @@
-package com.runinga.feature.contests.presentation.screen.wizard
+package com.krietiva.feature.contests.presentation.screen.wizard
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -13,10 +13,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.runinga.com.core.util.SafeConversion
-import com.runinga.feature.contests.presentation.viewmodel.CreateContestState
-import com.runinga.feature.contests.presentation.viewmodel.CreateContestViewModel
-import com.runinga.feature.contests.presentation.viewmodel.ParticipationType
+import com.krietiva.com.core.util.SafeConversion
+import com.krietiva.feature.contests.presentation.viewmodel.CreateContestState
+import com.krietiva.feature.contests.presentation.viewmodel.CreateContestViewModel
+import com.krietiva.feature.contests.presentation.viewmodel.ParticipationType
 
 /**
  * Step 2: Audience Demographics and Team Configuration

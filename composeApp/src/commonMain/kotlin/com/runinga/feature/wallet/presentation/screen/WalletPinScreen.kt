@@ -1,4 +1,4 @@
-package com.runinga.feature.wallet.presentation.screen
+package com.krietiva.feature.wallet.presentation.screen
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.foundation.BorderStroke
@@ -6,8 +6,8 @@ import androidx.compose.foundation.shape.CircleShape
 
 
 import org.jetbrains.compose.resources.painterResource
-import krieta.composeapp.generated.resources.Res
-import krieta.composeapp.generated.resources.*
+import Krietiva.composeapp.generated.resources.Res
+import Krietiva.composeapp.generated.resources.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -24,9 +24,9 @@ import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
-import com.runinga.com.core.theme.GlassmorphicContainer
-import com.runinga.com.core.theme.bounceClick
-import com.runinga.com.core.theme.RuningaColors
+import com.krietiva.com.core.theme.GlassmorphicContainer
+import com.krietiva.com.core.theme.bounceClick
+import com.krietiva.com.core.theme.RuningaColors
 
 /**
  * High-Security 6-Digit PIN Screen automatically triggered upon interacting with Wallet mechanics natively!

@@ -1,11 +1,11 @@
-package com.runinga.feature.marketplace.presentation.viewmodel
+package com.krietiva.feature.marketplace.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.feature.marketplace.domain.model.InfluencerProfile
-import com.runinga.feature.marketplace.domain.model.InfluencerTier
-import com.runinga.feature.marketplace.domain.repository.MarketplaceRepository
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.feature.marketplace.domain.model.InfluencerProfile
+import com.krietiva.feature.marketplace.domain.model.InfluencerTier
+import com.krietiva.feature.marketplace.domain.repository.MarketplaceRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -49,7 +49,7 @@ sealed class InfluencerSearchState {
     object Loading : InfluencerSearchState()
     data class Success(
         val influencers: List<InfluencerProfile>,
-        val socialAccountsMap: Map<String, List<com.runinga.feature.marketplace.domain.model.SocialMediaAccount>>
+        val socialAccountsMap: Map<String, List<com.krietiva.feature.marketplace.domain.model.SocialMediaAccount>>
     ) : InfluencerSearchState()
     data class Error(val message: String) : InfluencerSearchState()
 }

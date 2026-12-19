@@ -1,6 +1,6 @@
-package com.runinga.feature.sponsored.data.remote
+package com.krietiva.feature.sponsored.data.remote
 
-import com.runinga.feature.sponsored.domain.model.*
+import com.krietiva.feature.sponsored.domain.model.*
 import io.ktor.client.*
 import io.ktor.client.call.*
 import io.ktor.client.request.*

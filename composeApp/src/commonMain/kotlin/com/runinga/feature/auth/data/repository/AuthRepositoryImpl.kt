@@ -1,16 +1,16 @@
-package com.runinga.feature.auth.data.repository
+package com.krietiva.feature.auth.data.repository
 
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.com.core.network.safeApiCall
-import com.runinga.com.core.security.DeviceSecurity
-import com.runinga.com.core.security.TokenManager
-import com.runinga.com.core.security.UserSession
-import com.runinga.feature.auth.data.remote.AuthApi
-import com.runinga.feature.auth.data.remote.dto.LoginRequestDto
-import com.runinga.feature.auth.data.remote.dto.OauthLoginRequestDto
-import com.runinga.feature.auth.data.remote.dto.RegisterRequestDto
-import com.runinga.feature.auth.domain.model.User
-import com.runinga.feature.auth.domain.repository.AuthRepository
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.com.core.network.safeApiCall
+import com.krietiva.com.core.security.DeviceSecurity
+import com.krietiva.com.core.security.TokenManager
+import com.krietiva.com.core.security.UserSession
+import com.krietiva.feature.auth.data.remote.AuthApi
+import com.krietiva.feature.auth.data.remote.dto.LoginRequestDto
+import com.krietiva.feature.auth.data.remote.dto.OauthLoginRequestDto
+import com.krietiva.feature.auth.data.remote.dto.RegisterRequestDto
+import com.krietiva.feature.auth.domain.model.User
+import com.krietiva.feature.auth.domain.repository.AuthRepository
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.auth.Auth
 import io.ktor.client.plugins.auth.authProvider
@@ -24,8 +24,8 @@ class AuthRepositoryImpl(
     private val tokenManager: TokenManager,
     private val deviceSecurity: DeviceSecurity,
     private val httpClient: HttpClient,
-    private val financialSecurity: com.runinga.com.core.security.FinancialTransactionSecurity,
-    private val profileLocalDataSource: com.runinga.feature.profile.data.local.ProfileLocalDataSource
+    private val financialSecurity: com.krietiva.com.core.security.FinancialTransactionSecurity,
+    private val profileLocalDataSource: com.krietiva.feature.profile.data.local.ProfileLocalDataSource
 ) : AuthRepository {
 
     private val _currentUser = MutableStateFlow<User?>(null)
@@ -41,7 +41,7 @@ class AuthRepositoryImpl(
         } catch (_: Exception) { /* Auth plugin not installed — safe to ignore */ }
     }
 
-    private fun mapUser(dto: com.runinga.feature.auth.data.remote.dto.UserDto): User {
+    private fun mapUser(dto: com.krietiva.feature.auth.data.remote.dto.UserDto): User {
         return User(
             id = dto.id,
             email = dto.email,
@@ -169,7 +169,7 @@ class AuthRepositoryImpl(
             )
         )
         
-        val initialProfile = com.runinga.feature.profile.domain.model.UserProfile(
+        val initialProfile = com.krietiva.feature.profile.domain.model.UserProfile(
             id = user.id,
             username = user.username,
             firstName = user.firstName,
@@ -180,21 +180,21 @@ class AuthRepositoryImpl(
             country = user.country,
             currency = user.currency,
             accountType = try {
-                com.runinga.feature.profile.domain.model.AccountType.valueOf(user.accountType)
+                com.krietiva.feature.profile.domain.model.AccountType.valueOf(user.accountType)
             } catch (_: Exception) {
-                com.runinga.feature.profile.domain.model.AccountType.CREATOR
+                com.krietiva.feature.profile.domain.model.AccountType.CREATOR
             },
             isVerified = user.isVerified,
             isWalletUnlocked = user.isWalletUnlocked,
             bioLinks = emptyList(),
-            stats = com.runinga.feature.profile.domain.model.ProfileStats(0, 0, 0, 0),
-            relationshipStatus = com.runinga.feature.profile.domain.model.RelationshipStatus.NONE,
+            stats = com.krietiva.feature.profile.domain.model.ProfileStats(0, 0, 0, 0),
+            relationshipStatus = com.krietiva.feature.profile.domain.model.RelationshipStatus.NONE,
             createdAt = user.createdAt ?: ""
         )
         
         try {
             profileLocalDataSource.cacheProfile(initialProfile)
-            com.runinga.feature.profile.presentation.viewmodel.ProfileViewModel.updateStaticCache(initialProfile)
+            com.krietiva.feature.profile.presentation.viewmodel.ProfileViewModel.updateStaticCache(initialProfile)
             println("✅ Cached initial profile for user: ${user.username}")
         } catch (e: Exception) {
             println("⚠️ Failed to cache initial profile: ${e.message}")
@@ -240,7 +240,7 @@ class AuthRepositoryImpl(
         tokenManager.clearTokens()
         _currentUser.value = null
         // Clear in-memory static cache
-        com.runinga.feature.profile.presentation.viewmodel.ProfileViewModel.clearStaticCache()
+        com.krietiva.feature.profile.presentation.viewmodel.ProfileViewModel.clearStaticCache()
         // Clear all cached profile data
         try {
             profileLocalDataSource.clearCache()

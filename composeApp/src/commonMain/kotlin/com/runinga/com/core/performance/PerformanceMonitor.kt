@@ -1,7 +1,7 @@
-package com.runinga.com.core.performance
+package com.krietiva.com.core.performance
 
 import androidx.compose.runtime.*
-import com.runinga.com.core.util.currentTimeMillis
+import com.krietiva.com.core.util.currentTimeMillis
 import kotlinx.coroutines.delay
 
 class PerformanceMonitor {

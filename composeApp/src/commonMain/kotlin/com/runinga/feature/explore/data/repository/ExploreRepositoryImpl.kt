@@ -1,7 +1,7 @@
-package com.runinga.feature.explore.data.repository
+package com.krietiva.feature.explore.data.repository
 
-import com.runinga.feature.explore.domain.model.*
-import com.runinga.feature.explore.domain.repository.ExploreRepository
+import com.krietiva.feature.explore.domain.model.*
+import com.krietiva.feature.explore.domain.repository.ExploreRepository
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
@@ -11,7 +11,7 @@ class ExploreRepositoryImpl(
     private val httpClient: HttpClient
 ) : ExploreRepository {
     
-    private val baseUrl = "https://api.runinga.com/api/v1/explore"
+    private val baseUrl = "https://api.Krietiva.com/api/v1/explore"
     
     override suspend fun getTrendingHashtags(limit: Int): List<TrendingHashtag> {
         return try {

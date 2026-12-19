@@ -1,4 +1,4 @@
-package com.runinga.feature.ads.presentation.screen
+package com.krietiva.feature.ads.presentation.screen
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -14,12 +14,12 @@ import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import org.jetbrains.compose.resources.painterResource
-import krieta.composeapp.generated.resources.Res
-import krieta.composeapp.generated.resources.*
-import com.runinga.com.core.theme.RuningaColors
+import Krietiva.composeapp.generated.resources.Res
+import Krietiva.composeapp.generated.resources.*
+import com.krietiva.com.core.theme.RuningaColors
 
 /**
- * Backward compatibility typealias for Krieta -> Runinga rename
+ * Backward compatibility typealias for Krietiva -> Krietiva rename
  */
 typealias KrietaAdsManagerScreen = RuningaAdsManagerScreen
 
@@ -32,7 +32,7 @@ class RuningaAdsManagerScreen : Screen {
         Scaffold(
             topBar = {
                 TopAppBar(
-                    title = { Text("Runinga Ads Manager", fontWeight = FontWeight.Bold) },
+                    title = { Text("Krietiva Ads Manager", fontWeight = FontWeight.Bold) },
                     navigationIcon = {
                         IconButton(onClick = { navigator.pop() }) {
                             Icon(painterResource(Res.drawable.ic_arrow_back), "Back")
@@ -75,7 +75,7 @@ class RuningaAdsManagerScreen : Screen {
                     )
                     1 -> SponsoredContentTab(
                         onCreateCampaign = {
-                            navigator.push(com.runinga.feature.marketplace.presentation.screen.CreateCampaignScreen())
+                            navigator.push(com.krietiva.feature.marketplace.presentation.screen.CreateCampaignScreen())
                         }
                     )
                     2 -> BoostContentTab()
@@ -113,7 +113,7 @@ private fun DisplayAdsTab(onCreateCampaign: () -> Unit) {
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        "Create professional ad campaigns that appear across Runinga platform",
+                        "Create professional ad campaigns that appear across Krietiva platform",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

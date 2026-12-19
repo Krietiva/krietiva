@@ -1,4 +1,4 @@
-package com.runinga.com.core.theme
+package com.krietiva.com.core.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme

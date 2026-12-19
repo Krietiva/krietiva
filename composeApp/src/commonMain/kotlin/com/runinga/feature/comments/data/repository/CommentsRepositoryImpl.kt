@@ -1,18 +1,18 @@
-package com.runinga.feature.comments.data.repository
+package com.krietiva.feature.comments.data.repository
 
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.com.core.network.safeApiCall
-import com.runinga.feature.comments.data.remote.CommentAuthorDto
-import com.runinga.feature.comments.data.remote.CommentDto
-import com.runinga.feature.comments.data.remote.CommentsApi
-import com.runinga.feature.comments.data.remote.CreateCommentRequestDto
-import com.runinga.feature.comments.data.remote.UpdateCommentRequestDto
-import com.runinga.feature.comments.domain.model.Comment
-import com.runinga.feature.comments.domain.model.CommentAuthor
-import com.runinga.feature.comments.domain.model.CommentSettings
-import com.runinga.feature.comments.domain.model.CommentSortType
-import com.runinga.feature.comments.domain.model.ContentType
-import com.runinga.feature.comments.domain.repository.CommentsRepository
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.com.core.network.safeApiCall
+import com.krietiva.feature.comments.data.remote.CommentAuthorDto
+import com.krietiva.feature.comments.data.remote.CommentDto
+import com.krietiva.feature.comments.data.remote.CommentsApi
+import com.krietiva.feature.comments.data.remote.CreateCommentRequestDto
+import com.krietiva.feature.comments.data.remote.UpdateCommentRequestDto
+import com.krietiva.feature.comments.domain.model.Comment
+import com.krietiva.feature.comments.domain.model.CommentAuthor
+import com.krietiva.feature.comments.domain.model.CommentSettings
+import com.krietiva.feature.comments.domain.model.CommentSortType
+import com.krietiva.feature.comments.domain.model.ContentType
+import com.krietiva.feature.comments.domain.repository.CommentsRepository
 import kotlinx.datetime.Instant
 
 class CommentsRepositoryImpl(

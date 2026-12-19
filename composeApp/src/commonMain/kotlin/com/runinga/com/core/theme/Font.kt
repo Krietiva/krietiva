@@ -1,18 +1,18 @@
-package com.runinga.com.core.theme
+package com.krietiva.com.core.theme
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import krieta.composeapp.generated.resources.Res
-import krieta.composeapp.generated.resources.inter_18pt_bold
-import krieta.composeapp.generated.resources.inter_18pt_medium
-import krieta.composeapp.generated.resources.inter_18pt_regular
-import krieta.composeapp.generated.resources.inter_18pt_semibold
-import krieta.composeapp.generated.resources.plusjakartasans_bold
-import krieta.composeapp.generated.resources.plusjakartasans_extrabold
-import krieta.composeapp.generated.resources.plusjakartasans_medium
-import krieta.composeapp.generated.resources.plusjakartasans_regular
-import krieta.composeapp.generated.resources.plusjakartasans_semibold
+import Krietiva.composeapp.generated.resources.Res
+import Krietiva.composeapp.generated.resources.inter_18pt_bold
+import Krietiva.composeapp.generated.resources.inter_18pt_medium
+import Krietiva.composeapp.generated.resources.inter_18pt_regular
+import Krietiva.composeapp.generated.resources.inter_18pt_semibold
+import Krietiva.composeapp.generated.resources.plusjakartasans_bold
+import Krietiva.composeapp.generated.resources.plusjakartasans_extrabold
+import Krietiva.composeapp.generated.resources.plusjakartasans_medium
+import Krietiva.composeapp.generated.resources.plusjakartasans_regular
+import Krietiva.composeapp.generated.resources.plusjakartasans_semibold
 import org.jetbrains.compose.resources.Font
 
 /**

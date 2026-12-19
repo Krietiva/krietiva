@@ -1,4 +1,4 @@
-package com.runinga.com.core.ui.components
+package com.krietiva.com.core.ui.components
 
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.ui.text.LinkAnnotation

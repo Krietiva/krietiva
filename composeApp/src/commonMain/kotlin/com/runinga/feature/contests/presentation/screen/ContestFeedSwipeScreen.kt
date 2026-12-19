@@ -1,4 +1,4 @@
-package com.runinga.feature.contests.presentation.screen
+package com.krietiva.feature.contests.presentation.screen
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.foundation.BorderStroke
@@ -21,15 +21,15 @@ import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.koin.koinScreenModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
-import com.runinga.com.core.theme.GlassmorphicContainer
-import com.runinga.com.core.theme.bounceClick
-import com.runinga.com.core.util.KrCurrencyFormatter
-import com.runinga.feature.contests.domain.model.Contest
-import com.runinga.feature.contests.presentation.viewmodel.ContestFeedState
-import com.runinga.feature.contests.presentation.viewmodel.ContestFeedViewModel
-import com.runinga.feature.contests.domain.model.ContestStatus
-import com.runinga.feature.profile.presentation.screen.ProfileScreen
-import com.runinga.feature.profile.domain.repository.ProfileRepository
+import com.krietiva.com.core.theme.GlassmorphicContainer
+import com.krietiva.com.core.theme.bounceClick
+import com.krietiva.com.core.util.KrCurrencyFormatter
+import com.krietiva.feature.contests.domain.model.Contest
+import com.krietiva.feature.contests.presentation.viewmodel.ContestFeedState
+import com.krietiva.feature.contests.presentation.viewmodel.ContestFeedViewModel
+import com.krietiva.feature.contests.domain.model.ContestStatus
+import com.krietiva.feature.profile.presentation.screen.ProfileScreen
+import com.krietiva.feature.profile.domain.repository.ProfileRepository
 import org.koin.compose.koinInject
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.clickable
@@ -48,7 +48,7 @@ class ContestFeedSwipeScreen : Screen {
         val navigator = LocalNavigator.currentOrThrow
         val viewModel = koinScreenModel<ContestFeedViewModel>()
         val profileRepository = koinInject<ProfileRepository>()
-        val tokenManager = koinInject<com.runinga.com.core.security.TokenManager>()
+        val tokenManager = koinInject<com.krietiva.com.core.security.TokenManager>()
         val state by viewModel.state.collectAsState()
         val scope = rememberCoroutineScope()
         
@@ -275,7 +275,7 @@ class ContestFeedSwipeScreen : Screen {
         LaunchedEffect(creatorId) {
             try {
                 val result = profileRepository.getProfile(creatorId)
-                if (result is com.runinga.com.core.network.NetworkResult.Success) {
+                if (result is com.krietiva.com.core.network.NetworkResult.Success) {
                     hasUnwatchedStories = result.data.hasUnwatchedStories
                 }
             } catch (e: Exception) {

@@ -1,9 +1,9 @@
-package com.runinga.feature.analytics.di
+package com.krietiva.feature.analytics.di
 
-import com.runinga.feature.analytics.data.remote.AnalyticsApi
-import com.runinga.feature.analytics.data.repository.AnalyticsRepositoryImpl
-import com.runinga.feature.analytics.domain.repository.AnalyticsRepository
-import com.runinga.feature.analytics.presentation.viewmodel.AnalyticsViewModel
+import com.krietiva.feature.analytics.data.remote.AnalyticsApi
+import com.krietiva.feature.analytics.data.repository.AnalyticsRepositoryImpl
+import com.krietiva.feature.analytics.domain.repository.AnalyticsRepository
+import com.krietiva.feature.analytics.presentation.viewmodel.AnalyticsViewModel
 import org.koin.dsl.module
 
 val analyticsModule = module {

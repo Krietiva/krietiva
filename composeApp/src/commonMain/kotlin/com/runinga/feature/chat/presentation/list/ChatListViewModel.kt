@@ -1,19 +1,19 @@
-package com.runinga.feature.chat.presentation.list
+package com.krietiva.feature.chat.presentation.list
 
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.com.core.network.WebSocketService
-import com.runinga.feature.chat.data.remote.dto.ChatDto
-import com.runinga.feature.chat.data.remote.dto.MessageDto
-import com.runinga.feature.chat.domain.ChatEventBus
-import com.runinga.feature.chat.domain.ChatEvent
-import com.runinga.feature.chat.domain.model.Chat
-import com.runinga.feature.chat.domain.model.ChatMessage
-import com.runinga.feature.chat.domain.model.ChatParticipant
-import com.runinga.feature.chat.domain.model.ChatType
-import com.runinga.feature.chat.domain.model.UserSnippet
-import com.runinga.feature.chat.domain.repository.ChatRepository
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.com.core.network.WebSocketService
+import com.krietiva.feature.chat.data.remote.dto.ChatDto
+import com.krietiva.feature.chat.data.remote.dto.MessageDto
+import com.krietiva.feature.chat.domain.ChatEventBus
+import com.krietiva.feature.chat.domain.ChatEvent
+import com.krietiva.feature.chat.domain.model.Chat
+import com.krietiva.feature.chat.domain.model.ChatMessage
+import com.krietiva.feature.chat.domain.model.ChatParticipant
+import com.krietiva.feature.chat.domain.model.ChatType
+import com.krietiva.feature.chat.domain.model.UserSnippet
+import com.krietiva.feature.chat.domain.repository.ChatRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -22,9 +22,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.Job
 import kotlinx.datetime.Instant
 import kotlinx.serialization.json.Json
-import com.runinga.com.core.util.currentTimeMillis
+import com.krietiva.com.core.util.currentTimeMillis
 
-import com.runinga.com.core.security.TokenManager
+import com.krietiva.com.core.security.TokenManager
 
 data class ChatListState(
     val chats: List<Chat> = emptyList(),

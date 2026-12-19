@@ -1,4 +1,4 @@
-﻿package com.runinga.com.core.security
+package com.krietiva.com.core.security
 
 import platform.Foundation.NSProcessInfo
 import platform.UIKit.UIDevice

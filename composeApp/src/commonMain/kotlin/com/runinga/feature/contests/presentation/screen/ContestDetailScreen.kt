@@ -1,4 +1,4 @@
-package com.runinga.feature.contests.presentation.screen
+package com.krietiva.feature.contests.presentation.screen
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.foundation.BorderStroke
@@ -6,8 +6,8 @@ import androidx.compose.foundation.shape.CircleShape
 
 
 import org.jetbrains.compose.resources.painterResource
-import krieta.composeapp.generated.resources.Res
-import krieta.composeapp.generated.resources.*
+import Krietiva.composeapp.generated.resources.Res
+import Krietiva.composeapp.generated.resources.*
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
 
@@ -32,11 +32,11 @@ import androidx.compose.ui.unit.sp
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
-import com.runinga.com.core.util.KrCurrencyFormatter
-import com.runinga.feature.contests.domain.model.ContestStatus
-import com.runinga.feature.contests.domain.model.ContestSubmission
-import com.runinga.com.core.location.UserCurrencyProvider
-import com.runinga.feature.contests.presentation.viewmodel.ContestDetailViewModel
+import com.krietiva.com.core.util.KrCurrencyFormatter
+import com.krietiva.feature.contests.domain.model.ContestStatus
+import com.krietiva.feature.contests.domain.model.ContestSubmission
+import com.krietiva.com.core.location.UserCurrencyProvider
+import com.krietiva.feature.contests.presentation.viewmodel.ContestDetailViewModel
 import org.koin.core.parameter.parametersOf
 import cafe.adriel.voyager.koin.koinScreenModel
 import org.koin.compose.koinInject

@@ -1,9 +1,9 @@
-package com.runinga.feature.marketplace.data.repository
+package com.krietiva.feature.marketplace.data.repository
 
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.feature.marketplace.data.remote.*
-import com.runinga.feature.marketplace.domain.model.*
-import com.runinga.feature.marketplace.domain.repository.MarketplaceRepository
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.feature.marketplace.data.remote.*
+import com.krietiva.feature.marketplace.domain.model.*
+import com.krietiva.feature.marketplace.domain.repository.MarketplaceRepository
 
 class MarketplaceRepositoryImpl(
     private val apiService: MarketplaceApiService

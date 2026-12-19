@@ -1,4 +1,4 @@
-package com.runinga.feature.explore.domain.model
+package com.krietiva.feature.explore.domain.model
 
 data class TrendingHashtag(
     val tag: String,

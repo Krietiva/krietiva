@@ -1,9 +1,9 @@
-package com.runinga.feature.wallet.domain.repository
+package com.krietiva.feature.wallet.domain.repository
 
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.feature.wallet.domain.model.ExchangeRate
-import com.runinga.feature.wallet.domain.model.Transaction
-import com.runinga.feature.wallet.domain.model.WalletBalance
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.feature.wallet.domain.model.ExchangeRate
+import com.krietiva.feature.wallet.domain.model.Transaction
+import com.krietiva.feature.wallet.domain.model.WalletBalance
 import kotlinx.coroutines.flow.Flow
 
 interface WalletRepository {

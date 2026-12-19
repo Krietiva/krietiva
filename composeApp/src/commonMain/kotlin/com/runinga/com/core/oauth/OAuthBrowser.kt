@@ -1,4 +1,4 @@
-package com.runinga.com.core.oauth
+package com.krietiva.com.core.oauth
 
 interface OAuthBrowser {
     suspend fun openAuthUrl(url: String, callbackScheme: String): OAuthResult

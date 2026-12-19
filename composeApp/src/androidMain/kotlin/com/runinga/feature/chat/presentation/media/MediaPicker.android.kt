@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.chat.presentation.media
+package com.krietiva.feature.chat.presentation.media
 
 import android.content.Context
 import android.net.Uri

@@ -1,10 +1,10 @@
-package com.runinga.feature.comments.di
+package com.krietiva.feature.comments.di
 
-import com.runinga.feature.comments.data.remote.CommentsApi
-import com.runinga.feature.comments.data.repository.CommentsRepositoryImpl
-import com.runinga.feature.comments.domain.model.ContentType
-import com.runinga.feature.comments.domain.repository.CommentsRepository
-import com.runinga.feature.comments.presentation.viewmodel.CommentsViewModel
+import com.krietiva.feature.comments.data.remote.CommentsApi
+import com.krietiva.feature.comments.data.repository.CommentsRepositoryImpl
+import com.krietiva.feature.comments.domain.model.ContentType
+import com.krietiva.feature.comments.domain.repository.CommentsRepository
+import com.krietiva.feature.comments.presentation.viewmodel.CommentsViewModel
 import org.koin.dsl.module
 
 val commentsModule = module {

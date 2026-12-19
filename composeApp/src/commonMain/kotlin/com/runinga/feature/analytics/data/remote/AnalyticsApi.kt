@@ -1,7 +1,7 @@
-package com.runinga.feature.analytics.data.remote
+package com.krietiva.feature.analytics.data.remote
 
-import com.runinga.com.core.network.ApiConstants
-import com.runinga.feature.analytics.data.remote.dto.AnalyticsResponseDto
+import com.krietiva.com.core.network.ApiConstants
+import com.krietiva.feature.analytics.data.remote.dto.AnalyticsResponseDto
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get

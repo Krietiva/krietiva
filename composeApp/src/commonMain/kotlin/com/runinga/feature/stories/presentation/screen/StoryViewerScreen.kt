@@ -1,4 +1,4 @@
-package com.runinga.feature.stories.presentation.screen
+package com.krietiva.feature.stories.presentation.screen
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.foundation.BorderStroke
@@ -6,8 +6,8 @@ import androidx.compose.foundation.shape.CircleShape
 
 
 import org.jetbrains.compose.resources.painterResource
-import krieta.composeapp.generated.resources.Res
-import krieta.composeapp.generated.resources.*
+import Krietiva.composeapp.generated.resources.Res
+import Krietiva.composeapp.generated.resources.*
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -33,8 +33,8 @@ import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import coil3.compose.AsyncImage
-import com.runinga.com.core.ui.components.VideoPlayer
-import com.runinga.feature.stories.domain.model.StoryGroup
+import com.krietiva.com.core.ui.components.VideoPlayer
+import com.krietiva.feature.stories.domain.model.StoryGroup
 import kotlinx.coroutines.launch
 
 class StoryViewerScreen(

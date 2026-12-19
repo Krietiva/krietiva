@@ -1,16 +1,16 @@
-package com.runinga.feature.wallet.presentation.viewmodel
+package com.krietiva.feature.wallet.presentation.viewmodel
 
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.com.core.security.BiometricAuthenticator
-import com.runinga.com.core.security.BiometricResult
-import com.runinga.com.core.security.MultiSignatureManager
-import com.runinga.com.core.security.SecureKeyStorage
-import com.runinga.com.core.security.WithdrawalRateLimiter
-import com.runinga.com.core.util.SafeConversion
-import com.runinga.feature.wallet.domain.model.ExchangeRate
-import com.runinga.feature.wallet.domain.repository.WalletRepository
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.com.core.security.BiometricAuthenticator
+import com.krietiva.com.core.security.BiometricResult
+import com.krietiva.com.core.security.MultiSignatureManager
+import com.krietiva.com.core.security.SecureKeyStorage
+import com.krietiva.com.core.security.WithdrawalRateLimiter
+import com.krietiva.com.core.util.SafeConversion
+import com.krietiva.feature.wallet.domain.model.ExchangeRate
+import com.krietiva.feature.wallet.domain.repository.WalletRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -18,7 +18,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlin.uuid.ExperimentalUuidApi
-import com.runinga.com.core.util.currentTimeMillis
+import com.krietiva.com.core.util.currentTimeMillis
 import kotlin.uuid.Uuid
 
 enum class WithdrawProvider(val displayName: String) {
@@ -62,7 +62,7 @@ class WithdrawViewModel(
     private val userCurrency: String,
     private val biometricAuthenticator: BiometricAuthenticator,
     private val secureKeyStorage: SecureKeyStorage,
-    private val tokenManager: com.runinga.com.core.security.TokenManager
+    private val tokenManager: com.krietiva.com.core.security.TokenManager
 ) : ScreenModel {
 
     private val _state = MutableStateFlow(WithdrawState())
@@ -196,7 +196,7 @@ class WithdrawViewModel(
                 
                 // Get userId and deviceId
                 val userId = tokenManager.getUserId() ?: ""
-                val deviceId = com.runinga.com.core.util.DeviceFingerprint.getFingerprint()
+                val deviceId = com.krietiva.com.core.util.DeviceFingerprint.getFingerprint()
                 
                 // Validation
                 if (krAmount <= 0) {
@@ -310,21 +310,21 @@ class WithdrawViewModel(
                 
                 // Step 5: Submit withdrawal request
                 val timestamp = currentTimeMillis()
-                val nonce = com.runinga.com.core.security.WithdrawalSecurity.generateNonce()
-                val amountHash = com.runinga.com.core.security.WithdrawalSecurity.generateAmountHash(
+                val nonce = com.krietiva.com.core.security.WithdrawalSecurity.generateNonce()
+                val amountHash = com.krietiva.com.core.security.WithdrawalSecurity.generateAmountHash(
                     userId = userId,
                     amount = krAmount,
                     timestamp = timestamp,
                     nonce = nonce
                 )
-                val balanceHash = com.runinga.com.core.security.WithdrawalSecurity.generateBalanceHash(
+                val balanceHash = com.krietiva.com.core.security.WithdrawalSecurity.generateBalanceHash(
                     userId = userId,
                     balance = _state.value.krBalance,
                     timestamp = timestamp,
                     nonce = nonce
                 )
                 
-                val request = com.runinga.feature.wallet.domain.repository.WithdrawRequest(
+                val request = com.krietiva.feature.wallet.domain.repository.WithdrawRequest(
                     provider = provider,
                     krAmount = krAmount,
                     currency = userCurrency,

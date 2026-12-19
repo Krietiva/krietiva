@@ -1,7 +1,7 @@
-package com.runinga.feature.profile.data.local
+package com.krietiva.feature.profile.data.local
 
-import com.runinga.db.KrietivaDatabase
-import com.runinga.feature.profile.domain.model.*
+import com.krietiva.db.KrietivaDatabase
+import com.krietiva.feature.profile.domain.model.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
@@ -66,7 +66,7 @@ class ProfileLocalDataSource(private val database: KrietivaDatabase) {
         queries.deleteAllProfiles()
     }
     
-    private fun mapToUserProfile(entity: com.runinga.db.UserProfile, bioLinks: List<com.runinga.db.BioLink>) = UserProfile(
+    private fun mapToUserProfile(entity: com.krietiva.db.UserProfile, bioLinks: List<com.krietiva.db.BioLink>) = UserProfile(
         id = entity.id,
         username = entity.username,
         firstName = entity.firstName,

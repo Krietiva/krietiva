@@ -1,8 +1,8 @@
-package com.runinga.feature.marketplace.presentation.screen
-import com.runinga.com.core.util.SafeConversion
+package com.krietiva.feature.marketplace.presentation.screen
+import com.krietiva.com.core.util.SafeConversion
 import org.jetbrains.compose.resources.painterResource
-import krieta.composeapp.generated.resources.Res
-import krieta.composeapp.generated.resources.*
+import Krietiva.composeapp.generated.resources.Res
+import Krietiva.composeapp.generated.resources.*
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -12,9 +12,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.runinga.feature.marketplace.domain.model.BrandCampaign
-import com.runinga.feature.marketplace.domain.model.InfluencerTier
-import com.runinga.feature.marketplace.presentation.viewmodel.*
+import com.krietiva.feature.marketplace.domain.model.BrandCampaign
+import com.krietiva.feature.marketplace.domain.model.InfluencerTier
+import com.krietiva.feature.marketplace.presentation.viewmodel.*
 import org.koin.compose.koinInject
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -195,7 +195,7 @@ fun CreateCampaignScreen(
             item {
                     Button(
                         onClick = {
-                            val nowMs = com.runinga.com.core.util.currentTimeMillis()
+                            val nowMs = com.krietiva.com.core.util.currentTimeMillis()
                             val startDate = nowMs.toString()
                             val endDate = (nowMs + 30L * 24 * 60 * 60 * 1000).toString()
                             

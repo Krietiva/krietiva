@@ -1,5 +1,5 @@
-package com.runinga.feature.wallet.presentation.withdraw
-import com.runinga.com.core.util.SafeConversion
+package com.krietiva.feature.wallet.presentation.withdraw
+import com.krietiva.com.core.util.SafeConversion
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.foundation.shape.CircleShape
@@ -17,10 +17,10 @@ import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.koin.koinScreenModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
-import com.runinga.com.core.theme.RuningaColors
+import com.krietiva.com.core.theme.RuningaColors
 import org.jetbrains.compose.resources.painterResource
-import krieta.composeapp.generated.resources.Res
-import krieta.composeapp.generated.resources.*
+import Krietiva.composeapp.generated.resources.Res
+import Krietiva.composeapp.generated.resources.*
 
 class WithdrawScreen : Screen {
     @OptIn(ExperimentalMaterial3Api::class)
@@ -165,7 +165,7 @@ class WithdrawScreen : Screen {
                                     tint = KrietivaColors.Warning
                                 )
                                 Text(
-                                    "Ensure your M-Pesa account is registered with the same name as your Runinga profile: ${state.userFullName}",
+                                    "Ensure your M-Pesa account is registered with the same name as your Krietiva profile: ${state.userFullName}",
                                     fontSize = 12.sp,
                                     color = KrietivaColors.OnSurfaceVariant
                                 )

@@ -1,12 +1,12 @@
-package com.runinga.feature.shorts.data.remote
+package com.krietiva.feature.shorts.data.remote
 
-import com.runinga.com.core.network.ApiConstants
-import com.runinga.feature.shorts.data.remote.dto.CommentsResponseDto
-import com.runinga.feature.shorts.data.remote.dto.CreateShortRequestDto
-import com.runinga.feature.shorts.data.remote.dto.ShortCollectionDto
-import com.runinga.feature.shorts.data.remote.dto.ShortDto
-import com.runinga.feature.shorts.data.remote.dto.ShortsFeedResponseDto
-import com.runinga.feature.shorts.data.remote.dto.ToggleLikeResponseDto
+import com.krietiva.com.core.network.ApiConstants
+import com.krietiva.feature.shorts.data.remote.dto.CommentsResponseDto
+import com.krietiva.feature.shorts.data.remote.dto.CreateShortRequestDto
+import com.krietiva.feature.shorts.data.remote.dto.ShortCollectionDto
+import com.krietiva.feature.shorts.data.remote.dto.ShortDto
+import com.krietiva.feature.shorts.data.remote.dto.ShortsFeedResponseDto
+import com.krietiva.feature.shorts.data.remote.dto.ToggleLikeResponseDto
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.delete
@@ -39,7 +39,7 @@ class ShortsApi(private val httpClient: HttpClient) {
         return httpClient.post("${ApiConstants.SHORTS}/$shortId/like").body()
     }
 
-    suspend fun addComment(shortId: String, text: String): com.runinga.feature.shorts.data.remote.dto.CommentDto {
+    suspend fun addComment(shortId: String, text: String): com.krietiva.feature.shorts.data.remote.dto.CommentDto {
         @kotlinx.serialization.Serializable
         data class CommentRequest(val text: String)
         return httpClient.post("${ApiConstants.SHORTS}/$shortId/comment") {

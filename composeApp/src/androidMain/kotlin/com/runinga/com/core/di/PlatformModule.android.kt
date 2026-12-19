@@ -1,19 +1,19 @@
-package com.runinga.com.core.di
+package com.krietiva.com.core.di
 
-import com.runinga.com.core.location.LocationProvider
-import com.runinga.com.core.oauth.AndroidOAuthBrowser
-import com.runinga.com.core.oauth.OAuthBrowser
-import com.runinga.com.core.offline.MediaCacheManager
-import com.runinga.com.core.security.AndroidDeviceSecurity
-import com.runinga.com.core.security.AndroidTokenManager
-import com.runinga.com.core.security.DeviceSecurity
-import com.runinga.com.core.security.TokenManager
-import com.runinga.com.core.security.BiometricAuthenticator
-import com.runinga.com.core.security.AndroidBiometricAuthenticator
-import com.runinga.com.core.security.SecureKeyStorage
-import com.runinga.com.core.security.AndroidSecureKeyStorage
-import com.runinga.com.security.DeviceSecurityChecker
-import com.runinga.db.KrietivaDatabase
+import com.krietiva.com.core.location.LocationProvider
+import com.krietiva.com.core.oauth.AndroidOAuthBrowser
+import com.krietiva.com.core.oauth.OAuthBrowser
+import com.krietiva.com.core.offline.MediaCacheManager
+import com.krietiva.com.core.security.AndroidDeviceSecurity
+import com.krietiva.com.core.security.AndroidTokenManager
+import com.krietiva.com.core.security.DeviceSecurity
+import com.krietiva.com.core.security.TokenManager
+import com.krietiva.com.core.security.BiometricAuthenticator
+import com.krietiva.com.core.security.AndroidBiometricAuthenticator
+import com.krietiva.com.core.security.SecureKeyStorage
+import com.krietiva.com.core.security.AndroidSecureKeyStorage
+import com.krietiva.com.security.DeviceSecurityChecker
+import com.krietiva.db.KrietivaDatabase
 import app.cash.sqldelight.driver.android.AndroidSqliteDriver
 import android.content.Context
 import org.koin.android.ext.koin.androidContext
@@ -42,6 +42,6 @@ actual fun platformModule(): Module = module {
     single { MediaCacheManager(androidContext()) }
 }
 
-actual fun getShareManager(): com.runinga.com.core.util.ShareManager {
-    return com.runinga.com.core.util.AndroidShareManager(org.koin.core.context.GlobalContext.get().get())
+actual fun getShareManager(): com.krietiva.com.core.util.ShareManager {
+    return com.krietiva.com.core.util.AndroidShareManager(org.koin.core.context.GlobalContext.get().get())
 }

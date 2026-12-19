@@ -1,8 +1,8 @@
-package com.runinga.feature.contests.presentation.screen.wizard
+package com.krietiva.feature.contests.presentation.screen.wizard
 
 import org.jetbrains.compose.resources.painterResource
-import krieta.composeapp.generated.resources.Res
-import krieta.composeapp.generated.resources.*
+import Krietiva.composeapp.generated.resources.Res
+import Krietiva.composeapp.generated.resources.*
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -24,8 +24,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.runinga.feature.contests.presentation.viewmodel.CreateContestState
-import com.runinga.feature.contests.presentation.viewmodel.CreateContestViewModel
+import com.krietiva.feature.contests.presentation.viewmodel.CreateContestState
+import com.krietiva.feature.contests.presentation.viewmodel.CreateContestViewModel
 import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -216,7 +216,7 @@ private fun DescriptionInputField(
             minLines = 3,
             maxLines = 6,
             modifier = Modifier.fillMaxWidth(),
-            visualTransformation = com.runinga.com.core.ui.components.HashtagVisualTransformation(Color(0xFFF5A623)),
+            visualTransformation = com.krietiva.com.core.ui.components.HashtagVisualTransformation(Color(0xFFF5A623)),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = Color(0xFFF5A623),
                 cursorColor = Color(0xFFF5A623),
@@ -452,7 +452,7 @@ private fun CoverImageUpload(
             ) {
                 // Display the image
                 AsyncImage(
-                    model = com.runinga.com.core.util.FileStreamer.getFilePathOrUri(coverImageFile),
+                    model = com.krietiva.com.core.util.FileStreamer.getFilePathOrUri(coverImageFile),
                     contentDescription = "Contest cover image",
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop

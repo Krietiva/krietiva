@@ -1,4 +1,4 @@
-﻿package com.runinga.com.core.util
+package com.krietiva.com.core.util
 
 import platform.Foundation.NSString
 import platform.Foundation.create

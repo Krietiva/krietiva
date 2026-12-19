@@ -1,10 +1,10 @@
-package com.runinga.feature.auth.presentation.screen
+package com.krietiva.feature.auth.presentation.screen
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import org.jetbrains.compose.resources.painterResource
-import krieta.composeapp.generated.resources.Res
-import krieta.composeapp.generated.resources.*
+import Krietiva.composeapp.generated.resources.Res
+import Krietiva.composeapp.generated.resources.*
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
 
@@ -26,8 +26,8 @@ import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.koin.koinScreenModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
-import com.runinga.feature.auth.presentation.viewmodel.RegisterState
-import com.runinga.feature.auth.presentation.viewmodel.RegisterViewModel
+import com.krietiva.feature.auth.presentation.viewmodel.RegisterState
+import com.krietiva.feature.auth.presentation.viewmodel.RegisterViewModel
 
 class RegisterScreen : Screen {
     @OptIn(ExperimentalMaterial3Api::class)
@@ -47,7 +47,7 @@ class RegisterScreen : Screen {
 
         LaunchedEffect(registerState) {
             if (registerState is RegisterState.Success) {
-                navigator.replaceAll(com.runinga.com.core.navigation.MainScreen())
+                navigator.replaceAll(com.krietiva.com.core.navigation.MainScreen())
             }
         }
         

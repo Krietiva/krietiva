@@ -1,4 +1,4 @@
-package com.runinga.feature.contests.domain.model
+package com.krietiva.feature.contests.domain.model
 
 data class Team(
     val id: String,

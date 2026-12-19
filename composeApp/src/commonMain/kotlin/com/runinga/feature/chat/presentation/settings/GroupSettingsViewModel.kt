@@ -1,12 +1,12 @@
-package com.runinga.feature.chat.presentation.settings
+package com.krietiva.feature.chat.presentation.settings
 
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.com.core.upload.CloudinaryFolders
-import com.runinga.com.core.upload.UploadApi
-import com.runinga.feature.chat.domain.model.Chat
-import com.runinga.feature.chat.domain.repository.ChatRepository
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.com.core.upload.CloudinaryFolders
+import com.krietiva.com.core.upload.UploadApi
+import com.krietiva.feature.chat.domain.model.Chat
+import com.krietiva.feature.chat.domain.repository.ChatRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -25,7 +25,7 @@ class GroupSettingsViewModel(
     private val chatId: String,
     private val repository: ChatRepository,
     private val uploadApi: UploadApi,
-    private val tokenManager: com.runinga.com.core.security.TokenManager
+    private val tokenManager: com.krietiva.com.core.security.TokenManager
 ) : ScreenModel {
 
     private val _state = MutableStateFlow(GroupSettingsState())
@@ -73,7 +73,7 @@ class GroupSettingsViewModel(
         screenModelScope.launch {
             _state.update { it.copy(isLoading = true) }
 
-            val tempFile = com.runinga.com.core.util.FileStreamer.saveTempFile(imageBytes, "group_photo.jpg")
+            val tempFile = com.krietiva.com.core.util.FileStreamer.saveTempFile(imageBytes, "group_photo.jpg")
 
             val uploadResult = uploadApi.uploadImage(
                 tempFile,

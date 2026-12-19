@@ -1,10 +1,10 @@
-package com.runinga.feature.analytics.presentation.viewmodel
+package com.krietiva.feature.analytics.presentation.viewmodel
 
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.feature.analytics.domain.model.CreatorAnalytics
-import com.runinga.feature.analytics.domain.repository.AnalyticsRepository
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.feature.analytics.domain.model.CreatorAnalytics
+import com.krietiva.feature.analytics.domain.repository.AnalyticsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

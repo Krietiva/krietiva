@@ -1,9 +1,9 @@
-package com.runinga.feature.chat.data.media
+package com.krietiva.feature.chat.data.media
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import com.runinga.com.core.util.currentTimeMillis
+import com.krietiva.com.core.util.currentTimeMillis
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
 
@@ -38,7 +38,7 @@ class MediaUploadMonitor {
     private val uploadStartTimes = mutableMapOf<String, Long>()
     
     fun startUpload(uploadId: String) {
-        uploadStartTimes[uploadId] = com.runinga.com.core.util.currentTimeMillis()
+        uploadStartTimes[uploadId] = com.krietiva.com.core.util.currentTimeMillis()
     }
     
     fun recordSuccess(
@@ -47,11 +47,11 @@ class MediaUploadMonitor {
         mediaType: String,
         fileSize: Long
     ) {
-        val startTime = uploadStartTimes.remove(uploadId) ?: com.runinga.com.core.util.currentTimeMillis()
-        val duration = com.runinga.com.core.util.currentTimeMillis() - startTime
+        val startTime = uploadStartTimes.remove(uploadId) ?: com.krietiva.com.core.util.currentTimeMillis()
+        val duration = com.krietiva.com.core.util.currentTimeMillis() - startTime
         
         val event = UploadEvent(
-            timestamp = kotlinx.datetime.Instant.fromEpochMilliseconds(com.runinga.com.core.util.currentTimeMillis()),
+            timestamp = kotlinx.datetime.Instant.fromEpochMilliseconds(com.krietiva.com.core.util.currentTimeMillis()),
             chatId = chatId,
             mediaType = mediaType,
             fileSize = fileSize,
@@ -70,11 +70,11 @@ class MediaUploadMonitor {
         fileSize: Long,
         errorMessage: String
     ) {
-        val startTime = uploadStartTimes.remove(uploadId) ?: com.runinga.com.core.util.currentTimeMillis()
-        val duration = com.runinga.com.core.util.currentTimeMillis() - startTime
+        val startTime = uploadStartTimes.remove(uploadId) ?: com.krietiva.com.core.util.currentTimeMillis()
+        val duration = com.krietiva.com.core.util.currentTimeMillis() - startTime
         
         val event = UploadEvent(
-            timestamp = kotlinx.datetime.Instant.fromEpochMilliseconds(com.runinga.com.core.util.currentTimeMillis()),
+            timestamp = kotlinx.datetime.Instant.fromEpochMilliseconds(com.krietiva.com.core.util.currentTimeMillis()),
             chatId = chatId,
             mediaType = mediaType,
             fileSize = fileSize,

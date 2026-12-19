@@ -1,4 +1,4 @@
-package com.runinga.com.core.security
+package com.krietiva.com.core.security
 
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
@@ -25,5 +25,5 @@ object TransactionSigner {
         return Base64.Default.encode(bytes)
     }
 
-    fun generateTimestamp(): Long = com.runinga.com.core.util.currentTimeMillis()
+    fun generateTimestamp(): Long = com.krietiva.com.core.util.currentTimeMillis()
 }

@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.ads.presentation.component
+package com.krietiva.feature.ads.presentation.component
 
 /**
  * DEPRECATED: AdMob removed

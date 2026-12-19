@@ -1,13 +1,13 @@
-package com.runinga.feature.profile.data.repository
+package com.krietiva.feature.profile.data.repository
 
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.com.core.network.safeApiCall
-import com.runinga.feature.profile.data.local.ProfileLocalDataSource
-import com.runinga.feature.profile.data.remote.ProfileApi
-import com.runinga.feature.profile.data.remote.dto.*
-import com.runinga.feature.profile.domain.model.*
-import com.runinga.feature.profile.domain.repository.ProfileRepository
-import com.runinga.feature.profile.domain.repository.SocialListResult
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.com.core.network.safeApiCall
+import com.krietiva.feature.profile.data.local.ProfileLocalDataSource
+import com.krietiva.feature.profile.data.remote.ProfileApi
+import com.krietiva.feature.profile.data.remote.dto.*
+import com.krietiva.feature.profile.domain.model.*
+import com.krietiva.feature.profile.domain.repository.ProfileRepository
+import com.krietiva.feature.profile.domain.repository.SocialListResult
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -28,7 +28,7 @@ class ProfileRepositoryImpl(
                 val profile = result.data.toDomain()
                 localDataSource.cacheProfile(profile)
                 _profileUpdates.tryEmit(profile)
-                com.runinga.feature.profile.presentation.viewmodel.ProfileViewModel.updateStaticCache(profile)
+                com.krietiva.feature.profile.presentation.viewmodel.ProfileViewModel.updateStaticCache(profile)
                 NetworkResult.Success(profile)
             }
             is NetworkResult.Error -> {

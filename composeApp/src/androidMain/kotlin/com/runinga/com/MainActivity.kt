@@ -1,4 +1,4 @@
-﻿package com.runinga.com
+package com.krietiva.com
 
 import android.os.Bundle
 import android.graphics.Color
@@ -10,7 +10,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.runtime.*
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import com.runinga.com.core.util.BrowserUtil
+import com.krietiva.com.core.util.BrowserUtil
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsControllerCompat
 

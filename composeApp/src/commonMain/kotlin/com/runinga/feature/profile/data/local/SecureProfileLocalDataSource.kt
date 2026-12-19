@@ -1,10 +1,10 @@
-package com.runinga.feature.profile.data.local
+package com.krietiva.feature.profile.data.local
 
-import com.runinga.com.core.security.DatabaseEncryption
-import com.runinga.com.core.security.DataIntegrityChecker
-import com.runinga.com.core.security.InputValidator
-import com.runinga.db.KrietivaDatabase
-import com.runinga.feature.profile.domain.model.*
+import com.krietiva.com.core.security.DatabaseEncryption
+import com.krietiva.com.core.security.DataIntegrityChecker
+import com.krietiva.com.core.security.InputValidator
+import com.krietiva.db.KrietivaDatabase
+import com.krietiva.feature.profile.domain.model.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext

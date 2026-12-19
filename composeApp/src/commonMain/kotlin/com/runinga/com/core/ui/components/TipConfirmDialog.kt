@@ -1,4 +1,4 @@
-package com.runinga.com.core.ui.components
+package com.krietiva.com.core.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,8 +22,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.runinga.com.core.theme.RuningaColors
-import com.runinga.com.core.util.KrCurrencyFormatter
+import com.krietiva.com.core.theme.RuningaColors
+import com.krietiva.com.core.util.KrCurrencyFormatter
 
 /**
  * Tip confirmation dialog:

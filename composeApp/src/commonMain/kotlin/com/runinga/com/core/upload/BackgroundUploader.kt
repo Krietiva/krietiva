@@ -1,4 +1,4 @@
-package com.runinga.com.core.upload
+package com.krietiva.com.core.upload
 
 import io.github.vinceglb.filekit.core.PlatformFile
 

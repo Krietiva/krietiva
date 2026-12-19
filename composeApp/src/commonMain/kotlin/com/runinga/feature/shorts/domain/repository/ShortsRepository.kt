@@ -1,9 +1,9 @@
-package com.runinga.feature.shorts.domain.repository
+package com.krietiva.feature.shorts.domain.repository
 
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.feature.shorts.domain.model.Short
-import com.runinga.feature.shorts.domain.model.ShortComment
-import com.runinga.feature.shorts.domain.model.ToggleLikeResponse
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.feature.shorts.domain.model.Short
+import com.krietiva.feature.shorts.domain.model.ShortComment
+import com.krietiva.feature.shorts.domain.model.ToggleLikeResponse
 
 data class ShortsFeedResult(val items: List<Short>, val nextCursor: String?)
 

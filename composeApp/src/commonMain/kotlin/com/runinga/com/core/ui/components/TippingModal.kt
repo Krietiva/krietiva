@@ -1,8 +1,8 @@
-package com.runinga.com.core.ui.components
+package com.krietiva.com.core.ui.components
 
 import org.jetbrains.compose.resources.painterResource
-import krieta.composeapp.generated.resources.Res
-import krieta.composeapp.generated.resources.*
+import Krietiva.composeapp.generated.resources.Res
+import Krietiva.composeapp.generated.resources.*
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -15,8 +15,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import com.runinga.com.core.location.UserCurrencyProvider
-import com.runinga.com.core.util.KrCurrencyFormatter
+import com.krietiva.com.core.location.UserCurrencyProvider
+import com.krietiva.com.core.util.KrCurrencyFormatter
 
 /**
  * Tipping modal where user enters amount in their local fiat currency.

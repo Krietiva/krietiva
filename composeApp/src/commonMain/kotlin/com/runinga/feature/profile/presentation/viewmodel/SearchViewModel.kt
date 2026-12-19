@@ -1,14 +1,14 @@
-package com.runinga.feature.profile.presentation.viewmodel
+package com.krietiva.feature.profile.presentation.viewmodel
 
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.feature.profile.domain.model.SocialUser
-import com.runinga.feature.profile.domain.repository.ProfileRepository
-import com.runinga.feature.chat.domain.repository.ChatRepository
-import com.runinga.feature.shop.domain.repository.ShopRepository
-import com.runinga.feature.contests.domain.repository.ContestsRepository
-import com.runinga.feature.explore.domain.repository.ExploreRepository
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.feature.profile.domain.model.SocialUser
+import com.krietiva.feature.profile.domain.repository.ProfileRepository
+import com.krietiva.feature.chat.domain.repository.ChatRepository
+import com.krietiva.feature.shop.domain.repository.ShopRepository
+import com.krietiva.feature.contests.domain.repository.ContestsRepository
+import com.krietiva.feature.explore.domain.repository.ExploreRepository
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -68,15 +68,15 @@ class SearchViewModel(
                 @Suppress("UNCHECKED_CAST")
                 val userResult = searchData[0] as NetworkResult<List<SocialUser>>
                 @Suppress("UNCHECKED_CAST")
-                val groupResult = searchData[1] as NetworkResult<List<com.runinga.feature.chat.domain.model.Chat>>
+                val groupResult = searchData[1] as NetworkResult<List<com.krietiva.feature.chat.domain.model.Chat>>
                 @Suppress("UNCHECKED_CAST")
-                val productResult = searchData[2] as NetworkResult<com.runinga.feature.shop.domain.repository.ProductListResult>
+                val productResult = searchData[2] as NetworkResult<com.krietiva.feature.shop.domain.repository.ProductListResult>
                 @Suppress("UNCHECKED_CAST")
-                val contestResult = searchData[3] as NetworkResult<com.runinga.feature.contests.domain.repository.ContestListResult>
+                val contestResult = searchData[3] as NetworkResult<com.krietiva.feature.contests.domain.repository.ContestListResult>
                 @Suppress("UNCHECKED_CAST")
-                val hashtagResults = searchData[4] as List<com.runinga.feature.explore.domain.model.TrendingHashtag>
+                val hashtagResults = searchData[4] as List<com.krietiva.feature.explore.domain.model.TrendingHashtag>
                 @Suppress("UNCHECKED_CAST")
-                val shortResults = searchData[5] as List<com.runinga.feature.explore.domain.model.TrendingShort>
+                val shortResults = searchData[5] as List<com.krietiva.feature.explore.domain.model.TrendingShort>
                 val query = searchData[6] as String
                 
                 val results = mutableListOf<SearchResult>()

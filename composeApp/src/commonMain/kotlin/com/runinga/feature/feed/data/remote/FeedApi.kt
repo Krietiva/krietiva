@@ -1,10 +1,10 @@
-package com.runinga.feature.feed.data.remote
+package com.krietiva.feature.feed.data.remote
 
-import com.runinga.com.core.network.ApiConstants
-import com.runinga.feature.feed.data.remote.dto.FeedResponseDto
-import com.runinga.feature.feed.data.remote.dto.PostCommentDto
-import com.runinga.feature.feed.data.remote.dto.PostDto
-import com.runinga.feature.feed.data.remote.dto.ToggleLikeResponseDto
+import com.krietiva.com.core.network.ApiConstants
+import com.krietiva.feature.feed.data.remote.dto.FeedResponseDto
+import com.krietiva.feature.feed.data.remote.dto.PostCommentDto
+import com.krietiva.feature.feed.data.remote.dto.PostDto
+import com.krietiva.feature.feed.data.remote.dto.ToggleLikeResponseDto
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.delete
@@ -23,7 +23,7 @@ class FeedApi(private val httpClient: HttpClient) {
         }.body()
     }
 
-    suspend fun getPostById(postId: String): com.runinga.feature.feed.data.remote.dto.PostDto {
+    suspend fun getPostById(postId: String): com.krietiva.feature.feed.data.remote.dto.PostDto {
         return httpClient.get("${ApiConstants.FEED}/$postId").body()
     }
 

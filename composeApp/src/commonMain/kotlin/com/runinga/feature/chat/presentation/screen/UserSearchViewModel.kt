@@ -1,9 +1,9 @@
-package com.runinga.feature.chat.presentation.screen
+package com.krietiva.feature.chat.presentation.screen
 
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.feature.profile.domain.repository.ProfileRepository
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.feature.profile.domain.repository.ProfileRepository
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch

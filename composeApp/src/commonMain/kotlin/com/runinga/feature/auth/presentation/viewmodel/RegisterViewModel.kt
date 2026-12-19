@@ -1,11 +1,11 @@
-package com.runinga.feature.auth.presentation.viewmodel
+package com.krietiva.feature.auth.presentation.viewmodel
 
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.feature.auth.data.remote.dto.RegisterRequestDto
-import com.runinga.feature.auth.domain.model.User
-import com.runinga.feature.auth.domain.repository.AuthRepository
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.feature.auth.data.remote.dto.RegisterRequestDto
+import com.krietiva.feature.auth.domain.model.User
+import com.krietiva.feature.auth.domain.repository.AuthRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -20,7 +20,7 @@ sealed class RegisterState {
 
 class RegisterViewModel(
     private val authRepository: AuthRepository,
-    private val locationProvider: com.runinga.com.core.location.LocationProvider
+    private val locationProvider: com.krietiva.com.core.location.LocationProvider
 ) : ScreenModel {
 
     private val _registerState = MutableStateFlow<RegisterState>(RegisterState.Idle)

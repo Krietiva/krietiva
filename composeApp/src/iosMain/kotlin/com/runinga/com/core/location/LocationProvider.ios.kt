@@ -1,4 +1,4 @@
-﻿package com.runinga.com.core.location
+package com.krietiva.com.core.location
 
 import platform.CoreTelephony.CTTelephonyNetworkInfo
 import platform.Foundation.NSLocale

@@ -1,11 +1,11 @@
-package com.runinga.feature.contests.presentation.viewmodel
+package com.krietiva.feature.contests.presentation.viewmodel
 
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.feature.contests.domain.model.Contest
-import com.runinga.feature.contests.domain.model.ContestSubmission
-import com.runinga.feature.contests.domain.repository.ContestsRepository
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.feature.contests.domain.model.Contest
+import com.krietiva.feature.contests.domain.model.ContestSubmission
+import com.krietiva.feature.contests.domain.repository.ContestsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

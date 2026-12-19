@@ -1,10 +1,10 @@
-package com.runinga.feature.wallet.presentation.screen
+package com.krietiva.feature.wallet.presentation.screen
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import org.jetbrains.compose.resources.painterResource
-import krieta.composeapp.generated.resources.Res
-import krieta.composeapp.generated.resources.*
+import Krietiva.composeapp.generated.resources.Res
+import Krietiva.composeapp.generated.resources.*
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
 
@@ -28,16 +28,16 @@ import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.koin.koinScreenModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
-import com.runinga.com.core.location.LocationProvider
-import com.runinga.com.core.location.UserCurrencyProvider
-import com.runinga.com.core.theme.GlassmorphicContainer
-import com.runinga.com.core.theme.bounceClick
-import com.runinga.com.core.theme.RuningaColors
-import com.runinga.com.core.util.KrCurrencyFormatter
-import com.runinga.feature.wallet.domain.model.Transaction
-import com.runinga.feature.wallet.domain.model.TransactionType
-import com.runinga.feature.wallet.presentation.viewmodel.WalletState
-import com.runinga.feature.wallet.presentation.viewmodel.WalletViewModel
+import com.krietiva.com.core.location.LocationProvider
+import com.krietiva.com.core.location.UserCurrencyProvider
+import com.krietiva.com.core.theme.GlassmorphicContainer
+import com.krietiva.com.core.theme.bounceClick
+import com.krietiva.com.core.theme.RuningaColors
+import com.krietiva.com.core.util.KrCurrencyFormatter
+import com.krietiva.feature.wallet.domain.model.Transaction
+import com.krietiva.feature.wallet.domain.model.TransactionType
+import com.krietiva.feature.wallet.presentation.viewmodel.WalletState
+import com.krietiva.feature.wallet.presentation.viewmodel.WalletViewModel
 import org.koin.compose.koinInject
 
 class WalletScreen : Screen {

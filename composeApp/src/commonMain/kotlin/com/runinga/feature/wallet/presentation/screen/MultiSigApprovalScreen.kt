@@ -1,4 +1,4 @@
-package com.runinga.feature.wallet.presentation.screen
+package com.krietiva.feature.wallet.presentation.screen
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
-import com.runinga.com.core.security.MultiSignatureManager
+import com.krietiva.com.core.security.MultiSignatureManager
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Instant
 import kotlin.time.Duration.Companion.minutes

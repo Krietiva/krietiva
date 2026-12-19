@@ -1,4 +1,4 @@
-package com.runinga.com.core.util
+package com.krietiva.com.core.util
 
 expect object DeviceFingerprint {
     fun getFingerprint(): String

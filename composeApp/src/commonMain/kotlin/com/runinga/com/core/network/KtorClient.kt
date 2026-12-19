@@ -1,10 +1,10 @@
-package com.runinga.com.core.network
+package com.krietiva.com.core.network
 
 
-import com.runinga.com.core.security.TokenManager
-import com.runinga.com.core.security.DeviceSecurity
-import com.runinga.com.core.security.pinning.createCertificatePinner
-import com.runinga.com.core.session.SessionManager
+import com.krietiva.com.core.security.TokenManager
+import com.krietiva.com.core.security.DeviceSecurity
+import com.krietiva.com.core.security.pinning.createCertificatePinner
+import com.krietiva.com.core.session.SessionManager
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.auth.Auth
@@ -95,7 +95,7 @@ object KtorClientFactory {
                             }
                             
                             if (response.status.value == 200) {
-                                val tokens = response.body<com.runinga.feature.auth.data.remote.dto.AuthResponseDto>()
+                                val tokens = response.body<com.krietiva.feature.auth.data.remote.dto.AuthResponseDto>()
                                 if (tokens.accessToken != null && tokens.refreshToken != null) {
                                     println("✅ Token refresh successful - new tokens saved")
                                     tokenManager.saveAccessToken(tokens.accessToken)

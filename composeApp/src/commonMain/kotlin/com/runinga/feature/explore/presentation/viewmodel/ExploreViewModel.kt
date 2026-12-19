@@ -1,9 +1,9 @@
-package com.runinga.feature.explore.presentation.viewmodel
+package com.krietiva.feature.explore.presentation.viewmodel
 
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
-import com.runinga.feature.explore.domain.model.*
-import com.runinga.feature.explore.domain.repository.ExploreRepository
+import com.krietiva.feature.explore.domain.model.*
+import com.krietiva.feature.explore.domain.repository.ExploreRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

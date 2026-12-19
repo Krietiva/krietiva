@@ -1,4 +1,4 @@
-package com.runinga.feature.feed.presentation.components
+package com.krietiva.feature.feed.presentation.components
 
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
@@ -21,13 +21,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
-import com.runinga.com.core.theme.RuningaColors
-import com.runinga.com.core.util.currentTimeMillis
+import com.krietiva.com.core.theme.RuningaColors
+import com.krietiva.com.core.util.currentTimeMillis
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.painterResource
-import krieta.composeapp.generated.resources.Res
-import krieta.composeapp.generated.resources.*
+import Krietiva.composeapp.generated.resources.Res
+import Krietiva.composeapp.generated.resources.*
 
 data class ImmersiveContent(
     val id: String,

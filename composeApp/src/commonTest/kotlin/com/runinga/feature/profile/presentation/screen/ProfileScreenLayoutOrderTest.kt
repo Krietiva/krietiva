@@ -1,4 +1,4 @@
-﻿package com.runinga.feature.profile.presentation.screen
+package com.krietiva.feature.profile.presentation.screen
 
 import io.kotest.property.Arb
 import io.kotest.property.arbitrary.arbitrary

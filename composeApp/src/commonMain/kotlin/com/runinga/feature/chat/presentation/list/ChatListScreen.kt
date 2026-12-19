@@ -1,8 +1,8 @@
-package com.runinga.feature.chat.presentation.list
+package com.krietiva.feature.chat.presentation.list
 
 import org.jetbrains.compose.resources.painterResource
-import krieta.composeapp.generated.resources.Res
-import krieta.composeapp.generated.resources.*
+import Krietiva.composeapp.generated.resources.Res
+import Krietiva.composeapp.generated.resources.*
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CircleShape
@@ -41,18 +41,18 @@ import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.koin.koinScreenModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
-import com.runinga.feature.chat.domain.model.Chat
-import com.runinga.feature.chat.domain.model.ChatType
-import com.runinga.feature.chat.presentation.room.ChatRoomScreen
+import com.krietiva.feature.chat.domain.model.Chat
+import com.krietiva.feature.chat.domain.model.ChatType
+import com.krietiva.feature.chat.presentation.room.ChatRoomScreen
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
-import com.runinga.feature.stories.presentation.viewmodel.StoriesViewModel
-import com.runinga.feature.stories.presentation.components.StoriesRow
-import com.runinga.feature.stories.presentation.screen.StoryViewerScreen
+import com.krietiva.feature.stories.presentation.viewmodel.StoriesViewModel
+import com.krietiva.feature.stories.presentation.components.StoriesRow
+import com.krietiva.feature.stories.presentation.screen.StoryViewerScreen
 import coil3.compose.AsyncImage
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.background
@@ -82,7 +82,7 @@ class ChatListScreen : Screen {
             storiesViewModel.refresh()
         }
         
-        val tokenManager = org.koin.compose.koinInject<com.runinga.com.core.security.TokenManager>()
+        val tokenManager = org.koin.compose.koinInject<com.krietiva.com.core.security.TokenManager>()
         val currentUserId = runBlocking { tokenManager.getUserId() }
         
         var showChatMenu by remember { mutableStateOf(false) }
@@ -174,11 +174,11 @@ class ChatListScreen : Screen {
                     expanded = showChatMenu,
                     onExpandChange = { showChatMenu = it },
                     onNewDirectChat = {
-                        navigator.push(com.runinga.feature.chat.presentation.screen.UserSearchScreen())
+                        navigator.push(com.krietiva.feature.chat.presentation.screen.UserSearchScreen())
                         showChatMenu = false
                     },
                     onNewGroup = {
-                        navigator.push(com.runinga.feature.chat.presentation.screen.CreateGroupScreen())
+                        navigator.push(com.krietiva.feature.chat.presentation.screen.CreateGroupScreen())
                         showChatMenu = false
                     }
                 )
@@ -217,7 +217,7 @@ class ChatListScreen : Screen {
                         ))
                     },
                     onAddStoryClick = {
-                        navigator.push(com.runinga.feature.stories.presentation.screen.CreateStoryScreen())
+                        navigator.push(com.krietiva.feature.stories.presentation.screen.CreateStoryScreen())
                     }
                 )
                 HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)

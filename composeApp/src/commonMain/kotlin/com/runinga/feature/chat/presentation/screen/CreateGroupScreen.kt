@@ -1,4 +1,4 @@
-package com.runinga.feature.chat.presentation.screen
+package com.krietiva.feature.chat.presentation.screen
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -34,7 +34,7 @@ class CreateGroupScreen : Screen {
         LaunchedEffect(state.successChatId) {
             state.successChatId?.let { chatId ->
                 navigator.pop()
-                navigator.push(com.runinga.feature.chat.presentation.room.ChatRoomScreen(
+                navigator.push(com.krietiva.feature.chat.presentation.room.ChatRoomScreen(
                     chatId,
                     state.groupName
                 ))

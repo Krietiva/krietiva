@@ -1,8 +1,8 @@
-package com.runinga.com.core.upload
+package com.krietiva.com.core.upload
 
-import com.runinga.com.core.network.R2MediaUploader
-import com.runinga.com.core.network.ApiConstants
-import com.runinga.com.core.network.NetworkResult
+import com.krietiva.com.core.network.R2MediaUploader
+import com.krietiva.com.core.network.ApiConstants
+import com.krietiva.com.core.network.NetworkResult
 import io.ktor.client.HttpClient
 
 /**

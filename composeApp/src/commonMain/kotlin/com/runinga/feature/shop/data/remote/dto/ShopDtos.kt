@@ -1,4 +1,4 @@
-package com.runinga.feature.shop.data.remote.dto
+package com.krietiva.feature.shop.data.remote.dto
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject

@@ -1,4 +1,4 @@
-package com.runinga.feature.shop.presentation.component
+package com.krietiva.feature.shop.presentation.component
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
@@ -7,8 +7,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.runinga.feature.shop.data.remote.ListingFeeCalculation
-import com.runinga.feature.shop.data.remote.UserListingQuota
+import com.krietiva.feature.shop.data.remote.ListingFeeCalculation
+import com.krietiva.feature.shop.data.remote.UserListingQuota
 
 @Composable
 fun ListingFeeDialog(

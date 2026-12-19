@@ -1,19 +1,19 @@
-package com.runinga.feature.shorts.data.repository
+package com.krietiva.feature.shorts.data.repository
 
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.com.core.network.safeApiCall
-import com.runinga.com.core.offline.ActionType
-import com.runinga.com.core.offline.EntityType
-import com.runinga.com.core.offline.OfflineActionQueue
-import com.runinga.feature.shorts.data.local.ShortLocalDataSource
-import com.runinga.feature.shorts.data.remote.ShortsApi
-import com.runinga.feature.shorts.domain.model.LinkedProduct
-import com.runinga.feature.shorts.domain.model.Short
-import com.runinga.feature.shorts.domain.model.ShortComment
-import com.runinga.feature.shorts.domain.model.ShortCreator
-import com.runinga.feature.shorts.domain.model.ToggleLikeResponse
-import com.runinga.feature.shorts.domain.repository.ShortsFeedResult
-import com.runinga.feature.shorts.domain.repository.ShortsRepository
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.com.core.network.safeApiCall
+import com.krietiva.com.core.offline.ActionType
+import com.krietiva.com.core.offline.EntityType
+import com.krietiva.com.core.offline.OfflineActionQueue
+import com.krietiva.feature.shorts.data.local.ShortLocalDataSource
+import com.krietiva.feature.shorts.data.remote.ShortsApi
+import com.krietiva.feature.shorts.domain.model.LinkedProduct
+import com.krietiva.feature.shorts.domain.model.Short
+import com.krietiva.feature.shorts.domain.model.ShortComment
+import com.krietiva.feature.shorts.domain.model.ShortCreator
+import com.krietiva.feature.shorts.domain.model.ToggleLikeResponse
+import com.krietiva.feature.shorts.domain.repository.ShortsFeedResult
+import com.krietiva.feature.shorts.domain.repository.ShortsRepository
 
 class ShortsRepositoryImpl(
     private val api: ShortsApi,
@@ -180,7 +180,7 @@ class ShortsRepositoryImpl(
     ): NetworkResult<Short> {
         return safeApiCall { 
             val dto = api.createShort(
-                com.runinga.feature.shorts.data.remote.dto.CreateShortRequestDto(
+                com.krietiva.feature.shorts.data.remote.dto.CreateShortRequestDto(
                     videoUrl = videoUrl,
                     caption = caption,
                     isLocked = isLocked,
@@ -191,7 +191,7 @@ class ShortsRepositoryImpl(
         }
     }
 
-    private fun com.runinga.feature.shorts.data.remote.dto.ShortDto.toDomain(): Short {
+    private fun com.krietiva.feature.shorts.data.remote.dto.ShortDto.toDomain(): Short {
         return Short(
             id = id,
             creator = ShortCreator(

@@ -1,11 +1,11 @@
-package com.runinga.feature.feed.presentation.viewmodel
+package com.krietiva.feature.feed.presentation.viewmodel
 
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.feature.feed.domain.model.Post
-import com.runinga.feature.feed.domain.repository.FeedRepository
-import com.runinga.feature.sponsored.presentation.SponsoredContentManager
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.feature.feed.domain.model.Post
+import com.krietiva.feature.feed.domain.repository.FeedRepository
+import com.krietiva.feature.sponsored.presentation.SponsoredContentManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

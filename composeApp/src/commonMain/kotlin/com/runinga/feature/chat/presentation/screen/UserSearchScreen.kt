@@ -1,4 +1,4 @@
-package com.runinga.feature.chat.presentation.screen
+package com.krietiva.feature.chat.presentation.screen
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -21,9 +21,9 @@ import cafe.adriel.voyager.koin.koinScreenModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import coil3.compose.AsyncImage
-import com.runinga.feature.chat.domain.repository.ChatRepository
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.feature.chat.presentation.room.ChatRoomScreen
+import com.krietiva.feature.chat.domain.repository.ChatRepository
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.feature.chat.presentation.room.ChatRoomScreen
 import kotlinx.coroutines.launch
 
 data class UserSearchScreen(val title: String = "New Chat") : Screen {

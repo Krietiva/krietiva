@@ -1,13 +1,13 @@
-package com.runinga.feature.contests.data.repository
+package com.krietiva.feature.contests.data.repository
 
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.com.core.network.safeApiCall
-import com.runinga.feature.contests.data.remote.TeamsApi
-import com.runinga.feature.contests.data.remote.dto.*
-import com.runinga.feature.contests.domain.model.Contest
-import com.runinga.feature.contests.domain.repository.TeamsRepository
-import com.runinga.feature.contests.domain.validation.TeamParticipationValidator
-import com.runinga.feature.contests.domain.validation.ValidationResult
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.com.core.network.safeApiCall
+import com.krietiva.feature.contests.data.remote.TeamsApi
+import com.krietiva.feature.contests.data.remote.dto.*
+import com.krietiva.feature.contests.domain.model.Contest
+import com.krietiva.feature.contests.domain.repository.TeamsRepository
+import com.krietiva.feature.contests.domain.validation.TeamParticipationValidator
+import com.krietiva.feature.contests.domain.validation.ValidationResult
 
 /**
  * Implementation of TeamsRepository with team participation validation.

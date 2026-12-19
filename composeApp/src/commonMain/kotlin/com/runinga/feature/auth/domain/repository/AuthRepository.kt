@@ -1,10 +1,10 @@
-package com.runinga.feature.auth.domain.repository
+package com.krietiva.feature.auth.domain.repository
 
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.feature.auth.data.remote.dto.LoginRequestDto
-import com.runinga.feature.auth.data.remote.dto.OauthLoginRequestDto
-import com.runinga.feature.auth.data.remote.dto.RegisterRequestDto
-import com.runinga.feature.auth.domain.model.User
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.feature.auth.data.remote.dto.LoginRequestDto
+import com.krietiva.feature.auth.data.remote.dto.OauthLoginRequestDto
+import com.krietiva.feature.auth.data.remote.dto.RegisterRequestDto
+import com.krietiva.feature.auth.domain.model.User
 import kotlinx.coroutines.flow.Flow
 
 interface AuthRepository {

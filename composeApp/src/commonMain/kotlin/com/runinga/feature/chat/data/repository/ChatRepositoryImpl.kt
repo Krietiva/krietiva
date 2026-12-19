@@ -1,22 +1,22 @@
-package com.runinga.feature.chat.data.repository
+package com.krietiva.feature.chat.data.repository
 
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.com.core.network.safeApiCall
-import com.runinga.com.core.offline.ActionType
-import com.runinga.com.core.offline.EntityType
-import com.runinga.com.core.offline.OfflineActionQueue
-import com.runinga.feature.chat.data.local.ChatLocalDataSource
-import com.runinga.feature.chat.data.remote.ChatApi
-import com.runinga.feature.chat.data.remote.dto.ChatDto
-import com.runinga.feature.chat.data.remote.dto.ChatParticipantDto
-import com.runinga.feature.chat.data.remote.dto.MessageDto
-import com.runinga.feature.chat.data.remote.dto.UserSnippetDto
-import com.runinga.feature.chat.domain.model.Chat
-import com.runinga.feature.chat.domain.model.ChatMessage
-import com.runinga.feature.chat.domain.model.ChatParticipant
-import com.runinga.feature.chat.domain.model.ChatType
-import com.runinga.feature.chat.domain.model.UserSnippet
-import com.runinga.feature.chat.domain.repository.ChatRepository
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.com.core.network.safeApiCall
+import com.krietiva.com.core.offline.ActionType
+import com.krietiva.com.core.offline.EntityType
+import com.krietiva.com.core.offline.OfflineActionQueue
+import com.krietiva.feature.chat.data.local.ChatLocalDataSource
+import com.krietiva.feature.chat.data.remote.ChatApi
+import com.krietiva.feature.chat.data.remote.dto.ChatDto
+import com.krietiva.feature.chat.data.remote.dto.ChatParticipantDto
+import com.krietiva.feature.chat.data.remote.dto.MessageDto
+import com.krietiva.feature.chat.data.remote.dto.UserSnippetDto
+import com.krietiva.feature.chat.domain.model.Chat
+import com.krietiva.feature.chat.domain.model.ChatMessage
+import com.krietiva.feature.chat.domain.model.ChatParticipant
+import com.krietiva.feature.chat.domain.model.ChatType
+import com.krietiva.feature.chat.domain.model.UserSnippet
+import com.krietiva.feature.chat.domain.repository.ChatRepository
 import kotlinx.datetime.Instant
 
 class ChatRepositoryImpl(
@@ -85,7 +85,7 @@ class ChatRepositoryImpl(
                 )
                 // Return optimistic result
                 NetworkResult.Success(ChatMessage(
-                    id = "temp_${com.runinga.com.core.util.currentTimeMillis()}",
+                    id = "temp_${com.krietiva.com.core.util.currentTimeMillis()}",
                     chatId = chatId,
                     senderId = "",
                     sender = null,
@@ -96,7 +96,7 @@ class ChatRepositoryImpl(
                     status = "PENDING",
                     replyTo = null,
                     forwardedFrom = null,
-                    createdAt = Instant.fromEpochMilliseconds(com.runinga.com.core.util.currentTimeMillis())
+                    createdAt = Instant.fromEpochMilliseconds(com.krietiva.com.core.util.currentTimeMillis())
                 ))
             }
             is NetworkResult.Loading -> result

@@ -1,5 +1,5 @@
-package com.runinga.feature.sponsored.presentation.screen
-import com.runinga.com.core.util.formatString
+package com.krietiva.feature.sponsored.presentation.screen
+import com.krietiva.com.core.util.formatString
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.foundation.BorderStroke
@@ -7,8 +7,8 @@ import androidx.compose.foundation.shape.CircleShape
 
 
 import org.jetbrains.compose.resources.painterResource
-import krieta.composeapp.generated.resources.Res
-import krieta.composeapp.generated.resources.*
+import Krietiva.composeapp.generated.resources.Res
+import Krietiva.composeapp.generated.resources.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -23,8 +23,8 @@ import androidx.compose.ui.unit.dp
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
-import com.runinga.feature.sponsored.domain.model.SponsoredAnalytics
-import com.runinga.feature.sponsored.data.remote.SponsoredApi
+import com.krietiva.feature.sponsored.domain.model.SponsoredAnalytics
+import com.krietiva.feature.sponsored.data.remote.SponsoredApi
 import org.koin.compose.koinInject
 
 class CampaignAnalyticsScreen(private val campaignId: String) : Screen {

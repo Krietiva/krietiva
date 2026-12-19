@@ -1,14 +1,14 @@
-package com.runinga.feature.feed.di
+package com.krietiva.feature.feed.di
 
-import com.runinga.feature.feed.data.remote.FeedApi
-import com.runinga.feature.feed.data.repository.FeedRepositoryImpl
-import com.runinga.feature.feed.domain.repository.FeedRepository
-import com.runinga.feature.feed.presentation.viewmodel.FeedViewModel
+import com.krietiva.feature.feed.data.remote.FeedApi
+import com.krietiva.feature.feed.data.repository.FeedRepositoryImpl
+import com.krietiva.feature.feed.domain.repository.FeedRepository
+import com.krietiva.feature.feed.presentation.viewmodel.FeedViewModel
 import org.koin.dsl.module
 
 val feedModule = module {
     single { FeedApi(get()) }
     single<FeedRepository> { FeedRepositoryImpl(get(), get(), get()) }
     factory { FeedViewModel(get(), get()) }
-    factory { com.runinga.feature.feed.presentation.viewmodel.CreatePostViewModel(get(), get()) }
+    factory { com.krietiva.feature.feed.presentation.viewmodel.CreatePostViewModel(get(), get()) }
 }

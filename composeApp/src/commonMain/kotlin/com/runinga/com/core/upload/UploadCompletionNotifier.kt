@@ -1,4 +1,4 @@
-package com.runinga.com.core.upload
+package com.krietiva.com.core.upload
 
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow

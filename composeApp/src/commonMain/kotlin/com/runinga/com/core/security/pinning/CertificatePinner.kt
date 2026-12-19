@@ -1,4 +1,4 @@
-package com.runinga.com.core.security.pinning
+package com.krietiva.com.core.security.pinning
 
 import io.ktor.client.HttpClientConfig
 

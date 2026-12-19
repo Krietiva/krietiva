@@ -1,4 +1,4 @@
-package com.runinga.feature.feed.presentation.components
+package com.krietiva.feature.feed.presentation.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -16,9 +16,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.runinga.com.core.ui.components.AdaptiveMediaPlayer
-import com.runinga.com.core.ui.components.PhotoCarousel
-import com.runinga.com.core.util.currentTimeMillis
+import com.krietiva.com.core.ui.components.AdaptiveMediaPlayer
+import com.krietiva.com.core.ui.components.PhotoCarousel
+import com.krietiva.com.core.util.currentTimeMillis
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 

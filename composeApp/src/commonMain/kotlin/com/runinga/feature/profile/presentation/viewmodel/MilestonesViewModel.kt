@@ -1,11 +1,11 @@
-package com.runinga.feature.profile.presentation.viewmodel
+package com.krietiva.feature.profile.presentation.viewmodel
 
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.feature.profile.domain.model.Milestone
-import com.runinga.feature.profile.domain.repository.ProfileRepository
-import com.runinga.com.core.network.WebSocketService
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.feature.profile.domain.model.Milestone
+import com.krietiva.feature.profile.domain.repository.ProfileRepository
+import com.krietiva.com.core.network.WebSocketService
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

@@ -1,4 +1,4 @@
-package com.runinga.feature.contests.presentation.screen
+package com.krietiva.feature.contests.presentation.screen
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.foundation.BorderStroke
@@ -21,8 +21,8 @@ import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.koin.koinScreenModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
-import com.runinga.feature.contests.domain.model.ContestSubmission
-import com.runinga.feature.contests.presentation.viewmodel.ContestJudgeViewModel
+import com.krietiva.feature.contests.domain.model.ContestSubmission
+import com.krietiva.feature.contests.presentation.viewmodel.ContestJudgeViewModel
 
 class ContestModerationScreen(private val contestId: String) : Screen {
     @OptIn(ExperimentalMaterial3Api::class)
@@ -48,10 +48,10 @@ class ContestModerationScreen(private val contestId: String) : Screen {
             Column(modifier = Modifier.fillMaxSize().padding(padding)) {
                 
                 when (val currentState = state) {
-                    is com.runinga.feature.contests.presentation.viewmodel.SubmissionState.Loading -> {
+                    is com.krietiva.feature.contests.presentation.viewmodel.SubmissionState.Loading -> {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                     }
-                    is com.runinga.feature.contests.presentation.viewmodel.SubmissionState.Success -> {
+                    is com.krietiva.feature.contests.presentation.viewmodel.SubmissionState.Success -> {
                         val entries = currentState.entries.filter { it.contestId == contestId }
                         
                         LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {

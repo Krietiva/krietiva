@@ -1,8 +1,8 @@
-package com.runinga.feature.stories.data.remote
+package com.krietiva.feature.stories.data.remote
 
-import com.runinga.com.core.network.ApiConstants
-import com.runinga.feature.stories.data.remote.dto.CreateStoryRequestDto
-import com.runinga.feature.stories.data.remote.dto.FeedResponseDto
+import com.krietiva.com.core.network.ApiConstants
+import com.krietiva.feature.stories.data.remote.dto.CreateStoryRequestDto
+import com.krietiva.feature.stories.data.remote.dto.FeedResponseDto
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get

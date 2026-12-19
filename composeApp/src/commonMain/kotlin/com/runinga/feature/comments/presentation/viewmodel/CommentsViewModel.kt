@@ -1,19 +1,19 @@
-package com.runinga.feature.comments.presentation.viewmodel
+package com.krietiva.feature.comments.presentation.viewmodel
 
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.com.core.util.currentTimeMillis
-import com.runinga.feature.comments.domain.model.Comment
-import com.runinga.feature.comments.domain.model.CommentSettings
-import com.runinga.feature.comments.domain.model.CommentSortType
-import com.runinga.feature.comments.domain.model.ContentType
-import com.runinga.feature.comments.domain.repository.CommentsRepository
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.com.core.util.currentTimeMillis
+import com.krietiva.feature.comments.domain.model.Comment
+import com.krietiva.feature.comments.domain.model.CommentSettings
+import com.krietiva.feature.comments.domain.model.CommentSortType
+import com.krietiva.feature.comments.domain.model.ContentType
+import com.krietiva.feature.comments.domain.repository.CommentsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import com.runinga.com.core.util.currentTimeMillis
+import com.krietiva.com.core.util.currentTimeMillis
 
 data class CommentsState(
     val comments: List<Comment> = emptyList(),
@@ -347,12 +347,12 @@ class CommentsViewModel(
 
     private fun createTempComment(text: String, parentId: String?, replyToUserId: String?): Comment {
         val replyingToComment = _state.value.replyingTo
-        val nowMs = com.runinga.com.core.util.currentTimeMillis()
+        val nowMs = com.krietiva.com.core.util.currentTimeMillis()
         return Comment(
             id = "temp_$nowMs",
             contentId = contentId,
             contentType = contentType,
-            author = com.runinga.feature.comments.domain.model.CommentAuthor(
+            author = com.krietiva.feature.comments.domain.model.CommentAuthor(
                 id = currentUserId,
                 username = "You",
                 displayName = "You",

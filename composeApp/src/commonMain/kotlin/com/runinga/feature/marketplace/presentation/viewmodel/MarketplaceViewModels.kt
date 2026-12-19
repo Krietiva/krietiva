@@ -1,10 +1,10 @@
-package com.runinga.feature.marketplace.presentation.viewmodel
+package com.krietiva.feature.marketplace.presentation.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.feature.marketplace.domain.model.*
-import com.runinga.feature.marketplace.domain.repository.MarketplaceRepository
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.feature.marketplace.domain.model.*
+import com.krietiva.feature.marketplace.domain.repository.MarketplaceRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -28,7 +28,7 @@ class CampaignListViewModel(
             when (val result = repository.getMyCampaigns()) {
                 is NetworkResult.Success -> _myCampaigns.value = result.data
                 is NetworkResult.Error -> {}
-                is com.runinga.com.core.network.NetworkResult.Loading -> {}
+                is com.krietiva.com.core.network.NetworkResult.Loading -> {}
             }
             _isLoading.value = false
         }
@@ -40,7 +40,7 @@ class CampaignListViewModel(
             when (val result = repository.getAvailableCampaigns()) {
                 is NetworkResult.Success -> _availableCampaigns.value = result.data
                 is NetworkResult.Error -> {}
-                is com.runinga.com.core.network.NetworkResult.Loading -> {}
+                is com.krietiva.com.core.network.NetworkResult.Loading -> {}
             }
             _isLoading.value = false
         }
@@ -101,7 +101,7 @@ class CampaignApplicationsViewModel(
             when (val result = repository.getMyApplications()) {
                 is NetworkResult.Success -> _applications.value = result.data
                 is NetworkResult.Error -> {}
-                is com.runinga.com.core.network.NetworkResult.Loading -> {}
+                is com.krietiva.com.core.network.NetworkResult.Loading -> {}
             }
         }
     }
@@ -161,7 +161,7 @@ class GamificationViewModel(
             when (val result = repository.getGamificationStats()) {
                 is NetworkResult.Success -> _stats.value = result.data
                 is NetworkResult.Error -> {}
-                is com.runinga.com.core.network.NetworkResult.Loading -> {}
+                is com.krietiva.com.core.network.NetworkResult.Loading -> {}
             }
         }
     }

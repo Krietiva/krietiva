@@ -1,4 +1,4 @@
-package com.runinga.feature.profile.presentation.screen
+package com.krietiva.feature.profile.presentation.screen
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.foundation.BorderStroke
@@ -6,8 +6,8 @@ import androidx.compose.foundation.shape.CircleShape
 
 
 import org.jetbrains.compose.resources.painterResource
-import krieta.composeapp.generated.resources.Res
-import krieta.composeapp.generated.resources.*
+import Krietiva.composeapp.generated.resources.Res
+import Krietiva.composeapp.generated.resources.*
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
 
@@ -29,8 +29,8 @@ import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.koin.koinScreenModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
-import com.runinga.feature.profile.presentation.viewmodel.SubscriptionTierSetupViewModel
-import com.runinga.feature.profile.presentation.viewmodel.TierDraft
+import com.krietiva.feature.profile.presentation.viewmodel.SubscriptionTierSetupViewModel
+import com.krietiva.feature.profile.presentation.viewmodel.TierDraft
 
 class SubscriptionTierSetupScreen : Screen {
     @OptIn(ExperimentalMaterial3Api::class)

@@ -1,7 +1,7 @@
-package com.runinga.feature.contests.presentation.screen.wizard
+package com.krietiva.feature.contests.presentation.screen.wizard
 
-import com.runinga.com.core.util.SafeConversion
-import com.runinga.com.core.util.formatString
+import com.krietiva.com.core.util.SafeConversion
+import com.krietiva.com.core.util.formatString
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -17,9 +17,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.runinga.feature.contests.presentation.viewmodel.CreateContestState
-import com.runinga.feature.contests.presentation.viewmodel.CreateContestViewModel
-import com.runinga.feature.contests.presentation.viewmodel.SelectionMethod
+import com.krietiva.feature.contests.presentation.viewmodel.CreateContestState
+import com.krietiva.feature.contests.presentation.viewmodel.CreateContestViewModel
+import com.krietiva.feature.contests.presentation.viewmodel.SelectionMethod
 import androidx.compose.foundation.BorderStroke
 
 /**
@@ -228,7 +228,7 @@ private fun PrizeInputField(
         OutlinedTextField(
             value = if (amount == 0.0) "" else amount.toString(),
             onValueChange = { 
-                val newAmount = com.runinga.com.core.util.SafeConversion.toDoubleOrDefaultWithValidation(it, "prizeAmount", 0.0, defaultValue = 0.0) ?: 0.0
+                val newAmount = com.krietiva.com.core.util.SafeConversion.toDoubleOrDefaultWithValidation(it, "prizeAmount", 0.0, defaultValue = 0.0) ?: 0.0
                 onAmountChange(newAmount)
             },
             label = { Text("Prize Amount ($currencyCode)") },
@@ -681,7 +681,7 @@ private fun AirdropAmountInput(
         OutlinedTextField(
             value = if (amount == 0.0) "" else amount.toString(),
             onValueChange = { 
-                val newAmount = com.runinga.com.core.util.SafeConversion.toDoubleOrDefaultWithValidation(it, "prizeAmount", 0.0, defaultValue = 0.0) ?: 0.0
+                val newAmount = com.krietiva.com.core.util.SafeConversion.toDoubleOrDefaultWithValidation(it, "prizeAmount", 0.0, defaultValue = 0.0) ?: 0.0
                 onAmountChange(newAmount)
             },
             label = { Text("Rc Amount") },

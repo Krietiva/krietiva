@@ -1,8 +1,8 @@
-package com.runinga.feature.contests.presentation.screen.wizard
+package com.krietiva.feature.contests.presentation.screen.wizard
 
 import org.jetbrains.compose.resources.painterResource
-import krieta.composeapp.generated.resources.Res
-import krieta.composeapp.generated.resources.*
+import Krietiva.composeapp.generated.resources.Res
+import Krietiva.composeapp.generated.resources.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -17,10 +17,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.runinga.feature.contests.presentation.viewmodel.CreateContestState
-import com.runinga.feature.contests.presentation.viewmodel.CreateContestViewModel
-import com.runinga.feature.contests.presentation.viewmodel.TaskConfiguration
-import com.runinga.feature.contests.presentation.viewmodel.TaskType
+import com.krietiva.feature.contests.presentation.viewmodel.CreateContestState
+import com.krietiva.feature.contests.presentation.viewmodel.CreateContestViewModel
+import com.krietiva.feature.contests.presentation.viewmodel.TaskConfiguration
+import com.krietiva.feature.contests.presentation.viewmodel.TaskType
 import androidx.compose.foundation.BorderStroke
 
 /**
@@ -240,7 +240,7 @@ private fun TaskConfigurationInput(
         // Link/URL Field
         val (label, placeholder, keyboardType) = when (taskType) {
             TaskType.FOLLOW_RUNINGA -> Triple(
-                "Runinga Username",
+                "Krietiva Username",
                 "Enter username to follow",
                 KeyboardType.Text
             )
@@ -433,7 +433,7 @@ private fun TaskListItem(
  */
 private fun getTaskTypeLabel(taskType: TaskType): String {
     return when (taskType) {
-        TaskType.FOLLOW_RUNINGA -> "Follow Runinga"
+        TaskType.FOLLOW_RUNINGA -> "Follow Krietiva"
         TaskType.SUBSCRIBE_YOUTUBE -> "Subscribe YouTube"
         TaskType.FOLLOW_SPOTIFY -> "Follow Spotify"
         TaskType.FOLLOW_INSTAGRAM -> "Follow Instagram"

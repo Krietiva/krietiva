@@ -1,4 +1,4 @@
-package com.runinga.feature.shorts.presentation.screen
+package com.krietiva.feature.shorts.presentation.screen
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.foundation.BorderStroke
@@ -6,8 +6,8 @@ import androidx.compose.foundation.shape.CircleShape
 
 
 import org.jetbrains.compose.resources.painterResource
-import krieta.composeapp.generated.resources.Res
-import krieta.composeapp.generated.resources.*
+import Krietiva.composeapp.generated.resources.Res
+import Krietiva.composeapp.generated.resources.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -25,7 +25,7 @@ import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import cafe.adriel.voyager.koin.koinScreenModel
-import com.runinga.feature.shorts.presentation.viewmodel.CreateShortViewModel
+import com.krietiva.feature.shorts.presentation.viewmodel.CreateShortViewModel
 import io.github.vinceglb.filekit.compose.rememberFilePickerLauncher
 import io.github.vinceglb.filekit.core.PickerType
 import kotlinx.coroutines.launch
@@ -37,7 +37,7 @@ class CreateShortScreen : Screen {
         val navigator = LocalNavigator.currentOrThrow
         val viewModel = koinScreenModel<CreateShortViewModel>()
         val state by viewModel.state.collectAsState()
-        val currencyProvider = org.koin.compose.koinInject<com.runinga.com.core.location.UserCurrencyProvider>()
+        val currencyProvider = org.koin.compose.koinInject<com.krietiva.com.core.location.UserCurrencyProvider>()
         val exchangeRate by currencyProvider.exchangeRate.collectAsState()
         val scope = rememberCoroutineScope()
 
@@ -83,7 +83,7 @@ class CreateShortScreen : Screen {
                     onValueChange = { viewModel.updateCaption(it) },
                     placeholder = { Text("Write a caption...") },
                     modifier = Modifier.fillMaxWidth().height(100.dp),
-                    visualTransformation = com.runinga.com.core.ui.components.HashtagVisualTransformation(MaterialTheme.colorScheme.primary)
+                    visualTransformation = com.krietiva.com.core.ui.components.HashtagVisualTransformation(MaterialTheme.colorScheme.primary)
                 )
 
                 Spacer(modifier = Modifier.height(32.dp))
@@ -95,8 +95,8 @@ class CreateShortScreen : Screen {
                 Spacer(modifier = Modifier.height(16.dp))
 
                 if (state.videoFile != null) {
-                    val filePath = com.runinga.com.core.util.FileStreamer.getFilePathOrUri(state.videoFile!!)
-                    val fileSizeMB = com.runinga.com.core.util.FileStreamer.getFileSize(filePath) / 1024 / 1024
+                    val filePath = com.krietiva.com.core.util.FileStreamer.getFilePathOrUri(state.videoFile!!)
+                    val fileSizeMB = com.krietiva.com.core.util.FileStreamer.getFileSize(filePath) / 1024 / 1024
                     Text("Video selected ($fileSizeMB MB)", fontWeight = FontWeight.Bold)
                 }
 
@@ -150,7 +150,7 @@ class CreateShortScreen : Screen {
                             if (state.unlockPriceKr != null) {
                                 Spacer(modifier = Modifier.height(8.dp))
                                 Text(
-                                    "≈ ${com.runinga.com.core.util.KrCurrencyFormatter.formatKr(state.unlockPriceKr!!)}",
+                                    "≈ ${com.krietiva.com.core.util.KrCurrencyFormatter.formatKr(state.unlockPriceKr!!)}",
                                     fontSize = 14.sp,
                                     color = MaterialTheme.colorScheme.primary,
                                     fontWeight = FontWeight.Bold

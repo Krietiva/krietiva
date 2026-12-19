@@ -1,25 +1,25 @@
-package com.runinga.feature.contests.data.repository
+package com.krietiva.feature.contests.data.repository
 
-import com.runinga.com.core.network.NetworkResult
-import com.runinga.com.core.network.safeApiCall
-import com.runinga.feature.contests.data.remote.ContestsApi
-import com.runinga.feature.contests.data.remote.dto.ContestDto
-import com.runinga.feature.contests.data.remote.dto.ContestSubmissionDto
-import com.runinga.feature.contests.data.remote.dto.SubmitEntryRequestDto
-import com.runinga.feature.contests.data.remote.dto.toDomain
-import com.runinga.feature.contests.domain.model.Contest
-import com.runinga.feature.contests.domain.model.ContestAction
-import com.runinga.feature.contests.domain.model.ContestCategory
-import com.runinga.feature.contests.domain.model.ContestCreator
-import com.runinga.feature.contests.domain.model.ContestMediaType
-import com.runinga.feature.contests.domain.model.ContestRequirements
-import com.runinga.feature.contests.domain.model.ContestStatus
-import com.runinga.feature.contests.domain.model.ContestSubmission
-import com.runinga.feature.contests.domain.model.JudgingCriteria
-import com.runinga.feature.contests.domain.model.RequiredAction
-import com.runinga.feature.contests.domain.repository.ContestListResult
-import com.runinga.feature.contests.domain.repository.ContestsRepository
-import com.runinga.feature.contests.domain.repository.SubmissionsResult
+import com.krietiva.com.core.network.NetworkResult
+import com.krietiva.com.core.network.safeApiCall
+import com.krietiva.feature.contests.data.remote.ContestsApi
+import com.krietiva.feature.contests.data.remote.dto.ContestDto
+import com.krietiva.feature.contests.data.remote.dto.ContestSubmissionDto
+import com.krietiva.feature.contests.data.remote.dto.SubmitEntryRequestDto
+import com.krietiva.feature.contests.data.remote.dto.toDomain
+import com.krietiva.feature.contests.domain.model.Contest
+import com.krietiva.feature.contests.domain.model.ContestAction
+import com.krietiva.feature.contests.domain.model.ContestCategory
+import com.krietiva.feature.contests.domain.model.ContestCreator
+import com.krietiva.feature.contests.domain.model.ContestMediaType
+import com.krietiva.feature.contests.domain.model.ContestRequirements
+import com.krietiva.feature.contests.domain.model.ContestStatus
+import com.krietiva.feature.contests.domain.model.ContestSubmission
+import com.krietiva.feature.contests.domain.model.JudgingCriteria
+import com.krietiva.feature.contests.domain.model.RequiredAction
+import com.krietiva.feature.contests.domain.repository.ContestListResult
+import com.krietiva.feature.contests.domain.repository.ContestsRepository
+import com.krietiva.feature.contests.domain.repository.SubmissionsResult
 
 class ContestsRepositoryImpl(
     private val api: ContestsApi
@@ -53,10 +53,10 @@ class ContestsRepositoryImpl(
                 val contest = contestResult.data
                 
                 // Validate individual registration is allowed
-                val validationResult = com.runinga.feature.contests.domain.validation.TeamParticipationValidator
+                val validationResult = com.krietiva.feature.contests.domain.validation.TeamParticipationValidator
                     .validateIndividualRegistration(contest)
                 
-                if (validationResult is com.runinga.feature.contests.domain.validation.ValidationResult.Error) {
+                if (validationResult is com.krietiva.feature.contests.domain.validation.ValidationResult.Error) {
                     NetworkResult.Error(code = null, message = validationResult.message)
                 } else {
                     // Proceed with registration if validation passes
@@ -92,7 +92,7 @@ class ContestsRepositoryImpl(
         return safeApiCall { api.getLeaderboard(contestId).map { it.toDomain() } }
     }
 
-    override suspend fun createContest(request: com.runinga.feature.contests.data.remote.dto.CreateContestRequestDto): NetworkResult<String> {
+    override suspend fun createContest(request: com.krietiva.feature.contests.data.remote.dto.CreateContestRequestDto): NetworkResult<String> {
         return safeApiCall { 
             val response = api.createContest(request)
             response.contestId ?: throw Exception(response.error ?: response.message ?: "Contest creation failed")
@@ -120,10 +120,10 @@ class ContestsRepositoryImpl(
                 val contest = contestResult.data
                 
                 // Validate individual submission is allowed
-                val validationResult = com.runinga.feature.contests.domain.validation.TeamParticipationValidator
+                val validationResult = com.krietiva.feature.contests.domain.validation.TeamParticipationValidator
                     .validateIndividualRegistration(contest)
                 
-                if (validationResult is com.runinga.feature.contests.domain.validation.ValidationResult.Error) {
+                if (validationResult is com.krietiva.feature.contests.domain.validation.ValidationResult.Error) {
                     NetworkResult.Error(code = null, message = validationResult.message)
                 } else {
                     // Proceed with submission if validation passes
@@ -166,7 +166,7 @@ class ContestsRepositoryImpl(
         isJoined = isJoined,
         createdAt = createdAt,
         // Task 14.1: Map team participation fields
-        participationType = com.runinga.feature.contests.domain.model.ParticipationType.fromString(participationType),
+        participationType = com.krietiva.feature.contests.domain.model.ParticipationType.fromString(participationType),
         teamSize = teamSize,
         maxTeams = maxTeams,
         registeredTeamsCount = registeredTeamsCount
@@ -203,15 +203,15 @@ class ContestsRepositoryImpl(
     } catch (_: Exception) { ContestStatus.ACTIVE }
     
     // Judge Invite Methods Implementation
-    override suspend fun inviteJudges(contestId: String, judgeIds: List<String>): NetworkResult<List<com.runinga.feature.contests.domain.model.JudgeInvite>> {
+    override suspend fun inviteJudges(contestId: String, judgeIds: List<String>): NetworkResult<List<com.krietiva.feature.contests.domain.model.JudgeInvite>> {
         return safeApiCall {
-            val request = com.runinga.feature.contests.data.remote.dto.JudgeInviteRequestDto(judgeIds)
+            val request = com.krietiva.feature.contests.data.remote.dto.JudgeInviteRequestDto(judgeIds)
             val response = api.inviteJudges(contestId, request)
             response.accepted.map { it.toDomain() }
         }
     }
     
-    override suspend fun getJudgeInvitations(): NetworkResult<List<com.runinga.feature.contests.domain.model.JudgeInvite>> {
+    override suspend fun getJudgeInvitations(): NetworkResult<List<com.krietiva.feature.contests.domain.model.JudgeInvite>> {
         return safeApiCall {
             api.getJudgeInvitations().map { it.toDomain() }
         }
@@ -231,7 +231,7 @@ class ContestsRepositoryImpl(
     
     override suspend fun voteSubmission(submissionId: String): NetworkResult<Unit> {
         return safeApiCall {
-            val fingerprint = com.runinga.com.core.util.DeviceFingerprint.getFingerprint()
+            val fingerprint = com.krietiva.com.core.util.DeviceFingerprint.getFingerprint()
             api.voteSubmission(submissionId, fingerprint)
         }
     }
