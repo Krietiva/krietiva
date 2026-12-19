@@ -21,6 +21,9 @@ node_modules/
 .env.*
 backend/.env
 
+# Firebase credentials
+*firebase-adminsdk*.json
+
 # TypeScript compiled output
 backend/prisma/generated/
 backend/src/generated/
