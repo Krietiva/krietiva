@@ -2,7 +2,7 @@ package com.runinga.com.core.theme
 
 import androidx.compose.ui.graphics.Color
 
-object RuningaColors {
+object KrietivaColors {
     // Primary — High-Energy Yellow
     val Primary = Color(0xFFFFCC00) // Electric Yellow
     val PrimaryDark = Color(0xFFCC9900)
