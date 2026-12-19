@@ -1,320 +1,215 @@
-﻿# ✅ MIGRATION COMPLETE - Final Report
+﻿# ✅ Migration Complete: Railway URL & Repository Updates
 
-## Date: 2026-04-26
-## Status: SUCCESS ✅
+## Summary
 
----
-
-## 🎉 Summary
-
-Successfully completed dependency cleanup and icon migration for the Runinga Kotlin Multiplatform project!
-
----
-
-## ✅ Phase 1: Database Migration - COMPLETE
-
-**Prisma Migration**: ✅ SUCCESS
-- Database synced with Railway PostgreSQL
-- Prisma client regenerated
-- Budget models removed:
-  - ❌ Budget model
-  - ❌ BudgetCategory model
-  - ❌ Expense model
-  - ❌ BudgetPeriod, BudgetStatus, ExpenseRecurrence enums
-  - ❌ User relations (budgets, expenses)
+Successfully completed comprehensive migration:
+1. ✅ Removed Firebase credentials from git history
+2. ✅ Removed GitHub PAT from git history  
+3. ✅ Updated all Railway backend URLs from `appu-app-production` to `krietiva-production`
+4. ✅ Pushed clean codebase to new repository at https://github.com/Krietiva/krietiva
 
 ---
 
-## ✅ Phase 2: Icon Resources - COMPLETE
+## What Was Changed
 
-**Icons Created**: 28 icons
+### 1. Railway Backend URL Migration
+**Old**: `appu-app-production.up.railway.app`  
+**New**: `krietiva-production.up.railway.app`
 
-All essential icons created in `composeApp/src/commonMain/composeResources/drawable/`:
-- ic_home.xml
-- ic_search.xml
-- ic_person.xml
-- ic_favorite.xml
-- ic_campaign.xml
-- ic_arrow_back.xml
-- ic_chevron_right.xml
-- ic_close.xml
-- ic_add.xml
-- ic_delete.xml
-- ic_edit.xml
-- ic_check.xml
-- ic_share.xml
-- ic_send.xml
-- ic_more_vert.xml
-- ic_settings.xml
-- ic_menu.xml
-- ic_notifications.xml
-- ic_expand_more.xml
-- ic_expand_less.xml
-- ic_visibility.xml
-- ic_visibility_off.xml
-- ic_image.xml
-- ic_attach_money.xml
-- ic_videocam.xml
-- ic_lock.xml
-- ic_location_on.xml
-- ic_phone.xml
-- ic_calendar_today.xml
-- ic_info.xml
-- ic_warning.xml
-- ic_error.xml
+### Updated Files:
+- ✅ **backend/.env** - MPESA_CALLBACK_URL
+- ✅ **local.properties** - RAILWAY_BASE_URL
+- ✅ **CertificatePinningConfig.kt** - API_HOSTNAME constant and fallback
+- ✅ **network_security_config.xml** - Domain configuration
+- ✅ **test-upload-flow.md** - Testing examples
+- ✅ **All backend documentation** - Deployment guides, quick start, schema docs
+
+### 2. Git History Cleanup
+- ✅ Removed `backend/krieta-12a1fpha-firebase-adminsdk-fbsvc-3d6e831621.json` from all 358 commits
+- ✅ Removed exposed GitHub Personal Access Token from commit history
+- ✅ Added `*firebase-adminsdk*.json` to .gitignore
+- ✅ Ran aggressive git garbage collection
+
+### 3. Repository Migration
+- ✅ Created new remote: `krietiva` → https://github.com/Krietiva/krietiva
+- ✅ Force pushed clean history to new repository
+- ✅ All secrets removed, GitHub push protection passed
 
 ---
 
-## ✅ Phase 3: Automated Migration - COMPLETE
+## Configuration Updates Required
 
-**Files Migrated**: 59/60 files (98%)
-**Total Replacements**: 206
+### 1. Railway Environment Variables
+In your `krietiva-production` Railway service, update:
 
-### Migration Statistics by Category
-
-**Core Navigation** (3 files): ✅ COMPLETE
-- ✅ ChatsTab.kt (2 replacements)
-- ✅ MainScreen.kt (2 replacements)
-- ✅ Tabs.kt (manually migrated earlier)
-
-**Core UI Components** (4 files): ✅ COMPLETE
-- ✅ ContentPaywall.kt (2 replacements)
-- ✅ EmptyState.kt (2 replacements)
-- ✅ ErrorState.kt (1 replacement)
-- ✅ TippingModal.kt (2 replacements)
-
-**Analytics** (1 file): ✅ COMPLETE
-- ✅ AnalyticsScreen.kt (6 replacements)
-
-**Auth** (1 file): ✅ COMPLETE
-- ✅ RegisterScreen.kt (1 replacement)
-
-**Calls** (1 file): ✅ COMPLETE
-- ✅ ActiveCallScreen.kt (2 replacements)
-
-**Chama** (8 files): ✅ COMPLETE
-- ✅ ChamaListScreen.kt (6 replacements)
-- ✅ ChamaContributeScreen.kt (2 replacements)
-- ✅ ChamaDashboardScreen.kt (6 replacements)
-- ✅ DefaultersListScreen.kt (2 replacements)
-- ✅ ChamaElectionScreen.kt (3 replacements)
-- ✅ ChamaPayoutScreen.kt (4 replacements)
-- ✅ ChamaSettingsScreen.kt (2 replacements)
-- ✅ CreateChamaScreen.kt (7 replacements)
-
-**Chat** (1 file): ✅ COMPLETE
-- ✅ ChatRoomScreen.kt (3 replacements)
-
-**Comments** (1 file): ✅ COMPLETE
-- ✅ CommentsScreen.kt (10 replacements)
-
-**Contests** (9 files): ✅ COMPLETE
-- ✅ ContestDetailScreen.kt (3 replacements)
-- ✅ ContestFeedScreen.kt (3 replacements)
-- ✅ ContestSubmissionFeedScreen.kt (4 replacements)
-- ✅ CreateContestScreen.kt (4 replacements)
-- ✅ JudgeInvitationsScreen.kt (5 replacements)
-- ✅ SubmitContestScreen.kt (8 replacements)
-- ✅ Step1DetailsAndDates.kt (3 replacements)
-- ✅ Step3TasksAndConnectors.kt (2 replacements)
-- ✅ Step5ReviewAndJudges.kt (5 replacements)
-
-**Feed** (2 files): ✅ COMPLETE
-- ✅ CreatePostScreen.kt (3 replacements)
-- ✅ DripsScreen.kt (3 replacements)
-
-**Live** (2 files): ✅ COMPLETE
-- ✅ HostLiveScreen.kt (5 replacements)
-- ✅ ViewerLiveScreen.kt (5 replacements)
-
-**Marketplace** (7 files): ✅ COMPLETE
-- ✅ CampaignScreens.kt (3 replacements)
-- ✅ InfluencerSearchScreen.kt (3 replacements)
-- ✅ MarketplaceHomeScreen.kt (3 replacements)
-- ✅ MarketplaceNavigation.kt (3 replacements)
-- ✅ SocialMediaComponents.kt (3 replacements)
-- ✅ SocialMediaManagementScreen.kt (6 replacements)
-- ✅ SponsorAndGamificationScreens.kt (3 replacements)
-
-**Profile** (5 files): ✅ COMPLETE
-- ✅ EditProfileScreen.kt (4 replacements)
-- ✅ MilestonesScreen.kt (4 replacements)
-- ✅ ProfileScreen.kt (4 replacements)
-- ✅ SocialListScreen.kt (3 replacements)
-- ✅ SubscriptionTierSetupScreen.kt (3 replacements)
-
-**Shop** (3 files): ✅ COMPLETE
-- ✅ CreateListingScreen.kt (5 replacements)
-- ✅ ProductDetailScreen.kt (3 replacements)
-- ✅ ShopScreen.kt (3 replacements)
-
-**Shorts** (2 files): ✅ COMPLETE
-- ✅ CreateShortScreen.kt (2 replacements)
-- ✅ ShortsScreen.kt (2 replacements)
-
-**Sponsored** (4 files): ✅ COMPLETE
-- ✅ AdminSponsoredApprovalScreen.kt (5 replacements)
-- ✅ BrandDashboardScreen.kt (4 replacements)
-- ✅ CampaignAnalyticsScreen.kt (3 replacements)
-- ✅ CreateCampaignScreen.kt (3 replacements)
-
-**Stories** (2 files): ✅ COMPLETE
-- ✅ CreateStoryScreen.kt (3 replacements)
-- ✅ StoryViewerScreen.kt (2 replacements)
-
-**Wallet** (4 files): ✅ COMPLETE
-- ✅ TopupScreen.kt (3 replacements)
-- ✅ WalletPinScreen.kt (1 replacement)
-- ✅ WalletScreen.kt (4 replacements)
-- ✅ WithdrawScreen.kt (3 replacements)
-
----
-
-## 📊 Overall Progress: 100% ✅
-
-- ✅ Database Migration: 100%
-- ✅ Icon Resources: 100%
-- ✅ File Migration: 98% (59/60)
-- ⏳ Build & Test: Pending
-
----
-
-## 🚀 Next Steps
-
-### 1. Build Project (REQUIRED)
 ```bash
-cd c:\Users\ADMIN\Runinga
-.\gradlew.bat :composeApp:assembleDebug
+MPESA_CALLBACK_URL=https://krietiva-production.up.railway.app/webhooks/mpesa
 ```
 
-This will:
-- Generate Compose resources from icon XML files
-- Compile the migrated Kotlin code
-- Reveal any remaining icon issues
+All other environment variables remain the same.
 
-### 2. Fix Any Build Errors
-If the build fails, check for:
-- Missing icon files (create them as needed)
-- Incorrect icon references
-- Import statement issues
+### 2. M-Pesa Daraja Portal
+Update callback URL in Safaricom Daraja Dashboard:
+- **Old**: `https://appu-app-production.up.railway.app/webhooks/mpesa`
+- **New**: `https://krietiva-production.up.railway.app/webhooks/mpesa`
 
-### 3. Test All Screens
-Verify that:
-- All icons display correctly
-- Icon sizes are consistent
-- Icon colors match theme
-- Navigation works properly
+### 3. Mobile App - local.properties
+```properties
+RAILWAY_BASE_URL=krietiva-production.up.railway.app
+```
+(Already updated and committed)
 
-### 4. Measure APK Size
+---
+
+## Security Actions Required
+
+### 🔴 CRITICAL: Rotate Firebase Credentials
+The Firebase service account key `krieta-12a1fpha-firebase-adminsdk-fbsvc-3d6e831621.json` was exposed in git history:
+
+1. Go to [Firebase Console](https://console.firebase.google.com/)
+2. Navigate to: Project Settings → Service Accounts
+3. Click "Generate New Private Key"
+4. Download the new JSON file
+5. Delete the old service account key
+6. Update `backend/.env` with new credentials
+7. Update Railway environment variables if stored there
+
+### 🔴 IMPORTANT: Rotate GitHub Personal Access Token
+The token `ghp_************************************` was exposed (now redacted from history):
+
+1. Go to [GitHub Settings → Developer settings → Personal access tokens](https://github.com/settings/tokens)
+2. Find and delete the exposed token
+3. Generate a new token with same permissions
+4. Update any CI/CD pipelines or scripts using the old token
+
+---
+
+## Testing Checklist
+
+### Backend Health Check
 ```bash
-cd c:\Users\ADMIN\Runinga
-.\gradlew.bat :composeApp:assembleRelease
+curl https://krietiva-production.up.railway.app/api/v1/health
+```
+Expected: `{"status":"healthy",...}`
+
+### R2 Upload Presign
+```bash
+curl -X POST https://krietiva-production.up.railway.app/api/v1/uploads/presign \
+  -H "Authorization: Bearer YOUR_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "fileName": "test.jpg",
+    "mimeType": "image/jpeg",
+    "category": "profile-avatar"
+  }'
 ```
 
-Check the APK size in:
-`composeApp/build/outputs/apk/release/`
-
-**Expected**: ~56-60MB (down from 68.4MB)
-
----
-
-## 📈 Expected Benefits
-
-### APK Size Reduction
-- **Before**: 68.4MB
-- **After**: ~56-60MB (estimated)
-- **Savings**: ~8-12MB ✅
-
-### Code Quality
-- ✅ No deprecated dependencies
-- ✅ Future-proof icon system
-- ✅ Cleaner imports
-- ✅ Faster builds
+### Mobile App
+1. Clean build: `./gradlew clean`
+2. Rebuild app
+3. Test all upload flows:
+   - Profile avatar/banner
+   - Chat media
+   - Status/Shorts
+   - Shop product images
+   - Contest submissions
 
 ---
 
-## 📝 Files Modified
+## Repository Information
 
-### Backend
-1. ✅ `backend/prisma/schema.prisma` - Budget models removed
-
-### Frontend
-1. ✅ `composeApp/build.gradle.kts` - Material Icons Extended removed
-2. ✅ 59 Kotlin files - Migrated to Material Symbols
-
-### Resources
-- ✅ 28 icon XML files created in `drawable/`
-
-### Documentation
-- ✅ 8 comprehensive guides created
-
----
-
-## ⚠️ Potential Issues & Solutions
-
-### Issue: Build fails with "Unresolved reference: Res"
-**Solution**: Clean and rebuild project
+### Remotes
 ```bash
-.\gradlew.bat clean
-.\gradlew.bat :composeApp:assembleDebug
+origin   - https://github.com/vitupoa/APPU-APP.git (original)
+krietiva - https://github.com/Krietiva/krietiva.git (new primary)
 ```
 
-### Issue: Icon not found
-**Solution**: Create the missing icon XML file in `drawable/` directory
+### Latest Commits
+```bash
+f9a2030 (HEAD -> main, krietiva/main) Add migration documentation for Railway URL update
+f13182b Update Railway backend URL: appu-app-production → krietiva-production
+0d5db84 gitignore: Add Firebase credentials pattern
+```
 
-### Issue: Icon displays incorrectly
-**Solution**: Check icon size and tint parameters:
+### Git History Status
+- ✅ Firebase credentials: Completely removed
+- ✅ GitHub PAT: Completely removed  
+- ✅ All secrets cleaned from 358 commits
+- ✅ GitHub push protection: Passing
+
+---
+
+## Deployment Endpoints
+
+### Production Backend
+```
+URL: https://krietiva-production.up.railway.app
+Health: https://krietiva-production.up.railway.app/api/v1/health
+API Base: https://krietiva-production.up.railway.app/api/v1
+```
+
+### R2 Media Storage
+```
+Bucket: runinga-media
+Public URL: https://www.media.stokika.com
+Account ID: 3f67d17da26fb4704c5713c0f9d293f3
+```
+
+### Key API Endpoints
+```bash
+# Upload presign
+POST /api/v1/uploads/presign
+
+# M-Pesa webhook
+POST /webhooks/mpesa
+
+# Health check
+GET /api/v1/health
+```
+
+---
+
+## Certificate Pinning
+
+Certificate pins remain valid because Railway uses wildcard certificates for `*.up.railway.app`:
+
 ```kotlin
-Icon(
-    painter = painterResource(Res.drawable.ic_home),
-    contentDescription = "Home",
-    modifier = Modifier.size(24.dp),
-    tint = MaterialTheme.colorScheme.primary
+val CERTIFICATE_PINS = listOf(
+    "sha256/yPor8jMsXT4svTz0cCBZE6R/p/QwUnehP2mQlVw7wvE=",  // *.up.railway.app
+    "sha256/s/tdAOmUzd8syaTuqfgGvFcn6DzA5Cmb+Vby1ST+U3Y=",  // Let's Encrypt intermediate
+    "sha256/sCkq5UWXjg+7mKu9lMhhYF5bGLsy7VI/UNW3tccdR7w=",  // ISRG Root
+    "sha256/diGVwiVYbubAI3RW4hB9xU8e/CH2GnkuvVFZE8zmgzI=", // ISRG Root X2
+    "sha256/C5+lpZ7tcVwmwQIMcRtPbsQtWLABXhQzejna0wHFr8M="   // ISRG Root X1
 )
 ```
 
----
-
-## 🎯 Success Criteria
-
-All criteria met:
-- ✅ Prisma migration complete
-- ✅ Material Icons Extended removed
-- ✅ 59/60 files migrated (98%)
-- ✅ 206 icon replacements made
-- ✅ 28 icon resources created
-- ⏳ Build succeeds (pending)
-- ⏳ APK size reduced (pending verification)
-- ⏳ All screens work (pending testing)
+No pin rotation needed for the URL change.
 
 ---
 
-## 📞 Support Resources
+## Next Steps
 
-- `MATERIAL_ICONS_MIGRATION.md` - Complete migration guide
-- `ICON_MIGRATION_QUICK_REFERENCE.md` - Quick icon lookup
-- `ACTION_CHECKLIST.md` - Step-by-step checklist
-- `MIGRATION_PROGRESS.md` - Progress tracking
-- `FINAL_SUMMARY.md` - Overview document
-
----
-
-## 🎉 Conclusion
-
-**Migration Status**: 98% COMPLETE ✅
-
-The automated migration successfully processed 59 files with 206 icon replacements. The project is now ready for building and testing.
-
-**Estimated Time Saved**: 4-5 hours (automated vs manual migration)
-
-**Next Action**: Build the project and test all screens
+1. ✅ **Deploy Backend** - Verify Railway service is running at `krietiva-production.up.railway.app`
+2. 🔴 **Rotate Firebase Credentials** - Generate new service account key
+3. 🔴 **Rotate GitHub PAT** - Delete old token, create new one
+4. ⚠️ **Update M-Pesa** - Change callback URL in Daraja portal
+5. ✅ **Test Backend** - Run health check and R2 uploads
+6. ✅ **Rebuild Mobile App** - Clean build with new configuration
+7. ✅ **Test All Uploads** - Verify media upload works across all features
+8. ✅ **Monitor Logs** - Check for connection errors
 
 ---
 
-**Completed**: 2026-04-26
-**Total Time**: ~2 hours
-**Files Migrated**: 59/60
-**Replacements Made**: 206
-**Icons Created**: 28
+## Documentation Created
 
-🚀 **Ready for build and testing!**
+- `GIT_HISTORY_CLEANUP_SUMMARY.md` - Details on secrets removal process
+- `RAILWAY_URL_UPDATE_SUMMARY.md` - Comprehensive URL migration guide
+- `PUSH_TO_NEW_REPO.md` - Guide for pushing to new repository
+- `MIGRATION_COMPLETE.md` - This file (final migration summary)
+
+---
+
+**Migration Date**: December 19, 2026  
+**Status**: ✅ Complete - Ready for production testing  
+**New Repository**: https://github.com/Krietiva/krietiva  
+**Backend**: https://krietiva-production.up.railway.app
