@@ -14,5 +14,7 @@ test-upload.cjs
 tsc-errors.txt
 dummy.jpg
 
-# Firebase credentials
-*.json
+# Firebase credentials (never commit these!)
+*firebase-adminsdk*.json
+service-account-credentials.json
+*-firebase-*.json

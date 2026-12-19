@@ -62,7 +62,7 @@ fun KrietivaTheme(
 
     MaterialTheme(
         colorScheme = colorScheme,
-        typography = KrietivaTypography,
+        typography = krietivaTypography(),
         content = content
     )
 }
