@@ -14,16 +14,16 @@ import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import org.jetbrains.compose.resources.painterResource
-import Krietiva.composeapp.generated.resources.Res
-import Krietiva.composeapp.generated.resources.*
-import com.krietiva.com.core.theme.RuningaColors
+import krietiva.composeapp.generated.resources.Res
+import krietiva.composeapp.generated.resources.*
+import com.krietiva.com.core.theme.KrietivaColors
 
 /**
- * Backward compatibility typealias for Krietiva -> Krietiva rename
+ * Backward compatibility typealias for legacy references
  */
-typealias KrietaAdsManagerScreen = RuningaAdsManagerScreen
+typealias KrietaAdsManagerScreen = KrietivaAdsManagerScreen
 
-class RuningaAdsManagerScreen : Screen {
+class KrietivaAdsManagerScreen : Screen {
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow

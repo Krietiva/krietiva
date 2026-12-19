@@ -14,7 +14,7 @@ plugins {
 }
 
 compose.resources {
-    packageOfResClass = "krieta.composeapp.generated.resources"
+    packageOfResClass = "krietiva.composeapp.generated.resources"
 }
 
 kotlin {
