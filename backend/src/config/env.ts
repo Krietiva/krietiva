@@ -31,7 +31,7 @@ const envSchema = z.object({
   R2_ACCESS_KEY_ID: z.string().trim().default('placeholder-access-key-id'),
   R2_SECRET_ACCESS_KEY: z.string().trim().default('placeholder-secret-access-key'),
   R2_BUCKET_NAME: z.string().trim().default('runinga-media'),
-  R2_PUBLIC_BASE_URL: z.string().trim().default('https://www.media.stokika.com'),
+  R2_PUBLIC_BASE_URL: z.string().trim().default('https://media.stokika.com'),
 
   // PayPal
   PAYPAL_CLIENT_ID: z.string().optional(),
