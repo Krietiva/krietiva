@@ -1,4 +1,4 @@
-rootProject.name = "Renata"
+rootProject.name = "Krietiva"
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 pluginManagement {
