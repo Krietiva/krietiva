@@ -29,6 +29,13 @@ class ShortsApi(private val httpClient: HttpClient) {
         return httpClient.get("${ApiConstants.SHORTS}/$shortId").body()
     }
 
+    suspend fun getUserShorts(userId: String, cursor: String? = null, limit: Int = 30): ShortsFeedResponseDto {
+        return httpClient.get("${ApiConstants.SHORTS}/user/$userId") {
+            cursor?.let { parameter("cursor", it) }
+            parameter("limit", limit)
+        }.body()
+    }
+
     suspend fun createShort(request: CreateShortRequestDto): ShortDto {
         return httpClient.post(ApiConstants.SHORTS) {
             setBody(request)

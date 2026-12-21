@@ -186,6 +186,91 @@ export class ShortsService {
   }
 
   /**
+   * Get shorts uploaded by a specific user (for profile Videos tab)
+   */
+  static async getUserShorts(targetUserId: string, cursor?: string, limit = 30, viewerUserId?: string) {
+    const shorts = await prisma.shorts.findMany({
+      where: { user_id: targetUserId },
+      take: limit + 1,
+      ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+      orderBy: { created_at: 'desc' },
+      include: {
+        user: {
+          select: {
+            id: true,
+            username: true,
+            display_name: true,
+            avatar_url: true,
+            is_verified: true
+          }
+        },
+        products: {
+          select: {
+            id: true,
+            title: true,
+            price_kr: true,
+            image_urls: true
+          }
+        }
+      }
+    });
+
+    const hasMore = shorts.length > limit;
+    const items = hasMore ? shorts.slice(0, limit) : shorts;
+
+    const likedIds = new Set<string>();
+    if (viewerUserId && items.length > 0) {
+      const likes = await prisma.short_likes.findMany({
+        where: {
+          user_id: viewerUserId,
+          short_id: { in: items.map((s: any) => s.id) }
+        },
+        select: { short_id: true }
+      });
+      likes.forEach((l: { short_id: string }) => likedIds.add(l.short_id));
+    }
+
+    const bookmarkChecks = viewerUserId && items.length > 0 ? await Promise.all(
+      items.map(s => BookmarkService.isBookmarked(viewerUserId, s.id, 'SHORT'))
+    ) : [];
+    const bookmarkMap = new Map(items.map((s, i) => [s.id, bookmarkChecks[i] || false]));
+
+    return {
+      items: items.map((s: any) => ({
+        id: s.id,
+        creator: {
+          id: s.user.id,
+          username: s.user.username,
+          displayName: s.user.display_name,
+          avatarUrl: s.user.avatar_url,
+          isVerified: s.user.is_verified
+        },
+        videoUrl: s.video_url,
+        thumbnailUrl: s.thumbnail_url,
+        media_type: s.media_type,
+        aspectRatio: s.aspect_ratio,
+        mediaUrls: s.media_urls,
+        caption: s.caption || '',
+        musicTrack: s.music_title ? `${s.music_title}${s.music_artist ? ' - ' + s.music_artist : ''}` : null,
+        likesCount: s.likes_count,
+        commentsCount: s.comments_count,
+        views: s.views,
+        isLiked: likedIds.has(s.id),
+        isBookmarked: bookmarkMap.get(s.id) || false,
+        commentsEnabled: s.commentsEnabled ?? true,
+        linkedProduct: s.products ? {
+          id: s.products.id,
+          title: s.products.title,
+          priceKr: Number(s.products.price_kr),
+          imageUrl: s.products.image_urls[0] || null
+        } : null,
+        createdAt: s.created_at.toISOString()
+      })),
+      nextCursor: hasMore ? items[items.length - 1].id : null
+    };
+  }
+
+  /**
    * Create a new short
    */
   static async createShort(data: {

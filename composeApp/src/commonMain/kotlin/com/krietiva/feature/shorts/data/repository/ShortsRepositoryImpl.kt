@@ -51,6 +51,16 @@ class ShortsRepositoryImpl(
         }
     }
 
+    override suspend fun getUserShorts(userId: String, cursor: String?): NetworkResult<ShortsFeedResult> {
+        return safeApiCall {
+            val dto = api.getUserShorts(userId, cursor)
+            ShortsFeedResult(
+                items = dto.items.map { it.toDomain() },
+                nextCursor = dto.nextCursor
+            )
+        }
+    }
+
     override suspend fun getShortById(shortId: String): NetworkResult<Short> {
         // Load from cache first
         val cachedShort = localDataSource.getCachedShortById(shortId)

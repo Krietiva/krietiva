@@ -71,10 +71,14 @@ class ProfileScreen(val userId: String? = null) : Screen {
         val profileViewModel = koinScreenModel<ProfileViewModel> { parametersOf(userId) }
         val bioLinksViewModel = koinScreenModel<BioLinksViewModel>()
         val chatRepository = koinInject<com.krietiva.feature.chat.domain.repository.ChatRepository>()
+        val shortsRepository = koinInject<com.krietiva.feature.shorts.domain.repository.ShortsRepository>()
         val scope = rememberCoroutineScope()
         
         val profileState by profileViewModel.state.collectAsState()
         val bioLinksState by bioLinksViewModel.state.collectAsState()
+
+        var userShorts by remember { mutableStateOf<List<com.krietiva.feature.shorts.domain.model.Short>>(emptyList()) }
+        var isShortsLoading by remember { mutableStateOf(false) }
 
         var menuExpanded by remember { mutableStateOf(false) }
         var showBioLinkSheet by remember { mutableStateOf(false) }
@@ -92,6 +96,35 @@ class ProfileScreen(val userId: String? = null) : Screen {
         LaunchedEffect(userId, profile == null) {
             if (profile == null) {
                 profileViewModel.refreshProfile()
+            }
+        }
+
+        // Load shorts uploaded by this profile user
+        LaunchedEffect(profile?.id) {
+            val targetId = profile?.id ?: return@LaunchedEffect
+            isShortsLoading = true
+            when (val result = shortsRepository.getUserShorts(targetId)) {
+                is com.krietiva.com.core.network.NetworkResult.Success -> {
+                    userShorts = result.data.items
+                }
+                else -> {}
+            }
+            isShortsLoading = false
+        }
+
+        // Refresh shorts automatically when a new short finishes uploading
+        LaunchedEffect(profile?.id, isOwnProfile) {
+            if (!isOwnProfile) return@LaunchedEffect
+            val targetId = profile?.id ?: return@LaunchedEffect
+            com.krietiva.com.core.upload.UploadCompletionNotifier.uploadCompletions.collectLatest { event ->
+                if (event.success && event.type == com.krietiva.com.core.upload.UploadType.SHORT) {
+                    when (val result = shortsRepository.getUserShorts(targetId)) {
+                        is com.krietiva.com.core.network.NetworkResult.Success -> {
+                            userShorts = result.data.items
+                        }
+                        else -> {}
+                    }
+                }
             }
         }
 
@@ -840,21 +873,124 @@ class ProfileScreen(val userId: String? = null) : Screen {
                             }
                         }
 
-                        // Tab Content - Premium empty states
+                        // Tab Content
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 24.dp, vertical = 32.dp),
+                                .padding(
+                                    horizontal = if (selectedTab == 0 && userShorts.isNotEmpty()) 4.dp else 24.dp,
+                                    vertical = if (selectedTab == 0 && userShorts.isNotEmpty()) 8.dp else 32.dp
+                                ),
                             contentAlignment = Alignment.Center
                         ) {
                             when (selectedTab) {
-                                0 -> TabEmptyState(
-                                    icon = Res.drawable.ic_videocam,
-                                    title = "No Videos Yet",
-                                    description = if (isOwnProfile) "Upload short videos to showcase your talent, engage with fans, and monetize your content!" else "This creator hasn't uploaded any videos yet.",
-                                    buttonText = if (isOwnProfile) "Upload Video" else null,
-                                    onButtonClick = { /* Implement video upload trigger */ }
-                                )
+                                0 -> when {
+                                    isShortsLoading && userShorts.isEmpty() -> {
+                                        CircularProgressIndicator(
+                                            color = KrietivaColors.Primary,
+                                            modifier = Modifier.padding(vertical = 32.dp)
+                                        )
+                                    }
+                                    userShorts.isEmpty() -> {
+                                        TabEmptyState(
+                                            icon = Res.drawable.ic_videocam,
+                                            title = "No Videos Yet",
+                                            description = if (isOwnProfile) "Upload short videos to showcase your talent, engage with fans, and monetize your content!" else "This creator hasn't uploaded any videos yet.",
+                                            buttonText = if (isOwnProfile) "Upload Video" else null,
+                                            onButtonClick = {
+                                                rootNavigator.push(com.krietiva.feature.shorts.presentation.screen.CreateShortScreen())
+                                            }
+                                        )
+                                    }
+                                    else -> {
+                                        Column(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            verticalArrangement = Arrangement.spacedBy(3.dp)
+                                        ) {
+                                            userShorts.chunked(3).forEachIndexed { rowIndex, rowItems ->
+                                                Row(
+                                                    modifier = Modifier.fillMaxWidth(),
+                                                    horizontalArrangement = Arrangement.spacedBy(3.dp)
+                                                ) {
+                                                    rowItems.forEachIndexed { colIndex, short ->
+                                                        val shortIndex = rowIndex * 3 + colIndex
+                                                        Box(
+                                                            modifier = Modifier
+                                                                .weight(1f)
+                                                                .aspectRatio(9f / 16f)
+                                                                .clip(RoundedCornerShape(6.dp))
+                                                                .background(KrietivaColors.BackgroundElevated)
+                                                                .clickable {
+                                                                    rootNavigator.push(
+                                                                        com.krietiva.feature.shorts.presentation.screen.ProfileShortsPlayerScreen(
+                                                                            shorts = userShorts,
+                                                                            initialIndex = shortIndex
+                                                                        )
+                                                                    )
+                                                                }
+                                                        ) {
+                                                            AsyncImage(
+                                                                model = short.thumbnailUrl ?: short.videoUrl,
+                                                                contentDescription = short.caption.ifBlank { "Short video" },
+                                                                modifier = Modifier.fillMaxSize(),
+                                                                contentScale = ContentScale.Crop
+                                                            )
+                                                            Box(
+                                                                modifier = Modifier
+                                                                    .fillMaxSize()
+                                                                    .background(
+                                                                        Brush.verticalGradient(
+                                                                            colors = listOf(
+                                                                                Color.Transparent,
+                                                                                Color.Black.copy(alpha = 0.55f)
+                                                                            )
+                                                                        )
+                                                                    )
+                                                            )
+                                                            Icon(
+                                                                painter = painterResource(Res.drawable.ic_play_arrow),
+                                                                contentDescription = "Play short",
+                                                                tint = Color.White.copy(alpha = 0.9f),
+                                                                modifier = Modifier
+                                                                    .align(Alignment.Center)
+                                                                    .size(28.dp)
+                                                                    .background(Color.Black.copy(alpha = 0.35f), CircleShape)
+                                                                    .padding(4.dp)
+                                                            )
+                                                            Row(
+                                                                modifier = Modifier
+                                                                    .align(Alignment.BottomStart)
+                                                                    .padding(6.dp),
+                                                                verticalAlignment = Alignment.CenterVertically,
+                                                                horizontalArrangement = Arrangement.spacedBy(3.dp)
+                                                            ) {
+                                                                Icon(
+                                                                    painter = painterResource(Res.drawable.ic_play_arrow),
+                                                                    contentDescription = null,
+                                                                    tint = Color.White,
+                                                                    modifier = Modifier.size(12.dp)
+                                                                )
+                                                                Text(
+                                                                    text = when {
+                                                                        short.views >= 1_000_000 -> "${short.views / 1_000_000}M"
+                                                                        short.views >= 1_000 -> "${short.views / 1_000}K"
+                                                                        else -> short.views.toString()
+                                                                    },
+                                                                    color = Color.White,
+                                                                    fontSize = 11.sp,
+                                                                    fontWeight = FontWeight.SemiBold
+                                                                )
+                                                            }
+                                                        }
+                                                    }
+                                                    repeat(3 - rowItems.size) {
+                                                        Spacer(modifier = Modifier.weight(1f))
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
                                 1 -> TabEmptyState(
                                     icon = Res.drawable.ic_emoji_events,
                                     title = "No Contests Entered",

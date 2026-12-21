@@ -58,6 +58,20 @@ router.get('/feed', optionalAuth, async (req: AuthRequest, res: Response) => {
   }
 });
 
+// GET /api/v1/shorts/user/:userId - Get shorts uploaded by a specific user
+router.get('/user/:userId', optionalAuth, async (req: AuthRequest, res: Response) => {
+  try {
+    const targetUserId = String(req.params.userId);
+    const cursor = typeof req.query.cursor === 'string' ? req.query.cursor : undefined;
+    const limit = req.query.limit ? parseInt(req.query.limit as string) : 30;
+
+    const result = await ShortsService.getUserShorts(targetUserId, cursor, limit, req.userId);
+    return res.status(200).json(result);
+  } catch (error: any) {
+    return res.status(500).json({ error: error.message });
+  }
+});
+
 // POST /api/v1/shorts
 router.post('/', authMiddleware, async (req: AuthRequest, res: Response) => {
   try {

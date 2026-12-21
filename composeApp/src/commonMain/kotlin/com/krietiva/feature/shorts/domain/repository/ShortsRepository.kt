@@ -9,6 +9,7 @@ data class ShortsFeedResult(val items: List<Short>, val nextCursor: String?)
 
 interface ShortsRepository {
     suspend fun getFeed(tab: String, cursor: String?): NetworkResult<ShortsFeedResult>
+    suspend fun getUserShorts(userId: String, cursor: String? = null): NetworkResult<ShortsFeedResult>
     suspend fun getShortById(shortId: String): NetworkResult<Short>
     suspend fun toggleLike(shortId: String): NetworkResult<ToggleLikeResponse>
     suspend fun toggleBookmark(shortId: String): NetworkResult<ToggleLikeResponse>

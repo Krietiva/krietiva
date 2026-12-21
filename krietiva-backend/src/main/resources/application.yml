@@ -1,0 +1,14 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  websocket:
+    message-size-limit: 512KB
+    send-time-limit: 20000
+    send-buffer-size-limit: 512KB
+
+logging:
+  level:
+    org.springframework.web.socket: INFO
+    org.springframework.messaging: INFO
+    com.krietiva.backend: DEBUG
