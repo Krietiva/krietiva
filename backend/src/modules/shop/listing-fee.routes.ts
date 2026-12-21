@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { authMiddleware } from '../../middleware/auth';
 import { listingFeeService } from './listing-fee.service';
-import { prisma } from '../../lib/prisma';
+import { prisma } from '../../config/database.js';
 import crypto from 'crypto';
 
 const router = Router();

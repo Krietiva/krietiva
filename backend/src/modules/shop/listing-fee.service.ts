@@ -1,4 +1,4 @@
-import { prisma } from '../../lib/prisma';
+import { prisma } from '../../config/database.js';
 import { ProductCategory, TargetingScope } from '@prisma/client';
 import crypto from 'crypto';
 
