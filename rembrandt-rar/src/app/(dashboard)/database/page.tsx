@@ -99,7 +99,7 @@ export default function DatabaseMonitoringPage() {
       return;
     }
 
-    const API_BASE = process.env.NEXT_PUBLIC_KRIETA_API_URL || 'http://localhost:3000';
+    const API_BASE = process.env.NEXT_PUBLIC_KRIETIVA_API_URL || 'http://localhost:3000';
     const newSocket = io(API_BASE, {
       path: '/socket.io/database-monitor',
       auth: { token },

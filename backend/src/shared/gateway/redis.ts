@@ -1,4 +1,4 @@
-﻿import { Redis } from 'ioredis';
+import { Redis } from 'ioredis';
 import { env } from '../../config/env.js';
 
 export const pubClient = new Redis(env.REDIS_URL);
@@ -13,7 +13,7 @@ subClient.on('error', (err) => {
 });
 
 export const RedisChannels = {
-  NOTIFICATIONS: 'runinga:notifications',
-  MILESTONES: 'runinga:milestones',
-  CONTEST_RACE: 'runinga:contests', // Used for race conditions/leaderboard gateways
+  NOTIFICATIONS: 'krietiva:notifications',
+  MILESTONES: 'krietiva:milestones',
+  CONTEST_RACE: 'krietiva:contests', // Used for race conditions/leaderboard gateways
 } as const;

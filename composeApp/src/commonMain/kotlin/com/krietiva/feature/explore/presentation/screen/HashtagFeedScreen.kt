@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.sp
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
-import com.krietiva.com.core.theme.RuningaColors
+import com.krietiva.com.core.theme.KrietivaColors
 import org.jetbrains.compose.resources.painterResource
 import Krietiva.composeapp.generated.resources.Res
 import Krietiva.composeapp.generated.resources.*
@@ -127,7 +127,7 @@ class HashtagFeedScreen(private val hashtag: String) : Screen {
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(16.dp)
-                        .clickable { navigator.push(com.krietiva.feature.ads.presentation.screen.RuningaAdsManagerScreen()) },
+                        .clickable { navigator.push(com.krietiva.feature.ads.presentation.screen.KrietivaAdsManagerScreen()) },
                     colors = CardDefaults.cardColors(
                         containerColor = KrietivaColors.Primary.copy(alpha = 0.1f)
                     )

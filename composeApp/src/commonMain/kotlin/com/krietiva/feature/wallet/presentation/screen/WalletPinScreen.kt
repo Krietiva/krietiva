@@ -26,7 +26,7 @@ import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import com.krietiva.com.core.theme.GlassmorphicContainer
 import com.krietiva.com.core.theme.bounceClick
-import com.krietiva.com.core.theme.RuningaColors
+import com.krietiva.com.core.theme.KrietivaColors
 
 /**
  * High-Security 6-Digit PIN Screen automatically triggered upon interacting with Wallet mechanics natively!

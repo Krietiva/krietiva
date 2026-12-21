@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_BASE = process.env.NEXT_PUBLIC_KRIETA_API_URL || 'http://localhost:3000';
+const API_BASE = process.env.NEXT_PUBLIC_KRIETIVA_API_URL || 'http://localhost:3000';
 
 export const authApi = axios.create({
   baseURL: `${API_BASE}/api/v1/auth`,

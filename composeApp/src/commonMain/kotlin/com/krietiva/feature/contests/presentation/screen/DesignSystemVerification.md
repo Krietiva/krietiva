@@ -1,7 +1,7 @@
-﻿# Design System Compliance Verification
+# Design System Compliance Verification
 ## Contest Creation Wizard
 
-This document verifies that all components in the Contest Creation Wizard follow the Runinga design system specifications as defined in Requirements 14.1-14.8.
+This document verifies that all components in the Contest Creation Wizard follow the Krietiva design system specifications as defined in Requirements 14.1-14.8.
 
 ## Color Palette Verification
 
@@ -192,4 +192,4 @@ All accessibility features have been implemented:
 - ✅ Proper focus management for navigation
 - ✅ Clear visual feedback for validation states
 
-The Contest Creation Wizard is fully compliant with the Runinga design system.
+The Contest Creation Wizard is fully compliant with the Krietiva design system.

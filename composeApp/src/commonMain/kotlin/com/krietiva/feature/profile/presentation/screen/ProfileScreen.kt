@@ -35,7 +35,7 @@ import com.krietiva.feature.profile.presentation.viewmodel.ProfileViewModel
 import com.krietiva.feature.profile.presentation.viewmodel.BioLinksViewModel
 import com.krietiva.feature.profile.domain.model.BioLink
 import com.krietiva.feature.wallet.presentation.screen.WalletScreen
-import com.krietiva.com.core.theme.RuningaColors
+import com.krietiva.com.core.theme.KrietivaColors
 import androidx.compose.ui.platform.LocalUriHandler
 import com.krietiva.feature.auth.presentation.screen.LoginScreen
 import androidx.compose.foundation.BorderStroke

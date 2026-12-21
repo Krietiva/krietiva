@@ -17,7 +17,7 @@ import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.koin.koinScreenModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
-import com.krietiva.com.core.theme.RuningaColors
+import com.krietiva.com.core.theme.KrietivaColors
 import org.jetbrains.compose.resources.painterResource
 import Krietiva.composeapp.generated.resources.Res
 import Krietiva.composeapp.generated.resources.*

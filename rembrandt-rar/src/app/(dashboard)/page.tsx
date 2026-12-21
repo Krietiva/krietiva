@@ -108,7 +108,7 @@ export default function DashboardPage() {
             Dashboard
           </h1>
           <p style={{ margin: '4px 0 0', fontSize: 14, color: 'var(--rar-text-muted)' }}>
-            Krieta platform overview and real-time analytics
+            Krietiva platform overview and real-time analytics
           </p>
         </div>
         

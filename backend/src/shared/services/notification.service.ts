@@ -1,4 +1,4 @@
-﻿import { prisma } from '../../config/database.js';
+import { prisma } from '../../config/database.js';
 import admin from 'firebase-admin';
 
 // Initialize Firebase Admin (should be done once in app initialization)
@@ -199,7 +199,7 @@ export class NotificationService {
           priority: 'high',
           notification: {
             sound: 'default',
-            channelId: 'runinga_notifications'
+            channelId: 'krietiva_notifications'
           }
         },
         apns: {

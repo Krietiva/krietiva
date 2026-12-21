@@ -9,7 +9,7 @@
 #>
 
 Write-Host "╔════════════════════════════════════════════════════════════╗" -ForegroundColor Cyan
-Write-Host "║          Pushing Runinga to GitHub (vitupoa)               ║" -ForegroundColor Cyan
+Write-Host "║          Pushing Krietiva to GitHub (vitupoa)               ║" -ForegroundColor Cyan
 Write-Host "╚════════════════════════════════════════════════════════════╝" -ForegroundColor Cyan
 Write-Host ""
 

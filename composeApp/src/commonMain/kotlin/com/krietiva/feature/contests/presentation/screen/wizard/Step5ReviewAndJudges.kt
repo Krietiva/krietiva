@@ -853,7 +853,7 @@ private fun ReviewItem(
  */
 private fun getTaskTypeLabel(type: TaskType): String {
     return when (type) {
-        TaskType.FOLLOW_RUNINGA -> "Follow on Krietiva"
+        TaskType.FOLLOW_KRIETIVA -> "Follow on Krietiva"
         TaskType.SUBSCRIBE_YOUTUBE -> "Subscribe on YouTube"
         TaskType.FOLLOW_SPOTIFY -> "Follow on Spotify"
         TaskType.FOLLOW_INSTAGRAM -> "Follow on Instagram"

@@ -134,7 +134,7 @@ app.use(trackDeviceFingerprint); // Track device fingerprints for compliance
 
 // Health check
 app.get('/health', (_req, res) => {
-  res.json({ status: 'ok', service: 'runinga-api', version: '1.0.0' });
+  res.json({ status: 'ok', service: 'krietiva-api', version: '1.0.0' });
 });
 
 // CSRF token endpoint
@@ -226,7 +226,7 @@ const PORT = env.PORT || 3000;
     logger.info('JWT Secret Manager initialized');
 
     httpServer.listen(PORT, async () => {
-      logger.info(`Runinga API running on port ${PORT}`);
+      logger.info(`Krietiva API running on port ${PORT}`);
       logger.info(`Environment: ${env.NODE_ENV}`);
       logger.info(`CORS Origin: ${env.CORS_ORIGIN}`);
       

@@ -1,7 +1,7 @@
-﻿#!/bin/bash
+#!/bin/bash
 set -e
 
-echo "🚀 Starting Runinga Backend..."
+echo "🚀 Starting Krietiva Backend..."
 
 # Run RLS migration (non-blocking)
 echo "📦 Running RLS migration..."

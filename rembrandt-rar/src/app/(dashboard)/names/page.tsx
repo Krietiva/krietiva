@@ -140,7 +140,7 @@ export default function NamesPage() {
             <label style={{ display: 'block', fontSize: 13, fontWeight: 500, color: 'var(--rar-text-secondary)', marginBottom: 6 }}>
               {activeTab === 'prohibited' ? 'Name Pattern' : 'Username'}
             </label>
-            <input className="rar-input" value={form.name} onChange={e => setForm(p => ({ ...p, name: e.target.value }))} placeholder={activeTab === 'prohibited' ? 'e.g. offensive_word' : 'e.g. krieta_official'} />
+            <input className="rar-input" value={form.name} onChange={e => setForm(p => ({ ...p, name: e.target.value }))} placeholder={activeTab === 'prohibited' ? 'e.g. offensive_word' : 'e.g. krietiva_official'} />
           </div>
           <div>
             <label style={{ display: 'block', fontSize: 13, fontWeight: 500, color: 'var(--rar-text-secondary)', marginBottom: 6 }}>

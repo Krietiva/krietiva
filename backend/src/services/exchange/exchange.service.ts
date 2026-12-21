@@ -1,4 +1,4 @@
-﻿import axios from 'axios';
+import axios from 'axios';
 import { env } from '../../config/env.js';
 import { pubClient as redis } from '../../shared/gateway/redis.js';
 
@@ -125,7 +125,7 @@ export class ExchangeService {
   }
 
   /**
-   * Returns rate with Runinga's 4.5% platform margin applied ONLY on BUYS (Topups).
+   * Returns rate with Krietiva's 4.5% platform margin applied ONLY on BUYS (Topups).
    * Additionally embeds the invisible KES 20 exchange fee on buys.
    * Withdrawals operate entirely free (Margin 0).
    * 

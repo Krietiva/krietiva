@@ -27,7 +27,7 @@ import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import cafe.adriel.voyager.koin.koinScreenModel
 import org.koin.core.parameter.parametersOf
-import com.krietiva.com.core.theme.RuningaColors
+import com.krietiva.com.core.theme.KrietivaColors
 import com.krietiva.feature.profile.domain.model.AccountType
 import com.krietiva.feature.profile.presentation.viewmodel.ProfileViewModel
 

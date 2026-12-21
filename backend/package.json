@@ -1,7 +1,7 @@
 {
-  "name": "runinga-backend",
+  "name": "krietiva-backend",
   "version": "1.0.0",
-  "description": "Runinga Creator Marketing Engine — Backend API",
+  "description": "Krietiva Creator Marketing Engine — Backend API",
   "type": "module",
   "main": "dist/index.js",
   "scripts": {

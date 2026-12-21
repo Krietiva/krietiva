@@ -14,7 +14,7 @@ plugins {
 }
 
 compose.resources {
-    packageOfResClass = "krietiva.composeapp.generated.resources"
+    packageOfResClass = "Krietiva.composeapp.generated.resources"
 }
 
 kotlin {
@@ -168,7 +168,7 @@ kotlin {
 
 sqldelight {
     databases {
-        create("krietivaDatabase") {
+        create("KrietivaDatabase") {
             packageName.set("com.krietiva.db")
             dialect("app.cash.sqldelight:sqlite-3-38-dialect:2.0.2")
         }

@@ -17,7 +17,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
-import com.krietiva.com.core.theme.RuningaColors
+import com.krietiva.com.core.theme.KrietivaColors
 import com.krietiva.com.core.util.DateTimeUtil
 import com.krietiva.feature.comments.domain.model.Comment
 import com.krietiva.feature.comments.domain.model.CommentSortType

@@ -28,7 +28,7 @@ actual object SecureConfig {
         
         val sharedPreferences = EncryptedSharedPreferences.create(
             context,
-            "runinga_secure_config",
+            "krietiva_secure_config",
             masterKey,
             EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
             EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
@@ -55,7 +55,7 @@ actual object SecureConfig {
         
         val sharedPreferences = EncryptedSharedPreferences.create(
             context,
-            "runinga_secure_config",
+            "krietiva_secure_config",
             masterKey,
             EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
             EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
@@ -73,7 +73,7 @@ actual object SecureConfig {
         
         val sharedPreferences = EncryptedSharedPreferences.create(
             context,
-            "runinga_secure_config",
+            "krietiva_secure_config",
             masterKey,
             EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
             EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM

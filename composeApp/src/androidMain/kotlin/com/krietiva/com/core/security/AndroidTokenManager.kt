@@ -15,7 +15,7 @@ class AndroidTokenManager(context: Context) : TokenManager {
 
     private val prefs: SharedPreferences = EncryptedSharedPreferences.create(
         context,
-        "runinga_secure_prefs",
+        "krietiva_secure_prefs",
         masterKey,
         EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
         EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM

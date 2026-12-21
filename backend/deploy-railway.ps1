@@ -1,8 +1,8 @@
-﻿# Runinga Backend - Railway Deployment Script
+# Krietiva Backend - Railway Deployment Script
 # Run this script to properly update Prisma and deploy to Railway
 
 Write-Host "========================================" -ForegroundColor Cyan
-Write-Host "Runinga Backend - Railway Deployment" -ForegroundColor Cyan
+Write-Host "Krietiva Backend - Railway Deployment" -ForegroundColor Cyan
 Write-Host "========================================" -ForegroundColor Cyan
 Write-Host ""
 

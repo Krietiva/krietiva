@@ -77,7 +77,7 @@ export default function LoginPage() {
             RembrandtRAR
           </h1>
           <p style={{ margin: '8px 0 0', fontSize: 14, color: 'var(--rar-text-muted)' }}>
-            Krieta Platform Governance
+            Krietiva Platform Governance
           </p>
         </div>
 
@@ -106,7 +106,7 @@ export default function LoginPage() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@krieta.com"
+              placeholder="admin@krietiva.com"
               required
               autoFocus
             />

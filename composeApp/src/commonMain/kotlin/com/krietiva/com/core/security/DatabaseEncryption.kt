@@ -24,7 +24,7 @@ class DatabaseEncryption(private val secureKeyStorage: SecureKeyStorage) {
         private const val ALGORITHM = "AES/GCM/NoPadding"
         private const val KEY_SIZE = 256
         private const val GCM_TAG_LENGTH = 128
-        private const val DB_ENCRYPTION_KEY_ALIAS = "runinga_db_encryption_key"
+        private const val DB_ENCRYPTION_KEY_ALIAS = "krietiva_db_encryption_key"
     }
     
     private var encryptionKey: SecretKey? = null

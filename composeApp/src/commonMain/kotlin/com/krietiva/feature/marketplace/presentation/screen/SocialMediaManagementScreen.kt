@@ -33,7 +33,7 @@ import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import com.krietiva.feature.marketplace.domain.model.*
 import com.krietiva.feature.marketplace.presentation.viewmodel.SocialMediaManagementViewModel
-import com.krietiva.com.core.theme.RuningaColors
+import com.krietiva.com.core.theme.KrietivaColors
 import org.koin.core.parameter.parametersOf
 
 class SocialMediaManagementScreen(

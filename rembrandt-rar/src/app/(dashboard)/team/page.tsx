@@ -195,7 +195,7 @@ export default function TeamPage() {
                   type="email"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                  placeholder="admin@krieta.com"
+                  placeholder="admin@krietiva.com"
                   required
                   style={{
                     width: '100%',

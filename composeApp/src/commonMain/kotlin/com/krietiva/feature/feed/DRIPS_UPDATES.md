@@ -1,4 +1,4 @@
-﻿# Drips Feature Updates
+# Drips Feature Updates
 
 ## Changes Made
 
@@ -51,7 +51,7 @@ The app has `SponsoredContentManager` ready for:
 3. **Sponsored Drips**: Brands pay creators for sponsored content
 4. **Affiliate Links**: In captions (future)
 
-### For Platform (Runinga)
+### For Platform (Krietiva)
 1. **Ad Revenue**: Display ads every 6 posts
 2. **Commission**: Take % of creator tips
 3. **Premium Features**: Subscription tiers

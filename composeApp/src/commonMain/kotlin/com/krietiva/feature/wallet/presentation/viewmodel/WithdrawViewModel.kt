@@ -73,7 +73,7 @@ class WithdrawViewModel(
     private val multiSigManager = MultiSignatureManager()
     
     private companion object {
-        const val WITHDRAWAL_KEY_ALIAS = "runinga_withdrawal_key"
+        const val WITHDRAWAL_KEY_ALIAS = "krietiva_withdrawal_key"
     }
 
     init {

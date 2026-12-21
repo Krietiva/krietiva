@@ -1,4 +1,4 @@
-# ─── Krieta Android ProGuard Rules ──────────────────────────
+# ─── Krietiva Android ProGuard Rules ──────────────────────────
 
 # ─── KOTLIN SERIALIZATION ──────────────────────────────────
 -keepattributes *Annotation*, InnerClasses
@@ -12,17 +12,17 @@
 }
 
 # Keep all @Serializable data classes
--keep,includedescriptorclasses class com.krieta.**$$serializer { *; }
--keepclassmembers class com.krieta.** {
+-keep,includedescriptorclasses class com.krietiva.**$$serializer { *; }
+-keepclassmembers class com.krietiva.** {
     *** Companion;
 }
--keepclasseswithmembers class com.krieta.** {
+-keepclasseswithmembers class com.krietiva.** {
     kotlinx.serialization.KSerializer serializer(...);
 }
 
 # Keep serializable DTOs explicitly
--keep class com.krieta.feature.**.dto.** { *; }
--keep class com.krieta.feature.**.model.** { *; }
+-keep class com.krietiva.feature.**.dto.** { *; }
+-keep class com.krietiva.feature.**.model.** { *; }
 
 # ─── KTOR ──────────────────────────────────────────────────
 -keep class io.ktor.** { *; }
@@ -32,7 +32,7 @@
 
 # ─── KOIN DI ──────────────────────────────────────────────
 -keep class org.koin.** { *; }
--keep class com.krieta.**.di.** { *; }
+-keep class com.krietiva.**.di.** { *; }
 -dontwarn org.koin.**
 
 # ─── VOYAGER NAVIGATION ───────────────────────────────────
@@ -61,7 +61,7 @@
 
 # ─── SQLDELIGHT ───────────────────────────────────────────
 -keep class app.cash.sqldelight.** { *; }
--keep class com.krieta.com.db.** { *; }
+-keep class com.krietiva.com.db.** { *; }
 
 # ─── DATASTORE ────────────────────────────────────────────
 -keep class androidx.datastore.** { *; }
@@ -81,9 +81,9 @@
 # ─── AGGRESSIVE OBFUSCATION FOR SECURITY CLASSES ─────────
 # Wallet, auth, and payment DTOs/models are kept (for serialization)
 # but implementation classes are fully obfuscated
--keep class com.krieta.com.core.security.** { *; }
--keep class com.krieta.feature.wallet.data.remote.dto.** { *; }
--keep class com.krieta.feature.auth.data.remote.dto.** { *; }
+-keep class com.krietiva.com.core.security.** { *; }
+-keep class com.krietiva.feature.wallet.data.remote.dto.** { *; }
+-keep class com.krietiva.feature.auth.data.remote.dto.** { *; }
 
 # ─── ANTI-REVERSE ENGINEERING ────────────────────────────
 # Obfuscate all security-related classes
@@ -103,18 +103,18 @@
 -adaptclassstrings
 
 # Keep security checker but obfuscate internals
--keep class com.krieta.com.security.DeviceSecurityChecker { *; }
--keep class com.krieta.com.security.DeviceSecurityStatus { *; }
+-keep class com.krietiva.com.security.DeviceSecurityChecker { *; }
+-keep class com.krietiva.com.security.DeviceSecurityStatus { *; }
 
 # Keep biometric classes
--keep class com.krieta.com.security.BiometricAuthenticator { *; }
--keep class com.krieta.com.security.BiometricResult { *; }
+-keep class com.krietiva.com.security.BiometricAuthenticator { *; }
+-keep class com.krietiva.com.security.BiometricResult { *; }
 
 # Keep hardware security classes
--keep class com.krieta.com.security.SecureKeyStorage { *; }
+-keep class com.krietiva.com.security.SecureKeyStorage { *; }
 
 # Obfuscate transaction signing (keep interface only)
--keep interface com.krieta.com.security.TransactionSigner { *; }
+-keep interface com.krietiva.com.security.TransactionSigner { *; }
 
 # Remove debug info
 -assumenosideeffects class kotlin.jvm.internal.Intrinsics {

@@ -55,20 +55,20 @@ export type R2Folder = (typeof R2_FOLDERS)[keyof typeof R2_FOLDERS];
 
 // Backward compatibility map for legacy folder strings (deprecated - for reference only)
 const LEGACY_FOLDER_MAP = {
-  PROFILE_IMAGES: 'Runinga/Profile/Images',
-  PROFILE_VIDEOS: 'Runinga/Profile/Videos',
-  SHORTS_VIDEOS: 'Runinga/Shorts/Videos',
-  SHORTS_IMAGES: 'Runinga/Shorts/Images',
-  CONTESTS_IMAGES: 'Runinga/Contests/Images',
-  CONTESTS_VIDEOS: 'Runinga/Contests/Videos',
-  SHOP_IMAGES: 'Runinga/Shop/Images',
-  CHAT_DIRECT_IMAGES: 'Runinga/Chats/Direct/Images',
-  CHAT_DIRECT_VIDEOS: 'Runinga/Chats/Direct/Videos',
-  CHAT_GROUP_IMAGES: 'Runinga/Chats/Group/Images',
-  CHAT_GROUP_VIDEOS: 'Runinga/Chats/Group/Videos',
-  CHAT_GROUP_AVATAR_IMAGES: 'Runinga/Chats/GroupAvatar/Images',
-  STORIES_IMAGES: 'Runinga/Stories/Images',
-  STORIES_VIDEOS: 'Runinga/Stories/Videos',
+  PROFILE_IMAGES: 'Krietiva/Profile/Images',
+  PROFILE_VIDEOS: 'Krietiva/Profile/Videos',
+  SHORTS_VIDEOS: 'Krietiva/Shorts/Videos',
+  SHORTS_IMAGES: 'Krietiva/Shorts/Images',
+  CONTESTS_IMAGES: 'Krietiva/Contests/Images',
+  CONTESTS_VIDEOS: 'Krietiva/Contests/Videos',
+  SHOP_IMAGES: 'Krietiva/Shop/Images',
+  CHAT_DIRECT_IMAGES: 'Krietiva/Chats/Direct/Images',
+  CHAT_DIRECT_VIDEOS: 'Krietiva/Chats/Direct/Videos',
+  CHAT_GROUP_IMAGES: 'Krietiva/Chats/Group/Images',
+  CHAT_GROUP_VIDEOS: 'Krietiva/Chats/Group/Videos',
+  CHAT_GROUP_AVATAR_IMAGES: 'Krietiva/Chats/GroupAvatar/Images',
+  STORIES_IMAGES: 'Krietiva/Stories/Images',
+  STORIES_VIDEOS: 'Krietiva/Stories/Videos',
 } as const;
 
 /**

@@ -1,6 +1,6 @@
-﻿#!/bin/bash
+#!/bin/bash
 
-# RUNINGA RLS Migration Script
+# KRIETIVA RLS Migration Script
 # This script enables Row-Level Security on all sensitive tables
 
 echo "🔒 Starting RLS Migration..."

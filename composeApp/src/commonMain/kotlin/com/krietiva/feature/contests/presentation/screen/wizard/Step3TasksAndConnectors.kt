@@ -239,7 +239,7 @@ private fun TaskConfigurationInput(
         
         // Link/URL Field
         val (label, placeholder, keyboardType) = when (taskType) {
-            TaskType.FOLLOW_RUNINGA -> Triple(
+            TaskType.FOLLOW_KRIETIVA -> Triple(
                 "Krietiva Username",
                 "Enter username to follow",
                 KeyboardType.Text
@@ -433,7 +433,7 @@ private fun TaskListItem(
  */
 private fun getTaskTypeLabel(taskType: TaskType): String {
     return when (taskType) {
-        TaskType.FOLLOW_RUNINGA -> "Follow Krietiva"
+        TaskType.FOLLOW_KRIETIVA -> "Follow Krietiva"
         TaskType.SUBSCRIBE_YOUTUBE -> "Subscribe YouTube"
         TaskType.FOLLOW_SPOTIFY -> "Follow Spotify"
         TaskType.FOLLOW_INSTAGRAM -> "Follow Instagram"

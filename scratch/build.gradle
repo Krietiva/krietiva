@@ -11,5 +11,5 @@ dependencies {
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-core:1.7.3'
 }
 application {
-    mainClass = 'com.krieta.com.core.network.TestMultipartKt'
+    mainClass = 'com.krietiva.com.core.network.TestMultipartKt'
 }

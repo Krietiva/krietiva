@@ -1,11 +1,11 @@
-﻿import { prisma } from '../../config/database.js';
+import { prisma } from '../../config/database.js';
 import bcrypt from 'bcrypt';
 import crypto from 'crypto';
 
 
 async function main() {
-  const email = process.env.SUPER_ADMIN_EMAIL || 'admin@runinga.com';
-  const username = process.env.SUPER_ADMIN_USERNAME || 'runinga_admin';
+  const email = process.env.SUPER_ADMIN_EMAIL || 'admin@krietiva.com';
+  const username = process.env.SUPER_ADMIN_USERNAME || 'krietiva_admin';
   const password = process.env.SUPER_ADMIN_PASSWORD || 'RembrandtRAR2026!';
 
   try {

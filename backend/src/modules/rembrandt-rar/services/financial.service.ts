@@ -1,4 +1,4 @@
-﻿import { prisma } from '../../../config/database.js';
+import { prisma } from '../../../config/database.js';
 import { Prisma } from '@prisma/client';
 import { AuditService } from './audit.service.js';
 import { ADMIN_ACTIONS } from '../rembrandt-rar.types.js';
@@ -140,9 +140,9 @@ export class FinancialService {
     }
 
     // Name matching check
-    const runingaName = `${withdrawal.user.first_name} ${withdrawal.user.last_name}`.toLowerCase().trim();
+    const krietivaName = `${withdrawal.user.first_name} ${withdrawal.user.last_name}`.toLowerCase().trim();
     const accountName = (withdrawal.account_name || '').toLowerCase().trim();
-    const nameMatch = this.fuzzyNameMatch(runingaName, accountName);
+    const nameMatch = this.fuzzyNameMatch(krietivaName, accountName);
 
     if (data.action === 'approve') {
       if (!nameMatch.isMatch) {
@@ -151,7 +151,7 @@ export class FinancialService {
           return {
             success: false,
             warning: 'NAME_MISMATCH',
-            message: `Account name "${withdrawal.account_name}" does not match Runinga name "${withdrawal.user.first_name} ${withdrawal.user.last_name}"`,
+            message: `Account name "${withdrawal.account_name}" does not match Krietiva name "${withdrawal.user.first_name} ${withdrawal.user.last_name}"`,
             similarity: nameMatch.similarity,
             requiresOverride: true,
           };

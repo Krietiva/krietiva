@@ -37,7 +37,7 @@ enum class SelectionMethod {
 }
 
 enum class TaskType {
-    FOLLOW_RUNINGA,
+    FOLLOW_KRIETIVA,
     SUBSCRIBE_YOUTUBE,
     FOLLOW_SPOTIFY,
     FOLLOW_INSTAGRAM,
@@ -98,7 +98,7 @@ data class CreateContestState(
     val entryFee: Double = 0.0,
     
     // Step 3: Tasks and Connectors (Subtask 2.4)
-    val taskType: TaskType = TaskType.FOLLOW_RUNINGA,
+    val taskType: TaskType = TaskType.FOLLOW_KRIETIVA,
     val taskConfiguration: String = "", // Current task being configured
     val customTaskName: String = "", // Custom task name for CUSTOM_TASK type
     val customTaskLink: String = "", // Optional link for custom tasks
@@ -464,7 +464,7 @@ class CreateContestViewModel(
             // Current task configuration validation (Requirements 6.1-6.9)
             if (currentState.taskConfiguration.isNotBlank()) {
                 when (currentState.taskType) {
-                    TaskType.FOLLOW_RUNINGA -> {
+                    TaskType.FOLLOW_KRIETIVA -> {
                         if (currentState.taskConfiguration.isBlank()) {
                             errors["taskConfiguration"] = "Krietiva username is required"
                         }
@@ -1077,7 +1077,7 @@ class CreateContestViewModel(
                 val requiredActions = currentState.addedTasks.map { task ->
                     RequiredActionDto(
                         type = when (task.type) {
-                            TaskType.FOLLOW_RUNINGA -> "FOLLOW_RUNINGA"
+                            TaskType.FOLLOW_KRIETIVA -> "FOLLOW_KRIETIVA"
                             TaskType.SUBSCRIBE_YOUTUBE -> "SUBSCRIBE_YOUTUBE"
                             TaskType.FOLLOW_SPOTIFY -> "FOLLOW_SPOTIFY"
                             TaskType.FOLLOW_INSTAGRAM -> "FOLLOW_INSTAGRAM"
@@ -1200,7 +1200,7 @@ class CreateContestViewModel(
 // Helper function to get task type labels
 private fun getTaskTypeLabel(taskType: TaskType): String {
     return when (taskType) {
-        TaskType.FOLLOW_RUNINGA -> "Follow Krietiva"
+        TaskType.FOLLOW_KRIETIVA -> "Follow Krietiva"
         TaskType.SUBSCRIBE_YOUTUBE -> "Subscribe YouTube"
         TaskType.FOLLOW_SPOTIFY -> "Follow Spotify"
         TaskType.FOLLOW_INSTAGRAM -> "Follow Instagram"

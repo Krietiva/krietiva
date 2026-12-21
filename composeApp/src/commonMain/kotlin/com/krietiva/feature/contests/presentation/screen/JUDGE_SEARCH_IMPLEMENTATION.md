@@ -1,4 +1,4 @@
-﻿# Judge Search Implementation Summary
+# Judge Search Implementation Summary
 
 ## Overview
 Implemented real-time user search functionality for adding judges to contests with avatar display, username, and name. Users can search and add judges with a single click.
@@ -151,7 +151,7 @@ factory {
 
 ## Design System Compliance
 
-All components follow the Runinga design system:
+All components follow the Krietiva design system:
 - **Yellow Accent (#F5A623)**: Add buttons, verified badges, loading indicators
 - **Dark Background (#0A0A0F)**: Main container
 - **Dark Surface (#1A1A1F)**: Cards, search results

@@ -1,4 +1,4 @@
-﻿import { Router, Request, Response } from 'express';
+import { Router, Request, Response } from 'express';
 import { authMiddleware, AuthRequest } from '../../middleware/auth.js';
 import { WalletService } from '../wallet/wallet.service.js';
 import { ExchangeService } from '../../services/exchange/exchange.service.js';
@@ -66,7 +66,7 @@ router.post('/topup',
           phoneNumber: data.phoneNumber,
           amount: data.fiatAmount,
           accountReference: reference,
-          transactionDesc: 'Runinga Wallet Top-Up'
+          transactionDesc: 'Krietiva Wallet Top-Up'
         });
         break;
       }
@@ -74,7 +74,7 @@ router.post('/topup',
         result = await PaypalService.createOrder({
           amount: data.fiatAmount,
           currency: data.currency,
-          description: 'Runinga Wallet Top-Up',
+          description: 'Krietiva Wallet Top-Up',
           referenceId: reference
         });
         break;
@@ -340,7 +340,7 @@ router.post('/withdraw',
           phoneNumber: data.phoneNumber,
           amount: fiatAmount,
           reference,
-          remarks: 'Runinga Withdrawal'
+          remarks: 'Krietiva Withdrawal'
         });
         break;
       }
@@ -354,7 +354,7 @@ router.post('/withdraw',
           amount: fiatAmount,
           currency: data.currency,
           reference,
-          note: 'Runinga Withdrawal'
+          note: 'Krietiva Withdrawal'
         });
         break;
       }
@@ -369,7 +369,7 @@ router.post('/withdraw',
           amount: fiatAmount,
           currency: data.currency,
           reference,
-          reason: 'Runinga Withdrawal',
+          reason: 'Krietiva Withdrawal',
           recipientName: data.accountName || 'user',
           country: data.country // Pass country code (NG, GH, ZA, KE)
         });

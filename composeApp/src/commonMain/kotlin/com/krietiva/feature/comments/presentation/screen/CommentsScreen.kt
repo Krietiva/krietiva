@@ -36,7 +36,7 @@ import cafe.adriel.voyager.koin.koinScreenModel
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import coil3.compose.AsyncImage
-import com.krietiva.com.core.theme.RuningaColors
+import com.krietiva.com.core.theme.KrietivaColors
 import com.krietiva.com.core.util.DateTimeUtil
 import com.krietiva.feature.comments.domain.model.Comment
 import com.krietiva.feature.comments.domain.model.CommentSortType

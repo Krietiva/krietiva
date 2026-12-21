@@ -150,8 +150,8 @@ class IosTokenManager : TokenManager {
     }
 
     companion object {
-        private const val KEY_ACCESS_TOKEN = "runinga_access_token"
-        private const val KEY_REFRESH_TOKEN = "runinga_refresh_token"
-        private const val KEY_USER_SESSION = "runinga_user_session"
+        private const val KEY_ACCESS_TOKEN = "krietiva_access_token"
+        private const val KEY_REFRESH_TOKEN = "krietiva_refresh_token"
+        private const val KEY_USER_SESSION = "krietiva_user_session"
     }
 }

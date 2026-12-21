@@ -231,7 +231,7 @@ private fun RequirementItem(action: ContestAction) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(painter = when (action.actionType) {
-                    "FOLLOW_RUNINGA" -> painterResource(Res.drawable.ic_person)
+                    "FOLLOW_KRIETIVA" -> painterResource(Res.drawable.ic_person)
                     "YOUTUBE_SUB" -> painterResource(Res.drawable.ic_play_arrow)
                     "INSTAGRAM_FOLLOW" -> painterResource(Res.drawable.ic_camera)
                     "TIKTOK_FOLLOW" -> painterResource(Res.drawable.ic_music_note)

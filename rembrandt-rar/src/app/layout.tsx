@@ -3,8 +3,8 @@ import "./globals.css";
 import { QueryProvider } from '@/lib/QueryProvider';
 
 export const metadata: Metadata = {
-  title: "RembrandtRAR — Krieta Governance",
-  description: "Super Admin Control Panel for Krieta Platform",
+  title: "RembrandtRAR — Krietiva Governance",
+  description: "Super Admin Control Panel for Krietiva Platform",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

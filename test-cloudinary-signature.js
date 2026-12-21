@@ -6,7 +6,7 @@ const crypto = require('crypto');
 // Your Cloudinary credentials (replace with actual values)
 const API_SECRET = 'YOUR_API_SECRET_HERE'; // Replace with your actual API secret
 const timestamp = Math.round(Date.now() / 1000);
-const uploadPreset = 'Krieta';
+const uploadPreset = 'Krietiva';
 
 // Parameters to sign (must be in alphabetical order)
 const paramsToSign = {

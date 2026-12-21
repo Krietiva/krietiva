@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Direct Super Admin Creation Script
  * Creates admin user with predefined credentials and wallet balance
  */
@@ -14,7 +14,7 @@ const prisma = new PrismaClient({ adapter });
 async function main() {
   console.log('\n🎨 Creating Super Admin...\n');
 
-  const email = 'admin@runinga.com';
+  const email = 'admin@krietiva.com';
   const username = 'supaadmin';
   const firstName = 'Supa';
   const lastName = 'Admin';

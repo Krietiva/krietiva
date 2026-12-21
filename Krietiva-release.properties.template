@@ -1,8 +1,8 @@
-# Krieta Release Signing Configuration
-# Copy this file as 'krieta-release.properties' and fill in your values.
-# DO NOT commit krieta-release.properties to version control!
+# Krietiva Release Signing Configuration
+# Copy this file as 'krietiva-release.properties' and fill in your values.
+# DO NOT commit krietiva-release.properties to version control!
 
-storeFile=path/to/krieta-release.jks
+storeFile=path/to/krietiva-release.jks
 storePassword=YOUR_STORE_PASSWORD
-keyAlias=krieta
+keyAlias=krietiva
 keyPassword=YOUR_KEY_PASSWORD

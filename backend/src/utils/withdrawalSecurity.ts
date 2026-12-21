@@ -1,7 +1,7 @@
-﻿import crypto from 'crypto';
+import crypto from 'crypto';
 
 export class WithdrawalSecurityValidator {
-  private static readonly SECURITY_SALT = 'RUNINGA_WITHDRAWAL_SECURITY_2024';
+  private static readonly SECURITY_SALT = 'KRIETIVA_WITHDRAWAL_SECURITY_2024';
   
   /**
    * Generate a secure hash for the withdrawal amount

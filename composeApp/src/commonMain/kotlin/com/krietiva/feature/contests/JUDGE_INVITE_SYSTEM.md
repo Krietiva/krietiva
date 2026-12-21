@@ -1,4 +1,4 @@
-﻿# Judge Invite System - Complete Implementation
+# Judge Invite System - Complete Implementation
 
 ## Overview
 Complete implementation of the judge invite system that allows contest creators to invite judges, and judges to accept or decline invitations. Once accepted, judges gain access to the Contest Judge Dashboard.
@@ -280,7 +280,7 @@ CREATE INDEX idx_judge_invites_status ON judge_invites(status);
 
 ## Design System Compliance
 
-All new UI components follow the Runinga design system:
+All new UI components follow the Krietiva design system:
 - **Yellow Accent (#F5A623)**: Accept buttons, prize display, loading indicators
 - **Red (#FF3B30)**: Decline buttons, error messages
 - **Dark Background (#0A0A0F)**: Screen background

@@ -1,4 +1,4 @@
-﻿import { Request, Response } from 'express';
+import { Request, Response } from 'express';
 import { WalletService } from '../modules/wallet/wallet.service.js';
 import { PaypalService } from '../services/payments/paypal.service.js';
 import { PaystackService } from '../services/payments/paystack.service.js';
@@ -328,13 +328,13 @@ export class WebhookController {
         }
 
         // Redirect to app with success
-        res.redirect(`runinga://topup/success?reference=${transaction?.reference}`);
+        res.redirect(`krietiva://topup/success?reference=${transaction?.reference}`);
       } else {
-        res.redirect(`runinga://topup/failed`);
+        res.redirect(`krietiva://topup/failed`);
       }
     } catch (error: any) {
       console.error('PayPal success handler error:', error);
-      res.redirect(`runinga://topup/failed`);
+      res.redirect(`krietiva://topup/failed`);
     }
   }
 
@@ -342,7 +342,7 @@ export class WebhookController {
    * PayPal cancel redirect handler
    */
   static async handlePayPalCancel(req: Request, res: Response): Promise<void> {
-    res.redirect(`runinga://topup/cancelled`);
+    res.redirect(`krietiva://topup/cancelled`);
   }
 
   /**
@@ -383,13 +383,13 @@ export class WebhookController {
         }
 
         // Redirect to app with success
-        res.redirect(`runinga://topup/success?reference=${reference}`);
+        res.redirect(`krietiva://topup/success?reference=${reference}`);
       } else {
-        res.redirect(`runinga://topup/failed`);
+        res.redirect(`krietiva://topup/failed`);
       }
     } catch (error: any) {
       console.error('Paystack callback handler error:', error);
-      res.redirect(`runinga://topup/failed`);
+      res.redirect(`krietiva://topup/failed`);
     }
   }
 

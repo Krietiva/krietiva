@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 // Startup wrapper to catch and log initialization errors
-console.log('🚀 Starting Krieta Backend...');
+console.log('🚀 Starting Krietiva Backend...');
 console.log('📍 Working directory:', process.cwd());
 console.log('🔧 Node version:', process.version);
 console.log('📦 Environment:', process.env.NODE_ENV || 'development');

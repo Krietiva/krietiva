@@ -32,7 +32,7 @@ import com.krietiva.com.core.location.LocationProvider
 import com.krietiva.com.core.location.UserCurrencyProvider
 import com.krietiva.com.core.theme.GlassmorphicContainer
 import com.krietiva.com.core.theme.bounceClick
-import com.krietiva.com.core.theme.RuningaColors
+import com.krietiva.com.core.theme.KrietivaColors
 import com.krietiva.com.core.util.KrCurrencyFormatter
 import com.krietiva.feature.wallet.domain.model.Transaction
 import com.krietiva.feature.wallet.domain.model.TransactionType

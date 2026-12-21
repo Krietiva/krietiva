@@ -1,4 +1,4 @@
-﻿import { prisma } from '../../config/database.js';
+import { prisma } from '../../config/database.js';
 import { ExchangeService } from '../../services/exchange/exchange.service.js';
 import { Prisma } from '@prisma/client';
 import crypto from 'crypto';
@@ -426,7 +426,7 @@ export class WalletService {
             phoneNumber,
             amount: fiatAmount,
             accountReference: reference,
-            transactionDesc: `Runinga Wallet Top-up - ${krAmount} Rc`
+            transactionDesc: `Krietiva Wallet Top-up - ${krAmount} Rc`
           });
           
           paymentInstructions = {
@@ -467,7 +467,7 @@ export class WalletService {
           const paypalOrder = await PaypalService.createOrder({ 
             amount: fiatAmount, 
             currency, 
-            description: `Runinga Wallet Top-up - ${krAmount} Rc`, 
+            description: `Krietiva Wallet Top-up - ${krAmount} Rc`, 
             referenceId: reference 
           });
           paymentInstructions = {

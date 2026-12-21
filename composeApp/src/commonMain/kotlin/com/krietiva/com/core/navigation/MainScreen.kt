@@ -99,7 +99,7 @@ class MainScreen : Screen {
                 containerColor = MaterialTheme.colorScheme.background,
                 contentWindowInsets = WindowInsets(0, 0, 0, 0),
                 bottomBar = { 
-                    RuningaBottomBar(
+                    KrietivaBottomBar(
                         onCreateClick = { showCreateSheet = true }
                     ) 
                 },
@@ -129,7 +129,7 @@ class MainScreen : Screen {
 }
 
 @Composable
-private fun RuningaBottomBar(onCreateClick: () -> Unit) {
+private fun KrietivaBottomBar(onCreateClick: () -> Unit) {
     NavigationBar(
         containerColor = KrietivaColors.BackgroundElevated,
         contentColor = KrietivaColors.OnSurface,
