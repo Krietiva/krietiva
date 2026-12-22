@@ -92,12 +92,32 @@ class CreateShortScreen : Screen {
                     Text("Select Video from Gallery")
                 }
 
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    "Maximum file size: 500 MB",
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+
                 Spacer(modifier = Modifier.height(16.dp))
 
                 if (state.videoFile != null) {
                     val filePath = com.krietiva.com.core.util.FileStreamer.getFilePathOrUri(state.videoFile!!)
                     val fileSizeMB = com.krietiva.com.core.util.FileStreamer.getFileSize(filePath) / 1024 / 1024
-                    Text("Video selected ($fileSizeMB MB)", fontWeight = FontWeight.Bold)
+                    val sizeColor = if (fileSizeMB > 500) MaterialTheme.colorScheme.error
+                                    else MaterialTheme.colorScheme.onSurface
+                    Text(
+                        "Video selected ($fileSizeMB MB)",
+                        fontWeight = FontWeight.Bold,
+                        color = sizeColor
+                    )
+                    if (fileSizeMB > 500) {
+                        Text(
+                            "File exceeds 500 MB limit. Please choose a smaller video.",
+                            color = MaterialTheme.colorScheme.error,
+                            fontSize = 12.sp
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(24.dp))
@@ -161,7 +181,19 @@ class CreateShortScreen : Screen {
                 }
 
                 if (state.isPosting) {
-                    CircularProgressIndicator(modifier = Modifier.padding(top = 16.dp))
+                    Spacer(modifier = Modifier.height(16.dp))
+                    LinearProgressIndicator(
+                        modifier = Modifier.fillMaxWidth(),
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                    if (state.uploadStatusText.isNotEmpty()) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            state.uploadStatusText,
+                            fontSize = 13.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
 
                 state.error?.let {

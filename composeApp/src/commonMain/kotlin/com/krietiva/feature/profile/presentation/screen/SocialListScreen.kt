@@ -34,6 +34,7 @@ import com.krietiva.feature.profile.domain.model.SocialUser
 import com.krietiva.feature.profile.presentation.viewmodel.SocialListType
 import com.krietiva.feature.profile.presentation.viewmodel.SocialListViewModel
 import org.koin.core.parameter.parametersOf
+import com.krietiva.feature.profile.presentation.screen.UserProfileScreen
 
 class SocialListScreen(
     private val userId: String,
@@ -75,7 +76,7 @@ class SocialListScreen(
                     contentPadding = PaddingValues(vertical = 8.dp)
                 ) {
                     items(state.items, key = { it.id }) { user ->
-                        SocialUserItem(user, onClick = { navigator.push(ProfileScreen(user.id)) })
+                        SocialUserItem(user, onClick = { navigator.push(UserProfileScreen(user.id)) })
                     }
                     if (state.nextCursor != null) {
                         item {

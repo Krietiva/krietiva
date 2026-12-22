@@ -44,7 +44,6 @@ import cafe.adriel.voyager.navigator.currentOrThrow
 import com.krietiva.feature.chat.domain.model.Chat
 import com.krietiva.feature.chat.domain.model.ChatType
 import com.krietiva.feature.chat.presentation.room.ChatRoomScreen
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import kotlinx.datetime.Instant
@@ -82,8 +81,8 @@ class ChatListScreen : Screen {
             storiesViewModel.refresh()
         }
         
-        val tokenManager = org.koin.compose.koinInject<com.krietiva.com.core.security.TokenManager>()
-        val currentUserId = runBlocking { tokenManager.getUserId() }
+        // currentUserId is loaded by the ViewModel on init — use it from state
+        val currentUserId = state.currentUserId
         
         var showChatMenu by remember { mutableStateOf(false) }
         var searchQuery by remember { mutableStateOf("") }
@@ -277,7 +276,7 @@ class ChatListScreen : Screen {
                                     val chat = item.chat
                                     val otherPart = if (chat.type == ChatType.DIRECT) {
                                         chat.participants.firstOrNull { it.userId != state.currentUserId && it.user?.id != state.currentUserId }
-                                            ?: chat.participants.firstOrNull()
+                                            ?: chat.participants.firstOrNull { it.userId != state.currentUserId }
                                     } else null
                                     val chatName = if (chat.type == ChatType.GROUP) (chat.name ?: "") else (otherPart?.user?.displayName ?: chat.name ?: "")
                                     val username = otherPart?.user?.username ?: ""
@@ -319,7 +318,6 @@ class ChatListScreen : Screen {
                                         val otherParticipant = if (item.chat.type == ChatType.DIRECT) {
                                             item.chat.participants.firstOrNull { it.userId != state.currentUserId && it.user?.id != state.currentUserId }
                                                 ?: item.chat.participants.firstOrNull { it.userId != state.currentUserId }
-                                                ?: item.chat.participants.firstOrNull()
                                         } else null
 
                                         val title = if (item.chat.type == ChatType.GROUP) 
@@ -369,7 +367,6 @@ fun ChatItem(chat: Chat, currentUserId: String, hasActiveStory: Boolean = false,
     val otherParticipant = if (chat.type == ChatType.DIRECT) {
         chat.participants.firstOrNull { it.userId != currentUserId && it.user?.id != currentUserId }
             ?: chat.participants.firstOrNull { it.userId != currentUserId }
-            ?: chat.participants.firstOrNull()
     } else null
 
     val avatarUrl = if (chat.type == ChatType.GROUP) chat.avatarUrl else (otherParticipant?.user?.avatarUrl ?: chat.avatarUrl)

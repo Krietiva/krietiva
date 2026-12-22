@@ -33,6 +33,7 @@ import cafe.adriel.voyager.navigator.tab.Tab
 import cafe.adriel.voyager.navigator.tab.TabOptions
 import com.krietiva.com.core.theme.KrietivaColors
 import com.krietiva.feature.profile.presentation.screen.ProfileScreen
+import com.krietiva.feature.profile.presentation.screen.UserProfileScreen
 import com.krietiva.feature.shop.presentation.screen.ShopScreen
 import cafe.adriel.voyager.koin.koinScreenModel
 import com.krietiva.feature.profile.presentation.viewmodel.SearchViewModel
@@ -340,7 +341,7 @@ class ExploreScreen : Screen {
                     items(results, key = { it.id }) { result ->
                         SearchResultRow(result = result, onClick = {
                             when (result.type) {
-                                SearchResultType.USER -> navigator.push(ProfileScreen(result.id))
+                                SearchResultType.USER -> navigator.push(UserProfileScreen(result.id))
                                 SearchResultType.GROUP -> navigator.push(com.krietiva.feature.chat.presentation.room.ChatRoomScreen(result.id, result.title))
                                 SearchResultType.PRODUCT -> navigator.push(com.krietiva.feature.shop.presentation.screen.ProductDetailScreen(result.id))
                                 SearchResultType.CONTEST -> navigator.push(com.krietiva.feature.contests.presentation.screen.ContestDetailScreen(result.id))

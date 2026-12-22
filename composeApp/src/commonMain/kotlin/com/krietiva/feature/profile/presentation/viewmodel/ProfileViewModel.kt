@@ -62,15 +62,19 @@ class ProfileViewModel(
     init { 
         println("🔍 ProfileViewModel init - userId: $userId, isOwnProfile: $isOwnProfile")
         
-        // Use cached profile if available for own profile
-        if (isOwnProfile && cachedOwnProfile != null) {
+        // Use cached profile only if it has real data (not placeholder)
+        if (isOwnProfile && cachedOwnProfile != null &&
+            cachedOwnProfile!!.username != "user" &&
+            cachedOwnProfile!!.displayName != "User") {
             println("✅ ProfileViewModel: Using cached profile - ${cachedOwnProfile?.displayName}")
             _state.value = ProfileState(profile = cachedOwnProfile, isLoading = false)
         } else {
-            println("🔍 ProfileViewModel: No cache, loading fresh profile")
-            refreshProfile()
+            println("🔍 ProfileViewModel: No valid cache, loading fresh profile")
+            // Clear stale placeholder cache
+            if (isOwnProfile) cachedOwnProfile = null
         }
-        
+        // Always refresh in background to keep data current
+        refreshProfile()
         observeProfileUpdates()
     }
 
@@ -216,12 +220,14 @@ class ProfileViewModel(
 
     private fun loadProfile() {
         screenModelScope.launch {
-            // Don't show loading if we have cached data
-            val hasCache = isOwnProfile && cachedOwnProfile != null
+            // Show loading only if we have no valid profile yet
+            val hasValidCache = isOwnProfile && cachedOwnProfile != null &&
+                cachedOwnProfile!!.username != "user" &&
+                cachedOwnProfile!!.displayName != "User"
             _state.value = _state.value.copy(
-                isLoading = !hasCache,
+                isLoading = !hasValidCache,
                 error = null,
-                profile = if (hasCache) cachedOwnProfile else _state.value.profile
+                profile = if (hasValidCache) cachedOwnProfile else _state.value.profile
             )
 
             // If loading own profile, verify we have a valid token

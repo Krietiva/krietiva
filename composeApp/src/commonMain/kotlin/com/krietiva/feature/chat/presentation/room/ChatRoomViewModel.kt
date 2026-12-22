@@ -64,32 +64,38 @@ class ChatRoomViewModel(
     private val typingTimeouts = mutableMapOf<String, Job>()
 
     init {
-        loadCurrentUserId()
-        loadChatDetails()
-        loadMessages()
+        screenModelScope.launch {
+            // Resolve current user first so membership checks are accurate
+            val userId = tokenManager.getUserId() ?: tokenManager.getUserSession()?.userId ?: ""
+            _state.value = _state.value.copy(currentUserId = userId)
+            loadChatDetails(userId)
+            loadMessages()
+        }
         observeWebSocketEvents()
         observeTypingIndicators()
     }
 
-    private fun loadChatDetails() {
-        screenModelScope.launch {
-            when (val result = repository.getChatById(chatId)) {
-                is NetworkResult.Success -> {
-                    _state.value = _state.value.copy(
-                        chat = result.data,
-                        chatType = result.data.type
-                    )
+    private suspend fun loadChatDetails(currentId: String) {
+        when (val result = repository.getChatById(chatId)) {
+            is NetworkResult.Success -> {
+                val chat = result.data
+                // For group chats, verify the current user is a member
+                if (chat.type == com.krietiva.feature.chat.domain.model.ChatType.GROUP && currentId.isNotEmpty()) {
+                    val isMember = chat.participants.any {
+                        it.userId == currentId || it.user?.id == currentId
+                    }
+                    if (!isMember) {
+                        _state.value = _state.value.copy(
+                            isLoading = false,
+                            error = "You are not a member of this group."
+                        )
+                        return
+                    }
                 }
-                is NetworkResult.Error -> {}
-                is NetworkResult.Loading -> {}
+                _state.value = _state.value.copy(chat = chat, chatType = chat.type)
             }
-        }
-    }
-
-    private fun loadCurrentUserId() {
-        screenModelScope.launch {
-            val userId = tokenManager.getUserId() ?: tokenManager.getUserSession()?.userId ?: ""
-            _state.value = _state.value.copy(currentUserId = userId)
+            is NetworkResult.Error -> {}
+            is NetworkResult.Loading -> {}
         }
     }
 
@@ -300,15 +306,25 @@ class ChatRoomViewModel(
             webSocketService.chatNewMessageFlow.collect { payload ->
                 try {
                     val messageDto = json.decodeFromString<MessageDto>(payload)
-                    if (messageDto.chatId == chatId) {
-                        val currentMessages = _state.value.messages.toMutableList()
-                        if (currentMessages.none { it.id == messageDto.id }) {
-                            currentMessages.add(0, mapMessageDto(messageDto))
-                            _state.value = _state.value.copy(messages = currentMessages)
+                    // Only process messages for this chat
+                    if (messageDto.chatId != chatId) return@collect
+                    // Skip messages we sent ourselves (already added optimistically)
+                    if (messageDto.senderId == _state.value.currentUserId) return@collect
+                    // For group chats, verify membership before showing message
+                    val chat = _state.value.chat
+                    if (chat?.type == com.krietiva.feature.chat.domain.model.ChatType.GROUP) {
+                        val currentId = _state.value.currentUserId
+                        val isMember = chat.participants.any {
+                            it.userId == currentId || it.user?.id == currentId
                         }
-                        // Emit event to trigger chat list refresh
-                        eventBus.emit(ChatEvent.MessageReceived(chatId))
+                        if (!isMember) return@collect
                     }
+                    val currentMessages = _state.value.messages.toMutableList()
+                    if (currentMessages.none { it.id == messageDto.id }) {
+                        currentMessages.add(0, mapMessageDto(messageDto))
+                        _state.value = _state.value.copy(messages = currentMessages)
+                    }
+                    eventBus.emit(ChatEvent.MessageReceived(chatId))
                 } catch (e: Exception) {
                     println("ChatRoomViewModel: Error parsing new message: ${e.message}")
                 }
@@ -322,6 +338,8 @@ class ChatRoomViewModel(
                 try {
                     val typingDto = json.decodeFromString<com.krietiva.feature.chat.data.remote.dto.TypingIndicatorDto>(payload)
                     if (typingDto.chatId == chatId) {
+                        // Don't show own typing indicator
+                        if (typingDto.user.id == _state.value.currentUserId) return@collect
                         val user = UserSnippet(
                             typingDto.user.id,
                             typingDto.user.username,

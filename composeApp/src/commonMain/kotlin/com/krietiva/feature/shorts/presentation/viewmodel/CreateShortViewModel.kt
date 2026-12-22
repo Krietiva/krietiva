@@ -15,9 +15,11 @@ data class CreateShortState(
     val caption: String = "",
     val videoFile: io.github.vinceglb.filekit.core.PlatformFile? = null,
     val isLocked: Boolean = false,
-    val unlockPriceLocal: String = "", // Price in creator's local currency
-    val unlockPriceKr: Double? = null, // Converted Rc amount
+    val unlockPriceLocal: String = "",
+    val unlockPriceKr: Double? = null,
     val isPosting: Boolean = false,
+    val uploadProgressPercent: Int = 0,  // 0-100 for progress bar
+    val uploadStatusText: String = "",
     val success: Boolean = false,
     val error: String? = null
 )
@@ -68,11 +70,23 @@ class CreateShortViewModel(
             return
         }
 
+        val filePath = com.krietiva.com.core.util.FileStreamer.getFilePathOrUri(currentState.videoFile!!)
+        val fileSizeBytes = com.krietiva.com.core.util.FileStreamer.getFileSize(filePath)
+        val maxBytes = 500L * 1024L * 1024L
+        if (fileSizeBytes > maxBytes) {
+            _state.value = currentState.copy(error = "File exceeds 500 MB limit. Please choose a smaller video.")
+            return
+        }
+
         screenModelScope.launch {
-            _state.value = currentState.copy(isPosting = true, error = null)
+            _state.value = currentState.copy(
+                isPosting = true,
+                error = null,
+                uploadProgressPercent = 0,
+                uploadStatusText = "Queuing upload…"
+            )
 
             try {
-                val filePath = com.krietiva.com.core.util.FileStreamer.getFilePathOrUri(currentState.videoFile!!)
                 com.krietiva.com.core.upload.BackgroundUploader.enqueueUpload(
                     type = com.krietiva.com.core.upload.UploadType.SHORT,
                     filePath = filePath,
@@ -80,11 +94,15 @@ class CreateShortViewModel(
                     isLocked = currentState.isLocked,
                     unlockAmountKr = currentState.unlockPriceKr
                 )
-                
-                _state.value = _state.value.copy(isPosting = false, success = true)
+                _state.value = _state.value.copy(
+                    isPosting = false,
+                    uploadStatusText = "Upload queued — uploading in background",
+                    success = true
+                )
             } catch (e: Exception) {
                 _state.value = _state.value.copy(
-                    isPosting = false, 
+                    isPosting = false,
+                    uploadStatusText = "",
                     error = "Failed to queue upload: ${e.message}"
                 )
             }

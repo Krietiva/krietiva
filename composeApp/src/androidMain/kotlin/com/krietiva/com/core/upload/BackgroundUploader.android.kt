@@ -2,6 +2,7 @@ package com.krietiva.com.core.upload
 
 import android.content.Context
 import androidx.work.*
+import androidx.work.BackoffPolicy
 import io.github.vinceglb.filekit.core.PlatformFile
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
@@ -38,6 +39,11 @@ actual object BackgroundUploader : KoinComponent {
         val uploadWorkRequest = OneTimeWorkRequestBuilder<UploadWorker>()
             .setConstraints(constraints)
             .setInputData(inputDataBuilder.build())
+            .setBackoffCriteria(
+                BackoffPolicy.LINEAR,
+                androidx.work.WorkRequest.MIN_BACKOFF_MILLIS,
+                java.util.concurrent.TimeUnit.MILLISECONDS
+            )
             .build()
             
         WorkManager.getInstance(context).enqueue(uploadWorkRequest)

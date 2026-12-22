@@ -83,9 +83,11 @@ class ChatRoomScreen(private val chatId: String, private val chatTitle: String) 
             )
         }
 
-        val otherParticipant = if (state.chatType == com.krietiva.feature.chat.domain.model.ChatType.DIRECT) {
-            state.chat?.participants?.firstOrNull { it.userId != state.currentUserId && it.user?.id != state.currentUserId }
-                ?: state.chat?.participants?.firstOrNull { it.userId != state.currentUserId }
+        // For direct chats, always resolve the OTHER participant (never self)
+        val otherParticipant = if (state.chatType == com.krietiva.feature.chat.domain.model.ChatType.DIRECT && state.currentUserId.isNotEmpty()) {
+            state.chat?.participants?.firstOrNull {
+                it.userId != state.currentUserId && it.user?.id != state.currentUserId
+            }
         } else null
 
         val displayTitle = if (state.chatType == com.krietiva.feature.chat.domain.model.ChatType.DIRECT && otherParticipant?.user != null) {
@@ -195,11 +197,18 @@ class ChatRoomScreen(private val chatId: String, private val chatTitle: String) 
                 }
             }
         ) { padding ->
-            if (state.isLoading && state.messages.isEmpty()) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
+            when {
+                state.error != null -> {
+                    Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+                        Text(state.error, color = MaterialTheme.colorScheme.error)
+                    }
                 }
-            } else {
+                state.isLoading && state.messages.isEmpty() -> {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator()
+                    }
+                }
+                else -> {
                 LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp),
