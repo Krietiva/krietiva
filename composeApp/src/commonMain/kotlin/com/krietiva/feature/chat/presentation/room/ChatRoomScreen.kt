@@ -197,10 +197,11 @@ class ChatRoomScreen(private val chatId: String, private val chatTitle: String) 
                 }
             }
         ) { padding ->
+            val errorMsg = state.error
             when {
-                state.error != null -> {
+                errorMsg != null -> {
                     Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                        Text(state.error, color = MaterialTheme.colorScheme.error)
+                        Text(errorMsg, color = MaterialTheme.colorScheme.error)
                     }
                 }
                 state.isLoading && state.messages.isEmpty() -> {
@@ -209,30 +210,30 @@ class ChatRoomScreen(private val chatId: String, private val chatTitle: String) 
                     }
                 }
                 else -> {
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp),
-                    reverseLayout = true,
-                    contentPadding = PaddingValues(vertical = 16.dp)
-                ) {
-                    items(state.messages, key = { it.id }) { message ->
-                        val isMine = message.senderId == state.currentUserId
-                        ChatBubble(
-                            message = message,
-                            isMine = isMine,
-                            onReply = { viewModel.setReplyTo(message) },
-                            onDelete = { viewModel.deleteMessage(message.id) },
-                            onForward = { /* Show chat selector dialog */ },
-                            onNavigateToReply = { messageId ->
-                                // Find message index and scroll to it
-                                val index = state.messages.indexOfFirst { it.id == messageId }
-                                if (index != -1) {
-                                    coroutineScope.launch {
-                                        listState.animateScrollToItem(index)
+                    LazyColumn(
+                        state = listState,
+                        modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp),
+                        reverseLayout = true,
+                        contentPadding = PaddingValues(vertical = 16.dp)
+                    ) {
+                        items(state.messages, key = { it.id }) { message ->
+                            val isMine = message.senderId == state.currentUserId
+                            ChatBubble(
+                                message = message,
+                                isMine = isMine,
+                                onReply = { viewModel.setReplyTo(message) },
+                                onDelete = { viewModel.deleteMessage(message.id) },
+                                onForward = { /* Show chat selector dialog */ },
+                                onNavigateToReply = { messageId ->
+                                    val index = state.messages.indexOfFirst { it.id == messageId }
+                                    if (index != -1) {
+                                        coroutineScope.launch {
+                                            listState.animateScrollToItem(index)
+                                        }
                                     }
                                 }
-                            }
-                        )
+                            )
+                        }
                     }
                 }
             }
