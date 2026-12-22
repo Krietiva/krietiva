@@ -18,6 +18,11 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
 import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.Semaphore
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -292,28 +297,61 @@ class R2Uploader(private val authenticatedClient: HttpClient) {
         val completedParts = mutableListOf<MultipartCompletedPartDto>()
 
         try {
-            var offset = 0L
-            for (part in initDto.parts) {
-                val remaining = totalBytes - offset
-                if (remaining <= 0L) break
-                val chunkLen = remaining.coerceAtMost(partSize).toInt()
-                val chunk = FileStreamer.readChunk(filePath, offset, chunkLen)
+            var uploadedBytes = 0L
+            val partCount = initDto.parts.size
+            val semaphore = Semaphore(2)
+            val progressMutex = Mutex()
 
-                val partResponse = plainStorageClient.put(part.uploadUrl) {
-                    header(HttpHeaders.ContentType, mimeType)
-                    setBody(chunk)
+            coroutineScope {
+                initDto.parts.mapIndexed { index, part ->
+                    val partOffset = index.toLong() * partSize
+                    val remaining = totalBytes - partOffset
+                    val chunkLen = remaining.coerceAtMost(partSize).toInt()
+                    async {
+                        if (chunkLen <= 0) return@async null
+                        semaphore.acquire()
+                        try {
+                            val chunk = FileStreamer.readChunk(filePath, partOffset, chunkLen)
+                            var lastError: Exception? = null
+                            var eTag: String? = null
+                            for (attempt in 1..3) {
+                                try {
+                                    val partResponse = plainStorageClient.put(part.uploadUrl) {
+                                        header(HttpHeaders.ContentType, mimeType)
+                                        setBody(chunk)
+                                    }
+                                    if (!partResponse.status.isSuccess()) {
+                                        throw Exception("HTTP ${partResponse.status.value}")
+                                    }
+                                    eTag = partResponse.headers[HttpHeaders.ETag]?.replace("\"", "")
+                                        ?: throw Exception("Missing ETag")
+                                    break
+                                } catch (e: Exception) {
+                                    lastError = e
+                                    if (attempt < 3) {
+                                        println("R2Uploader: Chunk ${part.partNumber}/$partCount attempt $attempt failed (${e.message}), retrying...")
+                                        kotlinx.coroutines.delay(1000L * attempt)
+                                    }
+                                }
+                            }
+                            if (eTag == null) {
+                                throw Exception("Failed to upload chunk ${part.partNumber}/$partCount after 3 attempts: ${lastError?.message}")
+                            }
+                            progressMutex.lock()
+                            try {
+                                uploadedBytes += chunkLen
+                                println("R2Uploader: Uploaded chunk ${part.partNumber}/$partCount (${uploadedBytes * 100 / totalBytes}%)")
+                            } finally {
+                                progressMutex.unlock()
+                            }
+                            MultipartCompletedPartDto(partNumber = part.partNumber, eTag = eTag)
+                        } finally {
+                            semaphore.release()
+                        }
+                    }
+                }.mapNotNull { it.await() }.let { parts ->
+                    completedParts.addAll(parts.sortedBy { it.partNumber })
                 }
-
-                if (!partResponse.status.isSuccess()) {
-                    throw Exception("Failed to upload chunk ${part.partNumber}/${initDto.parts.size} (HTTP ${partResponse.status.value})")
-                }
-
-                val eTag = partResponse.headers[HttpHeaders.ETag]?.replace("\"", "")
-                    ?: throw Exception("Missing ETag for uploaded chunk ${part.partNumber}")
-
-                completedParts.add(MultipartCompletedPartDto(partNumber = part.partNumber, eTag = eTag))
-                offset += chunkLen
-                println("R2Uploader: Uploaded chunk ${part.partNumber}/${initDto.parts.size} (${offset * 100 / totalBytes}%)")
             }
 
             val completeResponse = authenticatedClient.post(ApiConstants.UPLOADS_MULTIPART_COMPLETE) {

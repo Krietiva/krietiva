@@ -96,12 +96,26 @@ class UserCurrencyProvider(
      * Example UGX: (137 UGX / 3700) × 135 = 5 Kr ✓
      */
     fun convertLocalToKr(localAmount: Double): Double {
-        val rate = _exchangeRate.value?.baseRate ?: return 0.0
+        if (localAmount <= 0.0) return 0.0
+        val rate = _exchangeRate.value?.baseRate?.takeIf { it > 0.0 } ?: fallbackRateFor(currencyCode)
         // Convert local amount to USD, then to Kr
         // Since 1 USD = 135 Kr and rate is USD to local fiat
         val usdAmount = localAmount / rate
-        val krAmount = usdAmount * 135.0
-        return krAmount
+        return usdAmount * 135.0
+    }
+
+    private fun fallbackRateFor(currency: String): Double = when (currency.uppercase()) {
+        "KES", "KR" -> 135.0
+        "USD" -> 1.0
+        "EUR" -> 0.92
+        "GBP" -> 0.79
+        "TZS" -> 2300.0
+        "UGX" -> 3700.0
+        "RWF" -> 1300.0
+        "NGN" -> 1500.0
+        "ZAR" -> 18.5
+        "GHS" -> 15.0
+        else -> 135.0
     }
 
     /**

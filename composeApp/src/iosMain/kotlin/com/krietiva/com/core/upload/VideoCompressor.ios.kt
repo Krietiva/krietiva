@@ -4,6 +4,7 @@ import com.krietiva.com.core.util.FileStreamer
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.suspendCancellableCoroutine
 import platform.AVFoundation.AVAssetExportPreset1280x720
+import platform.AVFoundation.AVAssetExportPreset1920x1080
 import platform.AVFoundation.AVAssetExportPresetMediumQuality
 import platform.AVFoundation.AVAssetExportSession
 import platform.AVFoundation.AVAssetExportSessionStatusCompleted
@@ -47,6 +48,9 @@ actual class VideoCompressor {
 
         val asset = AVURLAsset(uRL = inputUrl, options = null)
         val exportSession = AVAssetExportSession(
+            asset = asset,
+            presetName = AVAssetExportPreset1920x1080
+        ) ?: AVAssetExportSession(
             asset = asset,
             presetName = AVAssetExportPreset1280x720
         ) ?: AVAssetExportSession(

@@ -94,8 +94,11 @@ suspend inline fun <T> safeApiCall(crossinline block: suspend () -> T): NetworkR
         println("❌ SerializationException: ${e.message}")
         println("❌ This usually means the API response doesn't match the expected DTO")
         NetworkResult.Error(message = "Unable to process server response. Please try again.")
+    } catch (e: IllegalStateException) {
+        println("❌ IllegalStateException: ${e.message}")
+        NetworkResult.Error(message = e.message?.takeIf { it.isNotBlank() } ?: "Something went wrong. Please try again.")
     } catch (e: Exception) {
         println("❌ Unexpected Exception: ${e::class.simpleName} - ${e.message}")
-        NetworkResult.Error(message = "Something went wrong. Please try again.")
+        NetworkResult.Error(message = e.message?.takeIf { it.isNotBlank() } ?: "Something went wrong. Please try again.")
     }
 }

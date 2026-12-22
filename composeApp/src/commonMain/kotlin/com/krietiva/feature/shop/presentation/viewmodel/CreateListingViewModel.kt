@@ -252,6 +252,10 @@ class CreateListingViewModel(
     private val _state = MutableStateFlow(CreateListingState())
     val state: StateFlow<CreateListingState> = _state.asStateFlow()
 
+    init {
+        currencyProvider.start()
+    }
+
     // Common fields
     fun onTitleChange(v: String) { 
         _state.value = _state.value.copy(title = v, error = null) 
@@ -509,6 +513,11 @@ class CreateListingViewModel(
             convertLocalToKr(wholesaleLocalPrice)
         }
         
+        if (priceInKr <= 0.0) {
+            _state.value = _state.value.copy(error = "Please enter a valid price greater than 0")
+            return
+        }
+
         val wholesalePriceInKr = if (s.wholesalePrice.isNotBlank()) {
             val wholesaleLocalPrice = SafeConversion.toDoubleOrDefaultWithValidation(s.wholesalePrice, "wholesalePrice", 0.0, defaultValue = null)
             if (wholesaleLocalPrice != null) convertLocalToKr(wholesaleLocalPrice) else null
@@ -549,40 +558,21 @@ class CreateListingViewModel(
                     _state.value = _state.value.copy(isSaving = false, saveSuccess = true, error = null)
                 }
                 is NetworkResult.Error -> {
+                    val raw = result.message.trim()
                     val errorMessage = when {
-                        result.message.contains("Validation failed", ignoreCase = true) -> {
-                            "Please check your input fields and try again."
+                        raw.contains("priceKr", ignoreCase = true) ||
+                        raw.contains("greater than 0", ignoreCase = true) -> {
+                            "Please enter a valid price greater than 0."
                         }
-                        result.message.contains("Insufficient balance", ignoreCase = true) -> {
-                            result.message
-                        }
-                        result.message.contains("required", ignoreCase = true) -> {
-                            "Please fill in all required fields."
-                        }
-                        result.message.contains("whatsapp", ignoreCase = true) -> {
-                            "Please enter a valid WhatsApp number with country code."
-                        }
-                        result.message.contains("image", ignoreCase = true) -> {
-                            "Please add at least one product image."
-                        }
-                        result.message.contains("price", ignoreCase = true) -> {
-                            "Please enter a valid price amount."
-                        }
-                        result.message.contains("location", ignoreCase = true) -> {
-                            "Please enter your location."
-                        }
-                        result.message.contains("description", ignoreCase = true) -> {
-                            "Please add a product description."
-                        }
-                        result.message.contains("Duplicate", ignoreCase = true) -> {
-                            "A similar product already exists. Please modify your listing."
-                        }
-                        result.message.contains("Payment Required", ignoreCase = true) -> {
+                        raw.contains("Insufficient balance", ignoreCase = true) -> raw
+                        raw.contains("Payment Required", ignoreCase = true) -> {
                             "Insufficient wallet balance for listing fee. Please top up your wallet."
                         }
-                        else -> {
-                            "Failed to create product. Please check your connection and try again."
+                        raw.contains("Duplicate", ignoreCase = true) -> {
+                            "A similar product already exists. Please modify your listing."
                         }
+                        raw.isNotBlank() && !raw.contains("Something went wrong", ignoreCase = true) -> raw
+                        else -> "Failed to create product. Please check your fields and try again."
                     }
                     _state.value = _state.value.copy(isSaving = false, error = errorMessage)
                 }

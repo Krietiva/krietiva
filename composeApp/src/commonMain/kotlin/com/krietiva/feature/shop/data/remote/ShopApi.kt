@@ -5,8 +5,14 @@ import com.krietiva.feature.shop.data.remote.dto.*
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.*
+import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
+import io.ktor.http.isSuccess
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 
 class ShopApi(private val client: HttpClient) {
 
@@ -35,10 +41,29 @@ class ShopApi(private val client: HttpClient) {
     }
 
     suspend fun createProduct(request: CreateProductRequestDto): ProductDto {
-        return client.post(ApiConstants.SHOP_PRODUCTS) {
+        val response = client.post(ApiConstants.SHOP_PRODUCTS) {
             contentType(ContentType.Application.Json)
             setBody(request)
-        }.body()
+        }
+        if (!response.status.isSuccess()) {
+            val rawBody = response.bodyAsText()
+            val extracted = try {
+                val obj = Json { ignoreUnknownKeys = true }.parseToJsonElement(rawBody).jsonObject
+                val validationMsg = obj["validationErrors"]?.jsonArray?.firstOrNull()?.jsonObject?.let { err ->
+                    val field = err["field"]?.jsonPrimitive?.content ?: ""
+                    val msg = err["message"]?.jsonPrimitive?.content ?: ""
+                    if (field.isNotBlank()) "$field: $msg" else msg
+                }
+                validationMsg
+                    ?: obj["message"]?.jsonPrimitive?.content
+                    ?: obj["error"]?.jsonPrimitive?.content
+                    ?: rawBody
+            } catch (_: Exception) {
+                rawBody.ifBlank { "HTTP ${response.status.value}" }
+            }
+            throw IllegalStateException(extracted)
+        }
+        return response.body()
     }
 
     suspend fun updateProduct(productId: String, request: UpdateProductRequestDto): ProductDto {
