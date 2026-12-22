@@ -251,7 +251,8 @@ class ShortsScreen(private val feedType: ShortsFeedType = ShortsFeedType.DISCOVE
                         onDismiss = { showCommentsFor = null },
                         onProfileClick = { profileId ->
                             showCommentsFor = null
-                            navigator.push(ProfileScreen(profileId))
+                            // Always open UserProfileScreen — never own ProfileScreen
+                            navigator.push(com.krietiva.feature.profile.presentation.screen.UserProfileScreen(profileId))
                         }
                     )
                 }

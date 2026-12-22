@@ -21,47 +21,28 @@ class ProfileRepositoryImpl(
     override val profileUpdates: SharedFlow<UserProfile> = _profileUpdates.asSharedFlow()
 
     override suspend fun getMyProfile(): NetworkResult<UserProfile> {
-        val cachedProfile = localDataSource.getCachedMyProfile()
-        
         return when (val result = safeApiCall { api.getMyProfile() }) {
             is NetworkResult.Success -> {
                 val profile = result.data.toDomain()
+                // Cache for offline resilience only — never serve stale cache as primary
                 localDataSource.cacheProfile(profile)
                 _profileUpdates.tryEmit(profile)
                 com.krietiva.feature.profile.presentation.viewmodel.ProfileViewModel.updateStaticCache(profile)
                 NetworkResult.Success(profile)
             }
-            is NetworkResult.Error -> {
-                if (cachedProfile != null) {
-                    println("✅ ProfileRepositoryImpl: Using cached profile (offline mode)")
-                    _profileUpdates.tryEmit(cachedProfile)
-                    NetworkResult.Success(cachedProfile)
-                } else {
-                    result
-                }
-            }
+            is NetworkResult.Error -> result  // Always propagate error — no stale cache fallback
             is NetworkResult.Loading -> result
         }
     }
 
     override suspend fun getProfile(userId: String): NetworkResult<UserProfile> {
-        val cachedProfile = localDataSource.getCachedProfile(userId)
-        
         return when (val result = safeApiCall { api.getProfile(userId) }) {
             is NetworkResult.Success -> {
                 val profile = result.data.toDomain()
                 localDataSource.cacheProfile(profile)
-                // Do NOT emit to profileUpdates here — that flow is only for own profile
                 NetworkResult.Success(profile)
             }
-            is NetworkResult.Error -> {
-                if (cachedProfile != null) {
-                    println("✅ ProfileRepositoryImpl: Using cached profile (offline mode)")
-                    NetworkResult.Success(cachedProfile)
-                } else {
-                    result
-                }
-            }
+            is NetworkResult.Error -> result  // Always propagate error — no stale cache fallback
             is NetworkResult.Loading -> result
         }
     }

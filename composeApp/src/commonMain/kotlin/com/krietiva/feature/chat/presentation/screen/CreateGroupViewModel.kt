@@ -34,10 +34,10 @@ class CreateGroupViewModel(
     init {
         @OptIn(FlowPreview::class, kotlinx.coroutines.ExperimentalCoroutinesApi::class)
         queryFlow
-            .debounce(400)
+            .debounce(300)
             .distinctUntilChanged()
-            .filter { it.length >= 2 }
-            .onEach { _state.value = _state.value.copy(isSearching = true, searchQuery = it) }
+            .filter { it.isNotBlank() }
+            .onEach { _state.value = _state.value.copy(isSearching = true) }
             .mapLatest { profileRepository.searchUsers(it) }
             .onEach { result ->
                 when (result) {
@@ -70,8 +70,8 @@ class CreateGroupViewModel(
     }
 
     fun onSearchQueryChange(query: String) {
-        _state.value = _state.value.copy(searchQuery = query)
         queryFlow.value = query
+        _state.value = _state.value.copy(searchQuery = query)
         if (query.isBlank()) {
             _state.value = _state.value.copy(users = emptyList(), isSearching = false)
         }

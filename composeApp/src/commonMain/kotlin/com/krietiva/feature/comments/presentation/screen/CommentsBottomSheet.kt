@@ -126,7 +126,7 @@ fun CommentsBottomSheet(
                     state.comments.isEmpty() -> {
                         EmptyCommentsMessage(
                             modifier = Modifier.align(Alignment.Center),
-                            enabled = state.settings?.commentsEnabled == true
+                            enabled = state.settings?.commentsEnabled != false
                         )
                     }
                     else -> {
@@ -174,15 +174,13 @@ fun CommentsBottomSheet(
                 text = state.commentText,
                 onTextChange = viewModel::setCommentText,
                 onSend = {
-                    if (state.editingComment != null) {
-                        viewModel.updateComment()
-                    } else {
-                        viewModel.postComment()
-                    }
+                    if (state.editingComment != null) viewModel.updateComment()
+                    else viewModel.postComment()
                 },
                 replyingTo = state.replyingTo,
                 onCancelReply = { viewModel.setReplyingTo(null) },
-                enabled = state.settings?.commentsEnabled == true
+                // Default to enabled when settings haven't loaded yet (null)
+                enabled = state.settings?.commentsEnabled != false
             )
         }
 
