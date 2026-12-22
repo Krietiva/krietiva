@@ -30,7 +30,7 @@ data class Product(
     val condition: String? = null,
     val brand: String? = null,
     val tags: List<String> = emptyList(),
-    val whatsappNumber: String,
+    val whatsappNumber: String? = null,
     val purchaseUrl: String? = null,
     val contactMethod: String = "WHATSAPP",
     val location: String? = null,

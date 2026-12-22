@@ -78,7 +78,6 @@ data class BioLinkRequestDto(
 @Serializable
 data class AdmireResponseDto(
     val admired: Boolean,
-    @kotlinx.serialization.SerialName("is_lovers")
     val isLovers: Boolean = false
 )
 
@@ -90,6 +89,8 @@ data class SocialUserDto(
     val firstName: String? = null,
     @kotlinx.serialization.SerialName("last_name")
     val lastName: String? = null,
+    @kotlinx.serialization.SerialName("display_name")
+    val displayName: String? = null,
     @kotlinx.serialization.SerialName("avatar_url")
     val avatarUrl: String? = null,
     @kotlinx.serialization.SerialName("is_verified")

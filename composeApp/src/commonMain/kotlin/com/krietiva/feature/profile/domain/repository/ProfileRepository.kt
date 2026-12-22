@@ -20,6 +20,7 @@ interface ProfileRepository {
 
     suspend fun admire(userId: String): NetworkResult<Boolean> // returns isLovers
     suspend fun unadmire(userId: String): NetworkResult<Unit>
+    suspend fun unlove(userId: String): NetworkResult<Unit>
     suspend fun getAdmirers(userId: String, cursor: String?): NetworkResult<SocialListResult>
     suspend fun getAdmiring(userId: String, cursor: String?): NetworkResult<SocialListResult>
     suspend fun getLovers(userId: String, cursor: String?): NetworkResult<SocialListResult>

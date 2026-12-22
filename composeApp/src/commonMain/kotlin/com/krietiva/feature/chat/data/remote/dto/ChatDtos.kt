@@ -6,8 +6,14 @@ import kotlinx.serialization.Serializable
 data class UserSnippetDto(
     val id: String,
     val username: String,
-    val displayName: String,
-    val avatarUrl: String? = null
+    @kotlinx.serialization.SerialName("displayName")
+    val displayName: String = "",
+    @kotlinx.serialization.SerialName("display_name")
+    val displayNameSnake: String = "",
+    @kotlinx.serialization.SerialName("avatarUrl")
+    val avatarUrl: String? = null,
+    @kotlinx.serialization.SerialName("avatar_url")
+    val avatarUrlSnake: String? = null
 )
 
 @Serializable
@@ -137,7 +143,9 @@ data class TypingIndicatorRequest(
 
 @Serializable
 data class TypingIndicatorDto(
+    @kotlinx.serialization.SerialName("chat_id")
     val chatId: String,
+    @kotlinx.serialization.SerialName("user_id")
     val userId: String,
     val user: UserSnippetDto,
     val isTyping: Boolean

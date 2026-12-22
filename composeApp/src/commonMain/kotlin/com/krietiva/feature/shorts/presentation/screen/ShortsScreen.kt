@@ -92,6 +92,13 @@ class ShortsScreen(private val feedType: ShortsFeedType = ShortsFeedType.DISCOVE
         var isCommentsOpen by remember { mutableStateOf(false) }
         var admiredCreatorIds by remember { mutableStateOf<Set<String>>(emptySet()) }
 
+        // Pre-populate admired set from feed type: Lovers/Admiring tabs mean user already admires these creators
+        LaunchedEffect(feedType, state.items) {
+            if (feedType == ShortsFeedType.LOVERS || feedType == ShortsFeedType.ADMIRING) {
+                admiredCreatorIds = admiredCreatorIds + state.items.map { it.creator.id }.toSet()
+            }
+        }
+
         LaunchedEffect(showCommentsFor) {
             isCommentsOpen = showCommentsFor != null
         }

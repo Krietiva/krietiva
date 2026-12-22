@@ -48,6 +48,10 @@ class ProfileApi(private val httpClient: HttpClient) {
         return httpClient.delete("${ApiConstants.USERS}/$userId/admire").body()
     }
 
+    suspend fun unlove(userId: String): AdmireResponseDto {
+        return httpClient.delete("${ApiConstants.USERS}/$userId/love").body()
+    }
+
     suspend fun getAdmirers(userId: String, cursor: String? = null): SocialListResponseDto {
         return httpClient.get("${ApiConstants.USERS}/$userId/admirers") {
             cursor?.let { parameter("cursor", it) }

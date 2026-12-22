@@ -1,5 +1,6 @@
 package com.krietiva.feature.explore.data.repository
 
+import com.krietiva.com.core.network.ApiConstants
 import com.krietiva.feature.explore.domain.model.*
 import com.krietiva.feature.explore.domain.repository.ExploreRepository
 import io.ktor.client.HttpClient
@@ -11,7 +12,7 @@ class ExploreRepositoryImpl(
     private val httpClient: HttpClient
 ) : ExploreRepository {
     
-    private val baseUrl = "https://api.Krietiva.com/api/v1/explore"
+    private val baseUrl = "${ApiConstants.API_VERSION}/explore"
     
     override suspend fun getTrendingHashtags(limit: Int): List<TrendingHashtag> {
         return try {

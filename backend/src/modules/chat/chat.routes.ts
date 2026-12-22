@@ -12,9 +12,15 @@ const router = Router();
 router.use(requireAuth);
 
 router.get('/', ChatController.getChats);
+
+// Search endpoints (must be before /:chatId to avoid route conflicts)
+router.get('/search/users', ChatController.searchUsers);
+router.get('/search/groups', ChatController.searchGroups);
+
 router.post('/direct', validateRequest(createDirectChatSchema), ChatController.createDirectChat);
 router.post('/group', validateRequest(createGroupChatSchema), ChatController.createGroupChat);
 
+router.get('/:chatId', ChatController.getChatById);
 router.get('/:chatId/messages', ChatController.getMessages);
 router.post('/:chatId/messages', validateRequest(sendMessageSchema), ChatController.sendMessage);
 
@@ -33,9 +39,5 @@ router.put('/:chatId', validateRequest(updateGroupChatSchema), ChatController.up
 router.post('/:chatId/manage-member', validateRequest(manageMemberSchema), ChatController.manageMember);
 router.post('/:chatId/transfer-ownership', validateRequest(transferOwnershipSchema), ChatController.transferOwnership);
 router.post('/:chatId/leave', ChatController.leaveGroup);
-
-// Search endpoints
-router.get('/search/users', ChatController.searchUsers);
-router.get('/search/groups', ChatController.searchGroups);
 
 export default router;

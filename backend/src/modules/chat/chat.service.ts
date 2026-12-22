@@ -54,6 +54,28 @@ export class ChatService {
   }
 
   /**
+   * Get a single chat by ID
+   */
+  static async getChatById(userId: string, chat_id: string) {
+    const chat = await prisma.chat.findUnique({
+      where: { id: chat_id },
+      include: {
+        chat_participant: { include: { user: { select: { id: true, username: true, display_name: true, avatar_url: true } } } },
+        messages: { orderBy: { created_at: 'desc' }, take: 1,
+          include: { user_messages_sender_idTouser: { select: { id: true, username: true, display_name: true, avatar_url: true } } }
+        },
+      },
+    });
+
+    if (!chat) throw new Error('Chat not found');
+
+    const isParticipant = chat.chat_participant.some((p: any) => p.user_id === userId);
+    if (!isParticipant) throw new Error('Not authorized');
+
+    return this.transformChat(chat);
+  }
+
+  /**
    * Create or fetch existing Direct Chat
    */
   static async createDirectChat(userId: string, recipient_id: string) {
@@ -317,12 +339,33 @@ export class ChatService {
       select: { user_id: true },
     });
 
+    // Format message as camelCase for mobile client
+    const formattedMessage = {
+      id: message.id,
+      chatId: message.chat_id,
+      senderId: message.sender_id,
+      payload: message.payload,
+      mediaUrl: message.media_url,
+      mediaType: message.media_type,
+      isSystemEvent: message.is_system_event,
+      status: message.status,
+      replyToId: message.reply_to_id,
+      forwardedFromId: message.forwarded_from_id,
+      createdAt: message.created_at.toISOString(),
+      sender: message.user_messages_sender_idTouser ? {
+        id: message.user_messages_sender_idTouser.id,
+        username: message.user_messages_sender_idTouser.username,
+        displayName: message.user_messages_sender_idTouser.display_name,
+        avatarUrl: message.user_messages_sender_idTouser.avatar_url
+      } : null
+    };
+
     participants.forEach((p: any) => {
       // Emit new message to each user's secure channel
-      io.to(`user:${p.user_id}`).emit('chat:new_message', message);
+      io.to(`user:${p.user_id}`).emit('chat:new_message', formattedMessage);
       
       // Emit updated chat to refresh chat list in real-time
-      io.to(`user:${p.user_id}`).emit('chat:updated', updatedChat);
+      io.to(`user:${p.user_id}`).emit('chat:updated', this.transformChat(updatedChat));
     });
 
     return message;

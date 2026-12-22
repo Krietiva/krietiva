@@ -51,6 +51,7 @@ class ProfileRepositoryImpl(
             is NetworkResult.Success -> {
                 val profile = result.data.toDomain()
                 localDataSource.cacheProfile(profile)
+                // Do NOT emit to profileUpdates here — that flow is only for own profile
                 NetworkResult.Success(profile)
             }
             is NetworkResult.Error -> {
@@ -82,7 +83,16 @@ class ProfileRepositoryImpl(
         api.searchUsers(query).map { it.toDomain() }
     }
 
-    private fun SocialUserDto.toDomain() = SocialUser(id, username, firstName ?: "", lastName ?: "", avatarUrl, isVerified, isLovers)
+    private fun SocialUserDto.toDomain(): SocialUser {
+        val first = firstName?.trim() ?: ""
+        val last = lastName?.trim() ?: ""
+        val display = displayName?.trim() ?: ""
+        val (derivedFirst, derivedLast) = if (first.isEmpty() && last.isEmpty() && display.isNotEmpty()) {
+            val parts = display.split(" ")
+            Pair(parts.firstOrNull() ?: "", parts.drop(1).joinToString(" "))
+        } else Pair(first, last)
+        return SocialUser(id, username, derivedFirst, derivedLast, avatarUrl, isVerified, isLovers)
+    }
 
     override suspend fun updateBioLinks(links: List<BioLink>): NetworkResult<List<BioLink>> =
         safeApiCall {
@@ -95,6 +105,9 @@ class ProfileRepositoryImpl(
 
     override suspend fun unadmire(userId: String): NetworkResult<Unit> =
         safeApiCall { api.unadmire(userId); Unit }
+
+    override suspend fun unlove(userId: String): NetworkResult<Unit> =
+        safeApiCall { api.unlove(userId); Unit }
 
     override suspend fun getAdmirers(userId: String, cursor: String?): NetworkResult<SocialListResult> =
         safeApiCall { api.getAdmirers(userId, cursor).toSocialList() }
@@ -143,7 +156,7 @@ class ProfileRepositoryImpl(
             Pair(rawFirstName, rawLastName)
         }
 
-        val finalUsername = username?.takeIf { it.isNotBlank() && it != "user" && it != "username" } ?: "user"
+        val finalUsername = username?.takeIf { it.isNotBlank() } ?: "user"
 
         return UserProfile(
             id = id ?: "",
@@ -170,7 +183,7 @@ class ProfileRepositoryImpl(
     private fun BioLinkDto.toBioLink() = BioLink(id, label, url, icon, sortOrder)
 
     private fun SocialListResponseDto.toSocialList() = SocialListResult(
-        items = items.map { SocialUser(it.id, it.username, it.firstName ?: "", it.lastName ?: "", it.avatarUrl, it.isVerified, it.isLovers) },
+        items = items.map { it.toDomain() },
         nextCursor = nextCursor
     )
 

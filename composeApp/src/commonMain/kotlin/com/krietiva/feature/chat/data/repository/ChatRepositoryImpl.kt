@@ -226,8 +226,8 @@ class ChatRepositoryImpl(
         return UserSnippet(
             id = id,
             username = username,
-            displayName = displayName,
-            avatarUrl = avatarUrl
+            displayName = displayName.ifBlank { displayNameSnake },
+            avatarUrl = avatarUrl ?: avatarUrlSnake
         )
     }
 

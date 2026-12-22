@@ -3,6 +3,17 @@ import { AuthRequest } from '../../middleware/auth.js';
 import { ChatService } from './chat.service.js';
 
 export class ChatController {
+  static async getChatById(req: AuthRequest, res: Response, next: NextFunction) {
+    try {
+      const userId = req.userId!;
+      const chatId = String(req.params.chatId);
+      const chat = await ChatService.getChatById(userId, chatId);
+      res.json({ success: true, chat });
+    } catch (error) {
+      next(error);
+    }
+  }
+
   static async createDirectChat(req: AuthRequest, res: Response, next: NextFunction) {
     try {
       const userId = req.userId!;
@@ -54,7 +65,28 @@ export class ChatController {
         forwarded_from_id
       );
 
-      res.status(201).json({ success: true, message });
+      // Format as camelCase for mobile client
+      const formattedMessage = {
+        id: message.id,
+        chatId: message.chat_id,
+        senderId: message.sender_id,
+        payload: message.payload,
+        mediaUrl: message.media_url,
+        mediaType: message.media_type,
+        isSystemEvent: message.is_system_event,
+        status: message.status,
+        replyToId: message.reply_to_id,
+        forwardedFromId: message.forwarded_from_id,
+        createdAt: message.created_at.toISOString(),
+        sender: (message as any).user_messages_sender_idTouser ? {
+          id: (message as any).user_messages_sender_idTouser.id,
+          username: (message as any).user_messages_sender_idTouser.username,
+          displayName: (message as any).user_messages_sender_idTouser.display_name,
+          avatarUrl: (message as any).user_messages_sender_idTouser.avatar_url
+        } : null
+      };
+
+      res.status(201).json({ success: true, message: formattedMessage });
     } catch (error) {
       next(error);
     }
@@ -67,7 +99,26 @@ export class ChatController {
       const page = Number(req.query.page) || 1;
       const limit = Number(req.query.limit) || 50;
 
-      const messages = await ChatService.getMessages(userId, chatId, page, limit);
+      const rawMessages = await ChatService.getMessages(userId, chatId, page, limit);
+      const messages = rawMessages.map((m: any) => ({
+        id: m.id,
+        chatId: m.chat_id,
+        senderId: m.sender_id,
+        payload: m.payload,
+        mediaUrl: m.media_url,
+        mediaType: m.media_type,
+        isSystemEvent: m.is_system_event,
+        status: m.status,
+        replyToId: m.reply_to_id,
+        forwardedFromId: m.forwarded_from_id,
+        createdAt: m.created_at.toISOString(),
+        sender: m.user_messages_sender_idTouser ? {
+          id: m.user_messages_sender_idTouser.id,
+          username: m.user_messages_sender_idTouser.username,
+          displayName: m.user_messages_sender_idTouser.display_name,
+          avatarUrl: m.user_messages_sender_idTouser.avatar_url
+        } : null
+      }));
       res.json({ success: true, messages });
     } catch (error) {
       next(error);
@@ -214,7 +265,7 @@ export class ChatController {
     try {
       const query = String(req.query.query || '');
       const groups = await ChatService.searchGroups(query);
-      res.json(groups);
+      res.json({ success: true, chats: groups });
     } catch (error) {
       next(error);
     }

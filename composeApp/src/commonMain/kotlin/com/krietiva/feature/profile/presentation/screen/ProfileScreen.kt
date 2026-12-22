@@ -691,7 +691,7 @@ class ProfileScreen(val userId: String? = null) : Screen {
                                 val relationship = profile.relationshipStatus
                                 val buttonText = when (relationship.name) {
                                     "ADMIRING" -> "Unadmire"
-                                    "ADMIRED_BY" -> "Love"
+                                    "ADMIRED_BY" -> "Admire"
                                     "LOVERS" -> "Unlove"
                                     else -> "Admire"
                                 }

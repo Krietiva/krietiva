@@ -105,9 +105,8 @@ class ChatApi(private val httpClient: HttpClient) {
     }
 
     suspend fun searchGroups(query: String): ChatListResponseDto {
-        return httpClient.get("${ApiConstants.CHAT}/search") {
+        return httpClient.get("${ApiConstants.CHAT}/search/groups") {
             parameter("query", query)
-            parameter("type", "GROUP")
         }.body()
     }
 

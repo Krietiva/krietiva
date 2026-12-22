@@ -24,19 +24,26 @@ export function initializeGateway(httpServer: HttpServer) {
     socket.on('authenticate', (data) => {
       if (!data) return;
 
+      let userId: string | null = null;
+
       if (data.user_id) {
-        socket.join(`user:${data.user_id}`);
+        userId = data.user_id;
       } else if (data.userId) {
-        socket.join(`user:${data.userId}`);
+        userId = data.userId;
       } else if (data.token) {
         try {
           const decoded = jwtSecretManager.verifyToken(data.token) as any;
           if (decoded && decoded.user_id) {
-            socket.join(`user:${decoded.user_id}`);
+            userId = decoded.user_id;
           }
         } catch (_e) {
           // Ignore token error
         }
+      }
+
+      if (userId) {
+        socket.join(`user:${userId}`);
+        socket.emit('authenticated', { userId });
       }
     });
 

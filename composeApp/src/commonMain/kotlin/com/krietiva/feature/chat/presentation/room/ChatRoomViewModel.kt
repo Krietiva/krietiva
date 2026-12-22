@@ -325,8 +325,8 @@ class ChatRoomViewModel(
                         val user = UserSnippet(
                             typingDto.user.id,
                             typingDto.user.username,
-                            typingDto.user.displayName,
-                            typingDto.user.avatarUrl
+                            typingDto.user.displayName.ifBlank { typingDto.user.displayNameSnake },
+                            typingDto.user.avatarUrl ?: typingDto.user.avatarUrlSnake
                         )
                         
                         val currentTyping = _state.value.typingUsers.toMutableList()
@@ -363,7 +363,14 @@ class ChatRoomViewModel(
             id = dto.id,
             chatId = dto.chatId,
             senderId = dto.senderId,
-            sender = dto.sender?.let { UserSnippet(it.id, it.username, it.displayName, it.avatarUrl) },
+            sender = dto.sender?.let { 
+                UserSnippet(
+                    it.id, 
+                    it.username, 
+                    it.displayName.ifBlank { it.displayNameSnake }, 
+                    it.avatarUrl ?: it.avatarUrlSnake
+                ) 
+            },
             payload = dto.payload,
             mediaUrl = dto.mediaUrl,
             mediaType = dto.mediaType,

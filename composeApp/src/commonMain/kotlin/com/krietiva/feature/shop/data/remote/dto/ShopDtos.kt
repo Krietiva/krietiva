@@ -7,8 +7,11 @@ import kotlinx.serialization.json.JsonObject
 data class ProductSellerDto(
     val id: String,
     val username: String,
+    @kotlinx.serialization.SerialName("display_name")
     val displayName: String,
+    @kotlinx.serialization.SerialName("avatar_url")
     val avatarUrl: String? = null,
+    @kotlinx.serialization.SerialName("is_verified")
     val isVerified: Boolean = false
 )
 
@@ -25,7 +28,7 @@ data class ProductDto(
     val condition: String? = null,
     val brand: String? = null,
     val location: String? = null,
-    val whatsappNumber: String,
+    val whatsappNumber: String? = null,
     val status: String = "active",
     val createdAt: String,
     // Category details (optional nested objects)

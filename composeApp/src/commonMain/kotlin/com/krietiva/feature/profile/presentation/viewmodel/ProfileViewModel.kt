@@ -77,12 +77,10 @@ class ProfileViewModel(
     private fun observeProfileUpdates() {
         screenModelScope.launch {
             repository.profileUpdates.collectLatest { updatedProfile ->
-                if (isOwnProfile || updatedProfile.id == userId) {
-                    // Update cache for own profile
-                    if (isOwnProfile) {
-                        cachedOwnProfile = updatedProfile
-                        println("💾 ProfileViewModel: Updated cached profile - ${updatedProfile.displayName}")
-                    }
+                // Only update if this is our own profile VM
+                if (isOwnProfile) {
+                    cachedOwnProfile = updatedProfile
+                    println("💾 ProfileViewModel: Updated cached profile - ${updatedProfile.displayName}")
                     _state.value = _state.value.copy(profile = updatedProfile)
                 }
             }
@@ -136,19 +134,35 @@ class ProfileViewModel(
                         }
                     }
                 }
-                RelationshipStatus.ADMIRING, RelationshipStatus.LOVERS -> {
-                    // Unadmire the user
+                RelationshipStatus.ADMIRING -> {
+                    // Unadmire: removes the admire entirely
                     when (val result = repository.unadmire(profile.id)) {
                         is NetworkResult.Success -> {
-                            val newStatus = if (profile.relationshipStatus == RelationshipStatus.LOVERS) 
-                                RelationshipStatus.ADMIRED_BY 
-                            else 
-                                RelationshipStatus.NONE
                             _state.value = _state.value.copy(
                                 isRelationshipLoading = false,
                                 profile = profile.copy(
-                                    relationshipStatus = newStatus,
+                                    relationshipStatus = RelationshipStatus.NONE,
                                     stats = profile.stats.copy(admirers = maxOf(0, profile.stats.admirers - 1))
+                                )
+                            )
+                        }
+                        is NetworkResult.Loading -> {}
+                        is NetworkResult.Error -> {
+                            _state.value = _state.value.copy(
+                                isRelationshipLoading = false,
+                                error = result.message
+                            )
+                        }
+                    }
+                }
+                RelationshipStatus.LOVERS -> {
+                    // Unlove: removes lovers status but keeps admiring on both sides
+                    when (val result = repository.unlove(profile.id)) {
+                        is NetworkResult.Success -> {
+                            _state.value = _state.value.copy(
+                                isRelationshipLoading = false,
+                                profile = profile.copy(
+                                    relationshipStatus = RelationshipStatus.ADMIRING
                                 )
                             )
                         }
