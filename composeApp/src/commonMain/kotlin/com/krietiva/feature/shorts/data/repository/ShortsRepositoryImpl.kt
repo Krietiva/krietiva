@@ -22,32 +22,12 @@ class ShortsRepositoryImpl(
 ) : ShortsRepository {
 
     override suspend fun getFeed(tab: String, cursor: String?): NetworkResult<ShortsFeedResult> {
-        return when (val result = safeApiCall {
+        return safeApiCall {
             val dto = api.getFeed(tab, cursor)
             ShortsFeedResult(
                 items = dto.items.map { it.toDomain() },
                 nextCursor = dto.nextCursor
             )
-        }) {
-            is NetworkResult.Success -> {
-                if (tab == "discover" && cursor == null) {
-                    localDataSource.cacheShorts(result.data.items)
-                }
-                result
-            }
-            is NetworkResult.Error -> {
-                if (tab == "discover" && cursor == null) {
-                    val cachedShorts = localDataSource.getCachedShorts()
-                    if (cachedShorts.isNotEmpty()) {
-                        NetworkResult.Success(ShortsFeedResult(cachedShorts, null))
-                    } else {
-                        result
-                    }
-                } else {
-                    result
-                }
-            }
-            is NetworkResult.Loading -> result
         }
     }
 
@@ -62,60 +42,15 @@ class ShortsRepositoryImpl(
     }
 
     override suspend fun getShortById(shortId: String): NetworkResult<Short> {
-        // Load from cache first
-        val cachedShort = localDataSource.getCachedShortById(shortId)
-        
-        return when (val result = safeApiCall {
-            val dto = api.getShortById(shortId)
-            dto.toDomain()
-        }) {
-            is NetworkResult.Success -> {
-                // Cache fresh data
-                localDataSource.cacheShorts(listOf(result.data))
-                result
-            }
-            is NetworkResult.Error -> {
-                // Return cached data if available
-                if (cachedShort != null) {
-                    NetworkResult.Success(cachedShort)
-                } else {
-                    result
-                }
-            }
-            is NetworkResult.Loading -> result
+        return safeApiCall {
+            api.getShortById(shortId).toDomain()
         }
     }
 
     override suspend fun toggleLike(shortId: String): NetworkResult<ToggleLikeResponse> {
-        // Update cache optimistically
-        val cachedShort = localDataSource.getCachedShortById(shortId)
-        if (cachedShort != null) {
-            val newLikeState = !cachedShort.isLiked
-            val newCount = if (newLikeState) cachedShort.likesCount + 1 else cachedShort.likesCount - 1
-            localDataSource.updateShortLike(shortId, newLikeState, newCount)
-        }
-        
-        return when (val result = safeApiCall {
+        return safeApiCall {
             val dto = api.toggleLike(shortId)
             ToggleLikeResponse(dto.liked, dto.likesCount)
-        }) {
-            is NetworkResult.Success -> result
-            is NetworkResult.Error -> {
-                // Queue for later if offline
-                offlineQueue.queueAction(
-                    actionType = if (cachedShort?.isLiked == true) ActionType.UNLIKE else ActionType.LIKE,
-                    entityType = EntityType.SHORT,
-                    entityId = shortId,
-                    payload = emptyMap()
-                )
-                NetworkResult.Success(ToggleLikeResponse(
-                    liked = cachedShort?.isLiked?.not() ?: true,
-                    likesCount = if (cachedShort != null) {
-                        if (cachedShort.isLiked) cachedShort.likesCount - 1 else cachedShort.likesCount + 1
-                    } else null
-                ))
-            }
-            is NetworkResult.Loading -> result
         }
     }
 
@@ -233,30 +168,9 @@ class ShortsRepositoryImpl(
     }
 
     override suspend fun toggleBookmark(shortId: String): NetworkResult<ToggleLikeResponse> {
-        val cachedShort = localDataSource.getCachedShortById(shortId)
-        if (cachedShort != null) {
-            val newState = !cachedShort.isBookmarked
-            localDataSource.updateShortBookmark(shortId, newState)
-        }
-        
-        return when (val result = safeApiCall {
+        return safeApiCall {
             val dto = api.toggleBookmark(shortId)
             ToggleLikeResponse(dto.liked, dto.likesCount)
-        }) {
-            is NetworkResult.Success -> result
-            is NetworkResult.Error -> {
-                offlineQueue.queueAction(
-                    actionType = if (cachedShort?.isBookmarked == true) ActionType.UNLIKE else ActionType.LIKE,
-                    entityType = EntityType.SHORT,
-                    entityId = shortId,
-                    payload = mapOf("type" to "bookmark")
-                )
-                NetworkResult.Success(ToggleLikeResponse(
-                    liked = cachedShort?.isBookmarked?.not() ?: true,
-                    likesCount = null
-                ))
-            }
-            is NetworkResult.Loading -> result
         }
     }
 }

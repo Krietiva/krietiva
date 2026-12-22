@@ -28,7 +28,7 @@ import com.krietiva.feature.contests.domain.model.Contest
 import com.krietiva.feature.contests.presentation.viewmodel.ContestFeedState
 import com.krietiva.feature.contests.presentation.viewmodel.ContestFeedViewModel
 import com.krietiva.feature.contests.domain.model.ContestStatus
-import com.krietiva.feature.profile.presentation.screen.ProfileScreen
+import com.krietiva.feature.profile.presentation.screen.UserProfileScreen
 import com.krietiva.feature.profile.domain.repository.ProfileRepository
 import org.koin.compose.koinInject
 import kotlinx.coroutines.launch
@@ -90,7 +90,7 @@ class ContestFeedSwipeScreen : Screen {
                         contest = contest,
                         isActive = isActivated,
                         isOwnContent = currentUserId == contest.creator.id,
-                        onProfileClick = { navigator.push(ProfileScreen(contest.creator.id)) },
+                        onProfileClick = { navigator.push(UserProfileScreen(contest.creator.id)) },
                         onAdmire = {
                             scope.launch {
                                 profileRepository.admire(contest.creator.id)

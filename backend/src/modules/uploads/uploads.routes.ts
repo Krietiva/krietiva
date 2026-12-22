@@ -6,6 +6,11 @@ import {
   normalizeFolder,
   R2_FOLDERS,
 } from '../../config/r2.js';
+import {
+  createMultipartUploadWithUrls,
+  completeMultipartUpload,
+  abortMultipartUpload,
+} from '../../lib/r2.js';
 import { z } from 'zod';
 import rateLimit from 'express-rate-limit';
 import { checkR2Health } from './uploads.health.js';
@@ -21,7 +26,7 @@ const uploadPresignLimiter = rateLimit({
 });
 
 // Max file sizes
-const MAX_VIDEO_SIZE_BYTES = 40 * 1024 * 1024; // 40 MB
+const MAX_VIDEO_SIZE_BYTES = 500 * 1024 * 1024; // 500 MB (chunked multipart upload supported)
 const MAX_IMAGE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
 
 const presignSchema = z.object({
@@ -112,6 +117,121 @@ router.post(
         key: result.key,
         expiresInSeconds: result.expiresInSeconds,
       });
+    } catch (error: any) {
+      if (error.name === 'ZodError') {
+        res.status(400).json({ error: 'Validation failed', details: error.errors });
+      } else {
+        res.status(500).json({ error: error.message });
+      }
+    }
+  }
+);
+
+const multipartInitSchema = z.object({
+  fileType: z.string().default('video/mp4'),
+  folder: z.string().default('shorts/media/video'),
+  fileSizeBytes: z.number().int().positive(),
+  partSizeBytes: z.number().int().min(5 * 1024 * 1024).default(8 * 1024 * 1024),
+});
+
+const multipartCompleteSchema = z.object({
+  key: z.string().min(1),
+  uploadId: z.string().min(1),
+  parts: z.array(
+    z.object({
+      partNumber: z.number().int().positive(),
+      eTag: z.string().min(1),
+    })
+  ).min(1),
+});
+
+const multipartAbortSchema = z.object({
+  key: z.string().min(1),
+  uploadId: z.string().min(1),
+});
+
+/**
+ * POST /api/v1/uploads/multipart/init
+ * Initialize a chunked multipart upload to Cloudflare R2 and return presigned part URLs.
+ */
+router.post(
+  '/multipart/init',
+  authMiddleware,
+  uploadPresignLimiter,
+  async (req: AuthRequest, res: Response) => {
+    try {
+      const data = multipartInitSchema.parse(req.body);
+      const isVideo = data.fileType.startsWith('video/');
+      const limit = isVideo ? MAX_VIDEO_SIZE_BYTES : MAX_IMAGE_SIZE_BYTES;
+      if (data.fileSizeBytes > limit) {
+        res.status(400).json({
+          error: 'File size exceeds allowed maximum',
+          maxAllowedBytes: limit,
+          providedBytes: data.fileSizeBytes,
+        });
+        return;
+      }
+
+      const totalParts = Math.ceil(data.fileSizeBytes / data.partSizeBytes);
+      const folder = normalizeFolder(data.folder, data.fileType);
+      const result = await createMultipartUploadWithUrls(data.fileType, folder, totalParts);
+
+      res.status(200).json({
+        uploadId: result.uploadId,
+        key: result.key,
+        publicUrl: result.publicUrl,
+        parts: result.parts,
+        partSizeBytes: data.partSizeBytes,
+        expiresInSeconds: result.expiresInSeconds,
+      });
+    } catch (error: any) {
+      if (error.name === 'ZodError') {
+        res.status(400).json({ error: 'Validation failed', details: error.errors });
+      } else {
+        res.status(500).json({ error: error.message });
+      }
+    }
+  }
+);
+
+/**
+ * POST /api/v1/uploads/multipart/complete
+ * Assemble all uploaded chunks into the final object in Cloudflare R2.
+ */
+router.post(
+  '/multipart/complete',
+  authMiddleware,
+  async (req: AuthRequest, res: Response) => {
+    try {
+      const data = multipartCompleteSchema.parse(req.body);
+      const result = await completeMultipartUpload(
+        data.key,
+        data.uploadId,
+        data.parts as { partNumber: number; eTag: string }[]
+      );
+      res.status(200).json(result);
+    } catch (error: any) {
+      if (error.name === 'ZodError') {
+        res.status(400).json({ error: 'Validation failed', details: error.errors });
+      } else {
+        res.status(500).json({ error: error.message });
+      }
+    }
+  }
+);
+
+/**
+ * POST /api/v1/uploads/multipart/abort
+ * Abort an incomplete multipart upload so orphaned chunks are removed.
+ */
+router.post(
+  '/multipart/abort',
+  authMiddleware,
+  async (req: AuthRequest, res: Response) => {
+    try {
+      const data = multipartAbortSchema.parse(req.body);
+      await abortMultipartUpload(data.key, data.uploadId);
+      res.status(200).json({ aborted: true });
     } catch (error: any) {
       if (error.name === 'ZodError') {
         res.status(400).json({ error: 'Validation failed', details: error.errors });

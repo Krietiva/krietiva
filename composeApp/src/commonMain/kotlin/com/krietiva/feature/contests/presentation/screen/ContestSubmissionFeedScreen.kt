@@ -40,7 +40,7 @@ import com.krietiva.feature.comments.domain.model.ContentType
 import com.krietiva.feature.comments.presentation.screen.CommentsScreen
 import com.krietiva.feature.contests.domain.model.ContestSubmission
 import com.krietiva.feature.contests.presentation.viewmodel.ContestSubmissionFeedViewModel
-import com.krietiva.feature.profile.presentation.screen.ProfileScreen
+import com.krietiva.feature.profile.presentation.screen.UserProfileScreen
 import org.koin.compose.koinInject
 import org.koin.core.parameter.parametersOf
 import kotlin.math.abs
@@ -107,7 +107,7 @@ class ContestSubmissionFeedScreen : Screen {
                             SubmissionItem(
                                 submission = submission,
                                 isActive = page == pagerState.currentPage,
-                                onProfileClick = { navigator.push(ProfileScreen(submission.user.id)) },
+                                onProfileClick = { navigator.push(UserProfileScreen(submission.user.id)) },
                                 onUpvote = { viewModel.upvoteSubmission(submission.id) },
                                 onDownvote = { viewModel.downvoteSubmission(submission.id) },
                                 onComment = { 

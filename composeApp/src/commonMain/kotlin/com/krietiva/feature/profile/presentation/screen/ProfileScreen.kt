@@ -58,18 +58,37 @@ import androidx.compose.ui.graphics.Brush
 
 
 class ProfileScreen(val userId: String? = null) : Screen {
-    
+
+    override val key: cafe.adriel.voyager.core.screen.ScreenKey
+        get() = "ProfileScreen_${userId ?: "me"}"
+
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     override fun Content() {
+        val profileViewModel = koinScreenModel<ProfileViewModel> { parametersOf(userId) }
+        val bioLinksViewModel = koinScreenModel<BioLinksViewModel>()
+        ProfileScreenContent(
+            userId = userId,
+            profileViewModel = profileViewModel,
+            bioLinksViewModel = bioLinksViewModel
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun ProfileScreenContent(
+    userId: String?,
+    profileViewModel: ProfileViewModel,
+    bioLinksViewModel: BioLinksViewModel,
+    applyBottomNavPadding: Boolean = false
+) {
         val navigator = LocalNavigator.currentOrThrow
         // Find root navigator by traversing up the hierarchy
         var rootNavigator = navigator
         while (rootNavigator.parent != null) {
             rootNavigator = rootNavigator.parent!!
         }
-        val profileViewModel = koinScreenModel<ProfileViewModel> { parametersOf(userId) }
-        val bioLinksViewModel = koinScreenModel<BioLinksViewModel>()
         val chatRepository = koinInject<com.krietiva.feature.chat.domain.repository.ChatRepository>()
         val shortsRepository = koinInject<com.krietiva.feature.shorts.domain.repository.ShortsRepository>()
         val scope = rememberCoroutineScope()
@@ -92,11 +111,9 @@ class ProfileScreen(val userId: String? = null) : Screen {
         val isLoading = profileState.isLoading
         val error = profileState.error
 
-        // Ensure profile loads whenever screen is entered or if state has no profile
-        LaunchedEffect(userId, profile == null) {
-            if (profile == null) {
-                profileViewModel.refreshProfile()
-            }
+        // Always refresh real-time profile data from backend when screen is entered
+        LaunchedEffect(userId) {
+            profileViewModel.refreshProfile()
         }
 
         // Load shorts uploaded by this profile user
@@ -1046,7 +1063,6 @@ class ProfileScreen(val userId: String? = null) : Screen {
             )
         }
     }
-}
 
 @Composable
 private fun FullScreenImageViewer(imageUrl: String, onDismiss: () -> Unit) {

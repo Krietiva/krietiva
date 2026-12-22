@@ -1,4 +1,13 @@
-import { S3Client, PutObjectCommand, DeleteObjectCommand, DeleteObjectsCommand } from '@aws-sdk/client-s3';
+import {
+  S3Client,
+  PutObjectCommand,
+  DeleteObjectCommand,
+  DeleteObjectsCommand,
+  CreateMultipartUploadCommand,
+  UploadPartCommand,
+  CompleteMultipartUploadCommand,
+  AbortMultipartUploadCommand,
+} from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import crypto from 'crypto';
 import { env } from '../config/env.js';
@@ -151,5 +160,119 @@ export async function deleteR2Objects(keys: string[]): Promise<number> {
     console.error(`[R2] Batch deletion failed:`, error.message);
     return 0;
   }
+}
+
+export interface MultipartPartUrl {
+  partNumber: number;
+  uploadUrl: string;
+}
+
+export interface MultipartInitResult {
+  uploadId: string;
+  key: string;
+  publicUrl: string;
+  parts: MultipartPartUrl[];
+  expiresInSeconds: number;
+}
+
+/**
+ * Initialize a Cloudflare R2 multipart upload and generate presigned URLs for every part.
+ */
+export async function createMultipartUploadWithUrls(
+  fileType: string,
+  folder = 'shorts/media/video',
+  totalParts: number,
+  bucketName?: string
+): Promise<MultipartInitResult> {
+  const extension = getExtensionFromMime(fileType);
+  const cleanFolder = folder.replace(/^\/+|\/+$/g, '');
+  const key = `${cleanFolder}/${crypto.randomUUID()}.${extension}`;
+  const targetBucket = bucketName || env.R2_BUCKET_NAME;
+
+  const initRes = await r2.send(
+    new CreateMultipartUploadCommand({
+      Bucket: targetBucket,
+      Key: key,
+      ContentType: fileType,
+      CacheControl: 'public, max-age=31536000, immutable',
+    })
+  );
+
+  const uploadId = initRes.UploadId;
+  if (!uploadId) {
+    throw new Error('Failed to initialize multipart upload in R2');
+  }
+
+  const expiresInSeconds = 3600; // 1 hour for large multi-chunk uploads
+  const partNumbers = Array.from({ length: totalParts }, (_, i) => i + 1);
+  const parts: MultipartPartUrl[] = await Promise.all(
+    partNumbers.map(async (partNumber) => {
+      const cmd = new UploadPartCommand({
+        Bucket: targetBucket,
+        Key: key,
+        UploadId: uploadId,
+        PartNumber: partNumber,
+      });
+      const uploadUrl = await getSignedUrl(r2, cmd, { expiresIn: expiresInSeconds });
+      return { partNumber, uploadUrl };
+    })
+  );
+
+  const baseUrl = env.R2_PUBLIC_BASE_URL.replace(/\/+$/, '');
+  return {
+    uploadId,
+    key,
+    publicUrl: `${baseUrl}/${key}`,
+    parts,
+    expiresInSeconds,
+  };
+}
+
+/**
+ * Complete a Cloudflare R2 multipart upload after all chunks have been uploaded.
+ */
+export async function completeMultipartUpload(
+  key: string,
+  uploadId: string,
+  parts: { partNumber: number; eTag: string }[],
+  bucketName?: string
+): Promise<{ publicUrl: string; key: string }> {
+  const targetBucket = bucketName || env.R2_BUCKET_NAME;
+  const sortedParts = [...parts]
+    .sort((a, b) => a.partNumber - b.partNumber)
+    .map((p) => ({
+      PartNumber: p.partNumber,
+      ETag: p.eTag.replace(/^"|"$/g, ''),
+    }));
+
+  await r2.send(
+    new CompleteMultipartUploadCommand({
+      Bucket: targetBucket,
+      Key: key,
+      UploadId: uploadId,
+      MultipartUpload: { Parts: sortedParts },
+    })
+  );
+
+  const baseUrl = env.R2_PUBLIC_BASE_URL.replace(/\/+$/, '');
+  return { publicUrl: `${baseUrl}/${key}`, key };
+}
+
+/**
+ * Abort a failed Cloudflare R2 multipart upload so partial chunks do not linger.
+ */
+export async function abortMultipartUpload(
+  key: string,
+  uploadId: string,
+  bucketName?: string
+): Promise<void> {
+  const targetBucket = bucketName || env.R2_BUCKET_NAME;
+  await r2.send(
+    new AbortMultipartUploadCommand({
+      Bucket: targetBucket,
+      Key: key,
+      UploadId: uploadId,
+    })
+  );
 }
 

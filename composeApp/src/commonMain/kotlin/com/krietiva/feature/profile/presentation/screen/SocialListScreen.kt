@@ -40,6 +40,9 @@ class SocialListScreen(
     private val userId: String,
     private val title: String // "Admirers", "Admiring", "Lovers"
 ) : Screen {
+    override val key: cafe.adriel.voyager.core.screen.ScreenKey
+        get() = "SocialListScreen_${userId}_$title"
+
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     override fun Content() {
@@ -49,7 +52,9 @@ class SocialListScreen(
             "Lovers" -> SocialListType.LOVERS
             else -> SocialListType.ADMIRERS
         }
-        val viewModel = koinScreenModel<SocialListViewModel>(parameters = { parametersOf(userId, listType) })
+        val viewModel = koinScreenModel<SocialListViewModel>(
+            parameters = { parametersOf(userId, listType) }
+        )
         val state by viewModel.state.collectAsState()
 
         Scaffold(

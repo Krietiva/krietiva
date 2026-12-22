@@ -24,7 +24,7 @@ class InfluencerSearchScreenNav : Screen {
         InfluencerSearchScreen(
             onInfluencerClick = { userId ->
                 // Navigate to influencer profile
-                navigator.push(com.krietiva.feature.profile.presentation.screen.ProfileScreen(userId))
+                navigator.push(com.krietiva.feature.profile.presentation.screen.UserProfileScreen(userId))
             }
         )
     }

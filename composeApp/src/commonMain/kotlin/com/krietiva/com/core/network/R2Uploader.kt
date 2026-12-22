@@ -41,6 +41,49 @@ data class PresignResponseDto(
 )
 
 @Serializable
+data class MultipartInitRequestDto(
+    val fileType: String,
+    val folder: String,
+    val fileSizeBytes: Long,
+    val partSizeBytes: Long
+)
+
+@Serializable
+data class MultipartPartUrlDto(
+    val partNumber: Int,
+    val uploadUrl: String
+)
+
+@Serializable
+data class MultipartInitResponseDto(
+    val uploadId: String,
+    val key: String,
+    val publicUrl: String,
+    val parts: List<MultipartPartUrlDto>,
+    val partSizeBytes: Long,
+    val expiresInSeconds: Int = 3600
+)
+
+@Serializable
+data class MultipartCompletedPartDto(
+    val partNumber: Int,
+    val eTag: String
+)
+
+@Serializable
+data class MultipartCompleteRequestDto(
+    val key: String,
+    val uploadId: String,
+    val parts: List<MultipartCompletedPartDto>
+)
+
+@Serializable
+data class MultipartAbortRequestDto(
+    val key: String,
+    val uploadId: String
+)
+
+@Serializable
 data class DualUploadResult(
     val videoUrl: String,
     val thumbnailUrl: String
@@ -177,7 +220,17 @@ class R2Uploader(private val authenticatedClient: HttpClient) {
 
             val mimeType = if (isVideo) "video/mp4" else "image/jpeg"
 
-            // Request presigned URL from backend
+            // Large videos use true S3/R2 multipart upload (streams one 8 MB chunk at a time — no OOM)
+            if (isVideo && totalBytes > CHUNK_SIZE) {
+                return@safeApiCall uploadVideoMultipart(
+                    folder = folder,
+                    filePath = filePath,
+                    totalBytes = totalBytes,
+                    mimeType = mimeType
+                )
+            }
+
+            // Small files use single presigned PUT
             val presignRequest = PresignRequestDto(
                 fileType = mimeType,
                 folder = folder,
@@ -196,19 +249,8 @@ class R2Uploader(private val authenticatedClient: HttpClient) {
             }
 
             val presignDto: PresignResponseDto = presignResponse.body()
-
-            // Stream file in chunks to avoid OOM on large videos
-            val uploadSuccess = if (isVideo && totalBytes > CHUNK_SIZE) {
-                uploadVideoChunked(
-                    presignedUrl = presignDto.uploadUrl,
-                    filePath = filePath,
-                    totalBytes = totalBytes,
-                    mimeType = mimeType
-                )
-            } else {
-                val fileBytes = FileStreamer.readChunk(filePath, 0L, totalBytes.toInt())
-                uploadVideoToR2(plainStorageClient, presignDto.uploadUrl, fileBytes, mimeType)
-            }
+            val fileBytes = FileStreamer.readChunk(filePath, 0L, totalBytes.toInt())
+            val uploadSuccess = uploadVideoToR2(plainStorageClient, presignDto.uploadUrl, fileBytes, mimeType)
 
             if (!uploadSuccess) {
                 throw Exception("Failed to upload to R2. Check network connection and try again.")
@@ -219,35 +261,88 @@ class R2Uploader(private val authenticatedClient: HttpClient) {
     }
 
     /**
-     * Stream a large video to R2 in CHUNK_SIZE pieces.
-     * Reads one chunk at a time so memory usage stays bounded regardless of file size.
+     * True S3/R2 multipart upload: streams one CHUNK_SIZE (8 MB) slice at a time
+     * directly to Cloudflare R2 so peak memory stays ~8-16 MB even on 250-500 MB videos.
      */
-    private suspend fun uploadVideoChunked(
-        presignedUrl: String,
+    private suspend fun uploadVideoMultipart(
+        folder: String,
         filePath: String,
         totalBytes: Long,
         mimeType: String
-    ): Boolean {
-        // R2 presigned PUT accepts the full body in one request but we stream it
-        // by building the ByteArray progressively in chunks to avoid a single huge allocation.
-        // For true multipart we would need server-side support; presigned PUT requires full body.
-        // Strategy: read CHUNK_SIZE at a time into a growing buffer, then PUT once assembled.
-        // This keeps peak memory at ~2x CHUNK_SIZE rather than the full file size.
-        return try {
-            val buffer = java.io.ByteArrayOutputStream(totalBytes.toInt().coerceAtMost(MAX_VIDEO_BYTES.toInt()))
+    ): String {
+        val partSize = CHUNK_SIZE.toLong()
+        val initResponse = authenticatedClient.post(ApiConstants.UPLOADS_MULTIPART_INIT) {
+            contentType(ContentType.Application.Json)
+            setBody(
+                MultipartInitRequestDto(
+                    fileType = mimeType,
+                    folder = folder,
+                    fileSizeBytes = totalBytes,
+                    partSizeBytes = partSize
+                )
+            )
+        }
+
+        if (!initResponse.status.isSuccess()) {
+            val errorBody = initResponse.bodyAsText()
+            throw Exception("Failed to initialize multipart upload (HTTP ${initResponse.status.value}): $errorBody")
+        }
+
+        val initDto: MultipartInitResponseDto = initResponse.body()
+        val completedParts = mutableListOf<MultipartCompletedPartDto>()
+
+        try {
             var offset = 0L
-            while (offset < totalBytes) {
+            for (part in initDto.parts) {
                 val remaining = totalBytes - offset
-                val chunkLen = remaining.coerceAtMost(CHUNK_SIZE.toLong()).toInt()
+                if (remaining <= 0L) break
+                val chunkLen = remaining.coerceAtMost(partSize).toInt()
                 val chunk = FileStreamer.readChunk(filePath, offset, chunkLen)
-                buffer.write(chunk)
+
+                val partResponse = plainStorageClient.put(part.uploadUrl) {
+                    header(HttpHeaders.ContentType, mimeType)
+                    setBody(chunk)
+                }
+
+                if (!partResponse.status.isSuccess()) {
+                    throw Exception("Failed to upload chunk ${part.partNumber}/${initDto.parts.size} (HTTP ${partResponse.status.value})")
+                }
+
+                val eTag = partResponse.headers[HttpHeaders.ETag]?.replace("\"", "")
+                    ?: throw Exception("Missing ETag for uploaded chunk ${part.partNumber}")
+
+                completedParts.add(MultipartCompletedPartDto(partNumber = part.partNumber, eTag = eTag))
                 offset += chunkLen
-                println("R2Uploader: Buffered ${offset}/${totalBytes} bytes (${(offset * 100 / totalBytes)}%)")
+                println("R2Uploader: Uploaded chunk ${part.partNumber}/${initDto.parts.size} (${offset * 100 / totalBytes}%)")
             }
-            uploadVideoToR2(plainStorageClient, presignedUrl, buffer.toByteArray(), mimeType)
+
+            val completeResponse = authenticatedClient.post(ApiConstants.UPLOADS_MULTIPART_COMPLETE) {
+                contentType(ContentType.Application.Json)
+                setBody(
+                    MultipartCompleteRequestDto(
+                        key = initDto.key,
+                        uploadId = initDto.uploadId,
+                        parts = completedParts
+                    )
+                )
+            }
+
+            if (!completeResponse.status.isSuccess()) {
+                val errorBody = completeResponse.bodyAsText()
+                throw Exception("Failed to finalize multipart upload (HTTP ${completeResponse.status.value}): $errorBody")
+            }
+
+            return initDto.publicUrl
         } catch (e: Exception) {
-            println("R2Uploader: Chunked upload error: ${e.message}")
-            false
+            try {
+                authenticatedClient.post(ApiConstants.UPLOADS_MULTIPART_ABORT) {
+                    contentType(ContentType.Application.Json)
+                    setBody(MultipartAbortRequestDto(key = initDto.key, uploadId = initDto.uploadId))
+                }
+            } catch (_: Exception) {
+                // Best-effort abort cleanup
+            }
+            throw e
         }
     }
 

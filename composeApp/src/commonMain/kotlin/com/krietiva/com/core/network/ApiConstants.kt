@@ -80,6 +80,9 @@ object ApiConstants {
 
     // Cloudflare R2 Uploads & Entries
     const val UPLOADS_PRESIGN = "$API_VERSION/uploads/presign"
+    const val UPLOADS_MULTIPART_INIT = "$API_VERSION/uploads/multipart/init"
+    const val UPLOADS_MULTIPART_COMPLETE = "$API_VERSION/uploads/multipart/complete"
+    const val UPLOADS_MULTIPART_ABORT = "$API_VERSION/uploads/multipart/abort"
     const val ENTRIES = "$API_VERSION/entries"
 
     // Storage folder paths (Cloudflare R2) - Hierarchical: {module}/media/{type}

@@ -67,39 +67,8 @@ class ChatRepositoryImpl(
         replyToId: String?,
         forwardedFromId: String?
     ): NetworkResult<ChatMessage> {
-        return when (val result = safeApiCall {
+        return safeApiCall {
             api.sendMessage(chatId, payload, mediaUrl, mediaType, replyToId, forwardedFromId).message.toDomain()
-        }) {
-            is NetworkResult.Success -> result
-            is NetworkResult.Error -> {
-                // Queue message for later if offline
-                offlineQueue.queueAction(
-                    actionType = ActionType.SEND_MESSAGE,
-                    entityType = EntityType.CONVERSATION,
-                    entityId = chatId,
-                    payload = mapOf(
-                        "payload" to payload,
-                        "mediaUrl" to (mediaUrl ?: ""),
-                        "mediaType" to (mediaType ?: "")
-                    )
-                )
-                // Return optimistic result
-                NetworkResult.Success(ChatMessage(
-                    id = "temp_${com.krietiva.com.core.util.currentTimeMillis()}",
-                    chatId = chatId,
-                    senderId = "",
-                    sender = null,
-                    payload = payload,
-                    mediaUrl = mediaUrl,
-                    mediaType = mediaType,
-                    isSystemEvent = false,
-                    status = "PENDING",
-                    replyTo = null,
-                    forwardedFrom = null,
-                    createdAt = Instant.fromEpochMilliseconds(com.krietiva.com.core.util.currentTimeMillis())
-                ))
-            }
-            is NetworkResult.Loading -> result
         }
     }
 

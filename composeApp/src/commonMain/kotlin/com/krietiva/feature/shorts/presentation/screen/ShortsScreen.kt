@@ -57,7 +57,7 @@ import com.krietiva.feature.wallet.presentation.viewmodel.WalletState
 import com.krietiva.feature.wallet.domain.repository.WalletRepository
 import com.krietiva.feature.sponsored.presentation.SponsoredBadge
 import com.krietiva.feature.profile.domain.repository.ProfileRepository
-import com.krietiva.feature.profile.presentation.screen.ProfileScreen
+import com.krietiva.feature.profile.presentation.screen.UserProfileScreen
 import com.krietiva.com.core.network.NetworkResult
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
@@ -171,7 +171,7 @@ class ShortsScreen(private val feedType: ShortsFeedType = ShortsFeedType.DISCOVE
                             isSponsored = isSponsored,
                             isOwnContent = currentUserId == short.creator.id,
                             isAdmired = admiredCreatorIds.contains(short.creator.id),
-                            onProfileClick = { navigator.push(ProfileScreen(short.creator.id)) },
+                            onProfileClick = { navigator.push(UserProfileScreen(short.creator.id)) },
                             onAdmire = {
                                 scope.launch {
                                     when (val result = profileRepository.admire(short.creator.id)) {

@@ -20,53 +20,17 @@ class ShopRepositoryImpl(
     override suspend fun listProducts(
         category: String?, query: String?, sellerId: String?, cursor: String?
     ): NetworkResult<ProductListResult> {
-        // Load from cache first
-        val cachedProducts = localDataSource.getCachedProducts()
-        
-        return when (val result = safeApiCall {
+        return safeApiCall {
             val dto = api.listProducts(category, query, sellerId, cursor)
             ProductListResult(
                 items = dto.items.map { it.toDomain() },
                 nextCursor = dto.nextCursor
             )
-        }) {
-            is NetworkResult.Success -> {
-                // Cache fresh data
-                localDataSource.cacheProducts(result.data.items)
-                result
-            }
-            is NetworkResult.Error -> {
-                // Return cached data if available
-                if (cachedProducts.isNotEmpty()) {
-                    NetworkResult.Success(ProductListResult(cachedProducts, null))
-                } else {
-                    result
-                }
-            }
-            is NetworkResult.Loading -> result
         }
     }
 
     override suspend fun getProduct(productId: String): NetworkResult<Product> {
-        // Load from cache first
-        val cachedProduct = localDataSource.getCachedProductById(productId)
-        
-        return when (val result = safeApiCall { api.getProduct(productId).toDomain() }) {
-            is NetworkResult.Success -> {
-                // Cache fresh data
-                localDataSource.cacheProducts(listOf(result.data))
-                result
-            }
-            is NetworkResult.Error -> {
-                // Return cached data if available
-                if (cachedProduct != null) {
-                    NetworkResult.Success(cachedProduct)
-                } else {
-                    result
-                }
-            }
-            is NetworkResult.Loading -> result
-        }
+        return safeApiCall { api.getProduct(productId).toDomain() }
     }
 
     override suspend fun getMyProducts(): NetworkResult<List<Product>> =

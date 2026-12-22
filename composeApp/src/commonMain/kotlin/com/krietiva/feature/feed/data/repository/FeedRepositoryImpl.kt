@@ -49,37 +49,11 @@ class FeedRepositoryImpl(
     }
 
     override suspend fun toggleLike(postId: String): NetworkResult<Boolean> {
-        return when (val result = safeApiCall { api.toggleLike(postId).liked }) {
-            is NetworkResult.Success -> result
-            is NetworkResult.Error -> {
-                // Queue for later if offline
-                offlineQueue.queueAction(
-                    actionType = ActionType.LIKE,
-                    entityType = EntityType.POST,
-                    entityId = postId,
-                    payload = emptyMap()
-                )
-                NetworkResult.Success(true)
-            }
-            is NetworkResult.Loading -> result
-        }
+        return safeApiCall { api.toggleLike(postId).liked }
     }
 
     override suspend fun addComment(postId: String, text: String): NetworkResult<Unit> {
-        return when (val result = safeApiCall { api.addComment(postId, text); Unit }) {
-            is NetworkResult.Success -> result
-            is NetworkResult.Error -> {
-                // Queue for later if offline
-                offlineQueue.queueAction(
-                    actionType = ActionType.COMMENT,
-                    entityType = EntityType.POST,
-                    entityId = postId,
-                    payload = mapOf("text" to text)
-                )
-                NetworkResult.Success(Unit)
-            }
-            is NetworkResult.Loading -> result
-        }
+        return safeApiCall { api.addComment(postId, text); Unit }
     }
 
     override suspend fun createPost(
@@ -94,19 +68,11 @@ class FeedRepositoryImpl(
         }
     }
 
-    // Recommendation system methods
+    // Recommendation system methods — always real-time from backend (no stale local cache)
     override suspend fun getDiscoverFeed(limit: Int, cursor: String?): NetworkResult<DiscoverFeedResult> {
-        // Check client-side cache
-        val cacheKey = "discover_${limit}_${cursor ?: "initial"}"
-        val cached = feedCache[cacheKey]
-        
-        if (cached != null && currentTimeMillis() - cached.second < CACHE_DURATION) {
-            return NetworkResult.Success(cached.first)
-        }
-        
         return safeApiCall {
             val response = api.getDiscoverFeed(limit, cursor)
-            val result = DiscoverFeedResult(
+            DiscoverFeedResult(
                 content = response.content.map { it.toContentItem() },
                 nextCursor = response.nextCursor,
                 composition = FeedComposition(
@@ -116,24 +82,13 @@ class FeedRepositoryImpl(
                     discovery = response.composition.discovery
                 )
             )
-            // Cache the result
-            feedCache[cacheKey] = result to currentTimeMillis()
-            result
         }
     }
 
     override suspend fun getAdmiringFeed(limit: Int, cursor: String?): NetworkResult<DiscoverFeedResult> {
-        // Check client-side cache
-        val cacheKey = "admiring_${limit}_${cursor ?: "initial"}"
-        val cached = feedCache[cacheKey]
-        
-        if (cached != null && currentTimeMillis() - cached.second < CACHE_DURATION) {
-            return NetworkResult.Success(cached.first)
-        }
-        
         return safeApiCall {
             val response = api.getAdmiringFeed(limit, cursor)
-            val result = DiscoverFeedResult(
+            DiscoverFeedResult(
                 content = response.content.map { it.toContentItem() },
                 nextCursor = response.nextCursor,
                 composition = FeedComposition(
@@ -143,9 +98,6 @@ class FeedRepositoryImpl(
                     discovery = 0
                 )
             )
-            // Cache the result
-            feedCache[cacheKey] = result to currentTimeMillis()
-            result
         }
     }
 
@@ -164,12 +116,6 @@ class FeedRepositoryImpl(
                 watchDuration = watchDuration,
                 totalDuration = totalDuration
             )
-            
-            // Invalidate cache on interaction to get fresh recommendations
-            if (signalType in listOf("LIKE", "UNLIKE", "SHARE", "COMMENT")) {
-                feedCache.clear()
-            }
-            
             Unit
         }
     }

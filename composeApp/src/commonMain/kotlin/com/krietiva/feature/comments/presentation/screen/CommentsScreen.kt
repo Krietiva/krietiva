@@ -42,7 +42,7 @@ import com.krietiva.feature.comments.domain.model.Comment
 import com.krietiva.feature.comments.domain.model.CommentSortType
 import com.krietiva.feature.comments.domain.model.ContentType
 import com.krietiva.feature.comments.presentation.viewmodel.CommentsViewModel
-import com.krietiva.feature.profile.presentation.screen.ProfileScreen
+import com.krietiva.feature.profile.presentation.screen.UserProfileScreen
 import kotlinx.coroutines.launch
 import org.koin.core.parameter.parametersOf
 
@@ -182,7 +182,7 @@ data class CommentsScreen(
                                 onPin = { viewModel.togglePin(it) },
                                 onReport = { showReportDialog = it },
                                 onToggleExpand = { viewModel.toggleCommentExpanded(it.id) },
-                                onProfileClick = { navigator.push(ProfileScreen(it.author.id)) },
+                                onProfileClick = { navigator.push(UserProfileScreen(it.author.id)) },
                                 expandedComments = state.expandedComments,
                                 depth = 0
                             )

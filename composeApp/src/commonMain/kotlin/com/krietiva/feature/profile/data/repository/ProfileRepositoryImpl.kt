@@ -23,14 +23,15 @@ class ProfileRepositoryImpl(
     override suspend fun getMyProfile(): NetworkResult<UserProfile> {
         return when (val result = safeApiCall { api.getMyProfile() }) {
             is NetworkResult.Success -> {
-                val profile = result.data.toDomain()
-                // Cache for offline resilience only — never serve stale cache as primary
-                localDataSource.cacheProfile(profile)
+                val dto = result.data
+                if (dto.id.isNullOrBlank() || dto.username.isNullOrBlank()) {
+                    return NetworkResult.Error(code = null, message = "Invalid profile data received from server. Please try again.")
+                }
+                val profile = dto.toDomain()
                 _profileUpdates.tryEmit(profile)
-                com.krietiva.feature.profile.presentation.viewmodel.ProfileViewModel.updateStaticCache(profile)
                 NetworkResult.Success(profile)
             }
-            is NetworkResult.Error -> result  // Always propagate error — no stale cache fallback
+            is NetworkResult.Error -> result
             is NetworkResult.Loading -> result
         }
     }
@@ -38,11 +39,13 @@ class ProfileRepositoryImpl(
     override suspend fun getProfile(userId: String): NetworkResult<UserProfile> {
         return when (val result = safeApiCall { api.getProfile(userId) }) {
             is NetworkResult.Success -> {
-                val profile = result.data.toDomain()
-                localDataSource.cacheProfile(profile)
-                NetworkResult.Success(profile)
+                val dto = result.data
+                if (dto.id.isNullOrBlank() || dto.username.isNullOrBlank()) {
+                    return NetworkResult.Error(code = null, message = "Invalid profile data received from server.")
+                }
+                NetworkResult.Success(dto.toDomain())
             }
-            is NetworkResult.Error -> result  // Always propagate error — no stale cache fallback
+            is NetworkResult.Error -> result
             is NetworkResult.Loading -> result
         }
     }
@@ -55,7 +58,6 @@ class ProfileRepositoryImpl(
         val updated = api.updateProfile(
             UpdateProfileRequestDto(firstName, lastName, username, bio, avatarUrl, coverPhotoUrl, selectedNiches, customNiches)
         ).toDomain()
-        localDataSource.cacheProfile(updated)
         _profileUpdates.tryEmit(updated)
         updated
     }
@@ -137,10 +139,11 @@ class ProfileRepositoryImpl(
             Pair(rawFirstName, rawLastName)
         }
 
-        val finalUsername = username?.takeIf { it.isNotBlank() } ?: "user"
+        val finalUsername = username?.trim().orEmpty()
+        val finalId = id?.trim().orEmpty()
 
         return UserProfile(
-            id = id ?: "",
+            id = finalId,
             username = finalUsername,
             firstName = derivedFirstName,
             lastName = derivedLastName,

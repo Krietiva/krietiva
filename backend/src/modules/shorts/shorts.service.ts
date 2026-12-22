@@ -67,21 +67,23 @@ export class ShortsService {
           whereClause.id = 'impossible-id-no-admiring';
         }
       } else if (type === 'discover') {
-        // Exclude creators YOU are admiring (they belong in Admiring or Lovers tabs)
-        // BUT KEEP user's own shorts (user_id = userId) in Discover feed!
+        // Exclude creators YOU are admiring or loving (they belong in Admiring or Lovers tabs)
+        // BUT ALWAYS KEEP user's own shorts (user_id = userId) AND other non-admired creators!
         const admiringList = await prisma.admires.findMany({
           where: { admirer_id: userId },
           select: { admired_id: true }
         });
-        const admiringIds = admiringList.map((a: { admired_id: string }) => a.admired_id);
+        const admiringIds = admiringList
+          .map((a: { admired_id: string }) => a.admired_id)
+          .filter((id: string) => id !== userId);
 
         if (admiringIds.length > 0) {
           whereClause.user_id = { notIn: admiringIds };
         }
-        
+
+        // Order by most recent so newly uploaded shorts (including the user's own)
+        // and recent shorts from discoverable creators appear at the top.
         orderByClause = [
-          { likes_count: 'desc' },
-          { views: 'desc' },
           { created_at: 'desc' }
         ];
       }
@@ -91,8 +93,6 @@ export class ShortsService {
         whereClause.id = 'impossible-id-unauthenticated';
       } else {
         orderByClause = [
-          { likes_count: 'desc' },
-          { views: 'desc' },
           { created_at: 'desc' }
         ];
       }

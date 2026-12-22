@@ -59,7 +59,7 @@ class ProfileViewModel(
     private fun observeProfileUpdates() {
         screenModelScope.launch {
             repository.profileUpdates.collectLatest { updatedProfile ->
-                if (isOwnProfile) {
+                if (isOwnProfile && updatedProfile.id.isNotBlank() && updatedProfile.username.isNotBlank()) {
                     _state.value = _state.value.copy(profile = updatedProfile)
                 }
             }

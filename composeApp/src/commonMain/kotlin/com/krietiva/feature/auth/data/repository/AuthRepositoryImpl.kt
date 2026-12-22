@@ -192,13 +192,8 @@ class AuthRepositoryImpl(
             createdAt = user.createdAt ?: ""
         )
         
-        try {
-            profileLocalDataSource.cacheProfile(initialProfile)
-            com.krietiva.feature.profile.presentation.viewmodel.ProfileViewModel.updateStaticCache(initialProfile)
-            println("✅ Cached initial profile for user: ${user.username}")
-        } catch (e: Exception) {
-            println("⚠️ Failed to cache initial profile: ${e.message}")
-        }
+        // Always fetch real-time profile data from backend rather than caching a stub profile locally
+        com.krietiva.feature.profile.presentation.viewmodel.ProfileViewModel.clearStaticCache()
     }
 
     override suspend fun logout(): NetworkResult<Unit> {

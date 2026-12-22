@@ -267,7 +267,7 @@ class ExploreScreen : Screen {
                                 creator = creator,
                                 onClick = {
                                     // Navigate to creator's profile
-                                    navigator.push(ProfileScreen(creator.id))
+                                    navigator.push(UserProfileScreen(creator.id))
                                 },
                                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
                             )
