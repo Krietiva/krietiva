@@ -94,7 +94,7 @@ class CreateShortScreen : Screen {
 
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    "Maximum file size: 500 MB (large videos upload in 8 MB chunks)",
+                    "Maximum file size: 500 MB (videos are compressed and uploaded in 8 MB chunks)",
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )

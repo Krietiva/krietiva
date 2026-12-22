@@ -25,6 +25,7 @@ actual fun platformModule(): Module = module {
     single<SecureKeyStorage> { IosSecureKeyStorage() }
     single { DeviceSecurityChecker() }
     single { MediaCacheManager() }
+    single { com.krietiva.com.core.upload.VideoCompressor() }
 }
 
 actual fun getShareManager(): com.krietiva.com.core.util.ShareManager {

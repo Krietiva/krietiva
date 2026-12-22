@@ -31,6 +31,7 @@ class UploadWorker(
 ) : CoroutineWorker(appContext, params) {
 
     private val r2MediaUploader: R2MediaUploader = org.koin.core.context.GlobalContext.get().get()
+    private val videoCompressor: VideoCompressor = org.koin.core.context.GlobalContext.get().get()
     private val shortsRepository: ShortsRepository = org.koin.core.context.GlobalContext.get().get()
     private val feedRepository: FeedRepository = org.koin.core.context.GlobalContext.get().get()
     private val storyRepository: StoryRepository = org.koin.core.context.GlobalContext.get().get()
@@ -52,8 +53,33 @@ class UploadWorker(
         try {
             when (type) {
                 UploadType.SHORT -> {
-                    updateProgress(type, 10, "Preparing upload...")
-                    when (val result = r2MediaUploader.uploadMedia(ApiConstants.CloudinaryFolders.SHORTS_VIDEO, filePath, isVideo = true)) {
+                    updateProgress(type, 5, "Compressing video...")
+                    val compressed = videoCompressor.compress(filePath) { pct ->
+                        // Scale compression progress to 5%..40% of total foreground notification
+                        val scaled = 5 + (pct * 35 / 100)
+                        try {
+                            val notificationManager = appContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                            val notification = NotificationCompat.Builder(appContext, "upload_channel_01")
+                                .setContentTitle("Uploading short")
+                                .setContentText("Compressing video... $pct%")
+                                .setSmallIcon(android.R.drawable.ic_menu_upload)
+                                .setProgress(100, scaled, false)
+                                .setOngoing(true)
+                                .build()
+                            notificationManager.notify(1001, notification)
+                        } catch (_: Exception) {
+                        }
+                    }
+                    val uploadPath = compressed.filePath
+                    val uploadResult = try {
+                        updateProgress(type, 40, "Uploading video in chunks...")
+                        r2MediaUploader.uploadMedia(ApiConstants.CloudinaryFolders.SHORTS_VIDEO, uploadPath, isVideo = true)
+                    } finally {
+                        if (compressed.wasCompressed) {
+                            videoCompressor.deleteTempFile(uploadPath)
+                        }
+                    }
+                    when (val result = uploadResult) {
                         is NetworkResult.Success -> {
                             updateProgress(type, 70, "Creating short...")
                             val createResult = shortsRepository.createShort(

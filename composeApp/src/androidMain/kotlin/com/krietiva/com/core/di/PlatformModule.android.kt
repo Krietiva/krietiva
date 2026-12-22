@@ -40,6 +40,7 @@ actual fun platformModule(): Module = module {
     single<SecureKeyStorage> { AndroidSecureKeyStorage(androidContext()) }
     single { DeviceSecurityChecker(androidContext()) }
     single { MediaCacheManager(androidContext()) }
+    single { com.krietiva.com.core.upload.VideoCompressor(androidContext()) }
 }
 
 actual fun getShareManager(): com.krietiva.com.core.util.ShareManager {

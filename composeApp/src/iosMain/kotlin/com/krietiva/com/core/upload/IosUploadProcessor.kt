@@ -13,6 +13,7 @@ import kotlinx.coroutines.withContext
 object IosUploadProcessor : KoinComponent {
 
     private val r2MediaUploader: R2MediaUploader by inject()
+    private val videoCompressor: VideoCompressor by inject()
     private val shortsRepository: ShortsRepository by inject()
     private val feedRepository: FeedRepository by inject()
 
@@ -28,7 +29,18 @@ object IosUploadProcessor : KoinComponent {
         try {
             when (type) {
                 UploadType.SHORT -> {
-                    when (val result = r2MediaUploader.uploadMedia(ApiConstants.CloudinaryFolders.SHORTS_VIDEO, filePath, isVideo = true)) {
+                    val compressed = videoCompressor.compress(filePath) { pct ->
+                        println("IosUploadProcessor: Compressing video... $pct%")
+                    }
+                    val uploadPath = compressed.filePath
+                    val uploadResult = try {
+                        r2MediaUploader.uploadMedia(ApiConstants.CloudinaryFolders.SHORTS_VIDEO, uploadPath, isVideo = true)
+                    } finally {
+                        if (compressed.wasCompressed) {
+                            videoCompressor.deleteTempFile(uploadPath)
+                        }
+                    }
+                    when (val result = uploadResult) {
                         is NetworkResult.Success -> {
                             val createResult = shortsRepository.createShort(
                                 videoUrl = result.data,
