@@ -123,15 +123,20 @@ export class WalletController {
       const currency = data.currency || 'USD';
       
       const rate = await ExchangeService.getRate(currency);
+      const krToFiatRate = await ExchangeService.getKrToFiatRate(currency);
       const buyRate = await ExchangeService.getTransactionRate(currency, 'buy');
       const sellRate = await ExchangeService.getTransactionRate(currency, 'sell');
+      const flatFeeFiat = await ExchangeService.getTopupFlatFeeInLocal(currency);
 
       res.status(200).json({
         currency,
         baseRate: rate,
+        krToFiatRate,
         buyRate,
         sellRate,
-        margin: '4.5%'
+        flatFeeFiat,
+        margin: '4.5%',
+        peg: '1 Kr = 1 KES'
       });
     } catch (error: any) {
       if (error.name === 'ZodError') {

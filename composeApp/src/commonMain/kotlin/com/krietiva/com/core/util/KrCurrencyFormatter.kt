@@ -42,22 +42,20 @@ object KrCurrencyFormatter {
     }
 
     /**
-     * Converts fiat to Kr using exchange rate with platform margin.
-     * NEW TOKENOMICS: 1 Kr = 1 KES, 1 USD = 135 KES, therefore 1 Kr = 1/135 USD
-     * 
-     * rate = USD to local fiat (e.g., 135 for KES)
-     * To convert fiat to Kr: fiat / rate (since 1 Kr = 1 KES and rate is KES per USD)
-     * 
-     * Buy margin (topup): User gets LESS Kr (rate increased by 4.5%)
-     * Sell margin (withdraw): User gets LESS fiat (rate increased by 4.5%)
+     * Converts fiat to Kr using the Kr-to-fiat rate (1 Kr = 1 KES, so rate == 1.0 for KES).
+     *
+     * @param krToFiatRate Amount of local currency equal to 1 Kr (i.e. backend sellRate)
      */
-    fun fiatToKr(fiatAmount: Double, rate: Double, applyBuyMargin: Boolean = true): Double {
-        val effectiveRate = if (applyBuyMargin) rate * (1 + PLATFORM_MARGIN) else rate
+    fun fiatToKr(fiatAmount: Double, krToFiatRate: Double, applyBuyMargin: Boolean = true): Double {
+        val effectiveRate = if (applyBuyMargin) krToFiatRate * (1 + PLATFORM_MARGIN) else krToFiatRate
         return if (effectiveRate > 0) fiatAmount / effectiveRate else 0.0
     }
 
-    fun krToFiat(krAmount: Double, rate: Double, applySellMargin: Boolean = true): Double {
-        val effectiveRate = if (applySellMargin) rate * (1 - PLATFORM_MARGIN) else rate
+    /**
+     * Converts Kr to fiat using the Kr-to-fiat rate (1 Kr = 1 KES, so rate == 1.0 for KES).
+     */
+    fun krToFiat(krAmount: Double, krToFiatRate: Double, applySellMargin: Boolean = false): Double {
+        val effectiveRate = if (applySellMargin) krToFiatRate * (1 - PLATFORM_MARGIN) else krToFiatRate
         return krAmount * effectiveRate
     }
 

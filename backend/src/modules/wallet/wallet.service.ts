@@ -38,16 +38,19 @@ export class WalletService {
     }
 
     const currencyToUse = targetCurrency || wallet.user.currency;
-    const fiatRate = await ExchangeService.getDisplayRate(currencyToUse);
-    const baseUsd = Number(wallet.kr_balance) * 0.01; // 1 Rc = 0.01 USD
-    const fiatEquivalent = baseUsd * fiatRate;
+    // Canonical peg: 1 Kr = 1 KES, converted transparently via live USD/KES cross rate.
+    const krToFiatRate = await ExchangeService.getKrToFiatRate(currencyToUse);
+    const usdToKes = await ExchangeService.getKesPerUsd();
+    const krBalance = wallet.kr_balance.toNumber();
+    const baseUsd = krBalance / usdToKes;
+    const fiatEquivalent = krBalance * krToFiatRate;
 
     return {
-      krBalance: wallet.kr_balance.toNumber(),
+      krBalance,
       fiatEquivalent,
       currency: currencyToUse,
       isWalletUnlocked: wallet.user.is_wallet_unlocked,
-      exchangeRate: fiatRate,
+      exchangeRate: krToFiatRate,
       baseUsd
     };
   }
@@ -62,24 +65,22 @@ export class WalletService {
       throw new Error("You cannot tip yourself");
     }
 
-    // Support fractional Rc amounts - minimum 0.01 Rc (approximately KES 0.013)
-    // This allows Kenyan users to tip as low as KES 1 (which is ~77 Rc)
+    // Minimum tip: 5 Kr (aligned with financialSecurity.ts)
     if (typeof senderKrAmount !== 'number' || senderKrAmount < 5 || !isFinite(senderKrAmount)) {
-      throw new Error("Tip amount must be at least 5 Rc.");
+      throw new Error("Tip amount must be at least 5 Kr.");
     }
 
     // Round to 2 decimal places to avoid floating point precision issues
     const roundedKrAmount = Math.round(senderKrAmount * 100) / 100;
 
-    // 1 Rc = 0.01 USD. Calculate specific fiat tracking values!
-    const baseUsd = ExchangeService.getUSDFromKr(roundedKrAmount);
-    const localRate = await ExchangeService.getTransactionRate(senderCurrency, 'sell');
-    const fiatAmount = baseUsd * localRate;
+    // Canonical peg: sellRate is already 1 Kr -> localCurrency (never double-divide by 135).
+    const sellRate = await ExchangeService.getTransactionRate(senderCurrency, 'sell');
+    const fiatAmount = roundedKrAmount * sellRate;
 
     const krDecimal = new Prisma.Decimal(roundedKrAmount);
-    
-    // TIPPING TAX LOGIC
-    const PLATFORM_FEE_RATE = 0.20; // 20% Explicit Cut mapped
+
+    // TIPPING PLATFORM FEE: 20% fee (80% goes to recipient)
+    const PLATFORM_FEE_RATE = 0.20;
     const platformCut = roundedKrAmount * PLATFORM_FEE_RATE;
     const recipientReceiveAmount = new Prisma.Decimal(roundedKrAmount - platformCut);
     const platformCutDecimal = new Prisma.Decimal(platformCut);

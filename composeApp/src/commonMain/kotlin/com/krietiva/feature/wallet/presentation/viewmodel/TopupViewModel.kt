@@ -91,13 +91,12 @@ class TopupViewModel(
             return
         }
 
-        // Apply 4.5% platform margin + KES 30 flat fee
-        val fiatAfterFlatFee = kotlin.math.max(0.0, fiatAmount - 30.0)
-        val platformMargin = 0.045
-        val fiatAfterMargin = fiatAfterFlatFee * (1 - platformMargin)
-        
-        // User pays buyRate for top-up (they buy Rc)
-        val krAmount = fiatAfterMargin / rate.buyRate
+        // Match backend ExchangeService.calculateKrFromTopup EXACTLY:
+        // - Flat fee = KES 20 converted to local currency via sellRate (1 Kr = 1 KES)
+        // - buyRate ALREADY includes the 4.5% buy spread (never double-charge margin!)
+        val flatFeeInLocal = 20.0 * rate.sellRate
+        val netFiat = kotlin.math.max(0.0, fiatAmount - flatFeeInLocal)
+        val krAmount = if (rate.buyRate > 0.0) netFiat / rate.buyRate else 0.0
         _state.value = _state.value.copy(krPreview = krAmount)
     }
 

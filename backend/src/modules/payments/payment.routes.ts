@@ -144,8 +144,8 @@ router.post('/mpesa/callback', verifyWebhookIP('mpesa'), async (req: Request, re
     }
 
     if (parsed.success && parsed.amount) {
-      const rate = await ExchangeService.getTransactionRate('KES', 'buy');
-      const krAmount = new Prisma.Decimal(parsed.amount / rate);
+      const quote = await ExchangeService.calculateKrFromTopup(parsed.amount, 'KES');
+      const krAmount = new Prisma.Decimal(quote.krAmount);
 
       await prisma.$transaction(async (dbTx) => {
         await dbTx.transactions.update({
@@ -202,8 +202,8 @@ router.post('/paypal/capture', authMiddleware, async (req: AuthRequest, res: Res
     const capture = await PaypalService.captureOrder(orderId);
 
     if (capture.success) {
-      const rate = await ExchangeService.getTransactionRate(capture.currency, 'buy');
-      const krAmount = new Prisma.Decimal(capture.amount / rate);
+      const quote = await ExchangeService.calculateKrFromTopup(capture.amount, capture.currency);
+      const krAmount = new Prisma.Decimal(quote.krAmount);
 
       await prisma.$transaction(async (dbTx) => {
         // Find pending tx
@@ -269,8 +269,8 @@ router.post('/paystack/webhook', verifyWebhookIP('paystack'), async (req: Reques
       });
 
       if (tx) {
-        const rate = await ExchangeService.getTransactionRate(parsed.currency, 'buy');
-        const krAmount = new Prisma.Decimal(parsed.amount / rate);
+        const quote = await ExchangeService.calculateKrFromTopup(parsed.amount, parsed.currency);
+        const krAmount = new Prisma.Decimal(quote.krAmount);
 
         await prisma.$transaction(async (dbTx) => {
           await dbTx.transactions.update({

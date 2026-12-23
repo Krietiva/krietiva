@@ -74,34 +74,34 @@ class UserCurrencyProvider(
      * Example TZS: (5 Kr / 135) × 2300 = 85.2 TZS ✓
      * Example UGX: (5 Kr / 135) × 3700 = 137 UGX ✓
      */
+    /**
+     * Canonical conversion: 1 Kr = 1 KES, anchored to live USD/KES cross rate.
+     * Prefers backend sellRate (already 1 Kr -> localCurrency) whenever available.
+     */
     fun krToFiat(krAmount: Double): Double {
-        val rate = _exchangeRate.value ?: return 0.0
-        // Convert Kr to USD, then to local fiat
-        val usdAmount = krAmount / 135.0
-        val fiatAmount = usdAmount * rate.baseRate
-        return fiatAmount
+        if (krAmount <= 0.0) return 0.0
+        val rate = _exchangeRate.value
+        val krToFiatRate = when {
+            rate != null && rate.sellRate > 0.0 -> rate.sellRate
+            rate != null && rate.baseRate > 0.0 -> rate.baseRate / 135.0
+            else -> fallbackRateFor(currencyCode) / 135.0
+        }
+        return krAmount * krToFiatRate
     }
 
     /**
-     * Convert local fiat currency to Kr amount.
-     * Returns 0.0 if exchange rate is not yet loaded.
-     * 
-     * New tokenomics: 1 Kr = 1 KES, 1 USD = 135 KES
-     * Therefore: 1 Kr = 1/135 USD = 0.00740740741 USD
-     * 
-     * Formula: Kr = (Fiat / UsdToLocalRate) × 135
-     * This normalizes everything to KES equivalent
-     * Example KES: (5 KES / 135) × 135 = 5 Kr ✓
-     * Example TZS: (85 TZS / 2300) × 135 = 5 Kr ✓
-     * Example UGX: (137 UGX / 3700) × 135 = 5 Kr ✓
+     * Canonical conversion: local fiat -> Kr (anchored to 1 Kr = 1 KES).
+     * Prefers backend sellRate (already 1 Kr -> localCurrency) whenever available.
      */
     fun convertLocalToKr(localAmount: Double): Double {
         if (localAmount <= 0.0) return 0.0
-        val rate = _exchangeRate.value?.baseRate?.takeIf { it > 0.0 } ?: fallbackRateFor(currencyCode)
-        // Convert local amount to USD, then to Kr
-        // Since 1 USD = 135 Kr and rate is USD to local fiat
-        val usdAmount = localAmount / rate
-        return usdAmount * 135.0
+        val rate = _exchangeRate.value
+        val krToFiatRate = when {
+            rate != null && rate.sellRate > 0.0 -> rate.sellRate
+            rate != null && rate.baseRate > 0.0 -> rate.baseRate / 135.0
+            else -> fallbackRateFor(currencyCode) / 135.0
+        }
+        return if (krToFiatRate > 0.0) localAmount / krToFiatRate else 0.0
     }
 
     private fun fallbackRateFor(currency: String): Double = when (currency.uppercase()) {

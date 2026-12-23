@@ -417,8 +417,8 @@ export async function processTipTransaction(data: {
     // 4. Check rate limit (10 tips per minute)
     await checkRateLimit(data.sender_id, 'tip', 10, 60);
     // 5. Validate amount
-    if (data.krAmount < 1 || data.krAmount > 10000) {
-      throw new Error('Invalid amount - must be between 1 and 10,000 Rc');
+    if (data.krAmount < 5 || data.krAmount > 10000) {
+      throw new Error('Invalid amount - must be between 5 and 10,000 Kr');
     }
     // 6. Check sender balance
     const senderWallet = await prisma.wallets.findUnique({

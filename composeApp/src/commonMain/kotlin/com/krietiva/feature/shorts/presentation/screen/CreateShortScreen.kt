@@ -154,8 +154,9 @@ class CreateShortScreen : Screen {
                             
                             OutlinedTextField(
                                 value = state.unlockPriceLocal,
-                                onValueChange = { 
-                                    viewModel.updateUnlockPrice(it, exchangeRate?.baseRate)
+                                onValueChange = {
+                                    // Pass sellRate (1 Kr -> localCurrency), NOT baseRate (1 USD -> localCurrency)
+                                    viewModel.updateUnlockPrice(it, exchangeRate?.sellRate ?: currencyProvider.krToFiat(1.0))
                                 },
                                 label = { Text("Unlock Price (${currencyProvider.currencyCode})") },
                                 placeholder = { Text("Enter amount") },
