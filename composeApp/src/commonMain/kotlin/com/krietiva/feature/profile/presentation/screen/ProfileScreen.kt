@@ -368,11 +368,24 @@ internal fun ProfileScreenContent(
                                     ) {
                                         DropdownMenuItem(
                                             text = { Text("Profile Views", color = KrietivaColors.OnSurface) },
-                                            onClick = { menuExpanded = false }
+                                            onClick = {
+                                                menuExpanded = false
+                                                navigator.push(ProfileViewsScreen())
+                                            }
                                         )
                                         DropdownMenuItem(
                                             text = { Text("Analytics", color = KrietivaColors.OnSurface) },
-                                            onClick = { menuExpanded = false }
+                                            onClick = {
+                                                menuExpanded = false
+                                                navigator.push(com.krietiva.feature.analytics.presentation.screen.AnalyticsScreen())
+                                            }
+                                        )
+                                        DropdownMenuItem(
+                                            text = { Text("Settings", color = KrietivaColors.OnSurface) },
+                                            onClick = {
+                                                menuExpanded = false
+                                                navigator.push(SettingsScreen())
+                                            }
                                         )
                                         DropdownMenuItem(
                                             text = { Text("Log Out", color = Color.Red) },

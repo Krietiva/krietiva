@@ -677,16 +677,33 @@ class ShortsScreen(private val feedType: ShortsFeedType = ShortsFeedType.DISCOVE
 
             if (duration > 0) {
                 val isBottomBarVisible by com.krietiva.com.core.navigation.BottomBarVisibilityController.isVisible.collectAsState()
-                LinearProgressIndicator(
-                    progress = { (currentPosition.toFloat() / duration.toFloat()).coerceIn(0f, 1f) },
+                var isDraggingSeek by remember { mutableStateOf(false) }
+                var dragFraction by remember { mutableStateOf(0f) }
+                val progressFraction = if (isDraggingSeek) dragFraction
+                    else (currentPosition.toFloat() / duration.toFloat()).coerceIn(0f, 1f)
+
+                Slider(
+                    value = progressFraction,
+                    onValueChange = { fraction ->
+                        isDraggingSeek = true
+                        dragFraction = fraction
+                    },
+                    onValueChangeFinished = {
+                        seekToPosition = (dragFraction * duration).toLong()
+                        isDraggingSeek = false
+                    },
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
                         .windowInsetsPadding(WindowInsets.navigationBars)
-                        .padding(bottom = if (isBottomBarVisible) 82.dp else 8.dp)
+                        .padding(horizontal = 8.dp)
+                        .padding(bottom = if (isBottomBarVisible) 70.dp else 0.dp)
                         .fillMaxWidth()
-                        .height(3.dp),
-                    color = Color.White,
-                    trackColor = Color.White.copy(alpha = 0.25f)
+                        .height(24.dp),
+                    colors = SliderDefaults.colors(
+                        thumbColor = Color.White,
+                        activeTrackColor = Color.White,
+                        inactiveTrackColor = Color.White.copy(alpha = 0.3f)
+                    )
                 )
             }
         }

@@ -108,10 +108,26 @@ actual class VideoCompressor(private val context: Context) {
                         }
                     }
 
+                    // Compute target video bitrate dynamically so final MP4 stays <= ~9 MB (with ~128 kbps audio).
+                    val durationSeconds = try {
+                        val retriever = android.media.MediaMetadataRetriever()
+                        retriever.setDataSource(context, inputUri)
+                        val ms = retriever.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
+                        retriever.release()
+                        (ms / 1000.0).coerceAtLeast(1.0)
+                    } catch (_: Exception) {
+                        30.0
+                    }
+                    val targetTotalBits = 9.0 * 1024.0 * 1024.0 * 8.0 // ~9 MB hard target
+                    val audioBps = 96_000.0
+                    val computedVideoBps = ((targetTotalBits / durationSeconds) - audioBps)
+                        .toInt()
+                        .coerceIn(350_000, 2_000_000)
+
                     val encoderFactory = androidx.media3.transformer.DefaultEncoderFactory.Builder(context)
                         .setRequestedVideoEncoderSettings(
                             androidx.media3.transformer.VideoEncoderSettings.Builder()
-                                .setBitrate(2_200_000) // ~2.2 Mbps 720p30 HD — shrinks 200MB recordings for smooth mobile streaming
+                                .setBitrate(computedVideoBps)
                                 .build()
                         )
                         .build()

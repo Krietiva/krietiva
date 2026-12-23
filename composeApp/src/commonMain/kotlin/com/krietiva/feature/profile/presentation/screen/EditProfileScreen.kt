@@ -174,6 +174,51 @@ class EditProfileScreen : Screen {
 
                         // Avatar Image Picker
                         Text("Avatar Image", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                        var showAdjustAvatar by remember { mutableStateOf(false) }
+                        var showAdjustBanner by remember { mutableStateOf(false) }
+                        var avatarScale by remember { mutableStateOf(1f) }
+                        var avatarOffsetX by remember { mutableStateOf(0f) }
+                        var avatarOffsetY by remember { mutableStateOf(0f) }
+                        var bannerScale by remember { mutableStateOf(1f) }
+                        var bannerOffsetX by remember { mutableStateOf(0f) }
+                        var bannerOffsetY by remember { mutableStateOf(0f) }
+
+                        if (showAdjustAvatar && state.avatarUrl.isNotEmpty()) {
+                            AdjustImageDialog(
+                                title = "Adjust Avatar (Drag & Pinch)",
+                                imageUrl = state.avatarUrl,
+                                isCircle = true,
+                                initialScale = avatarScale,
+                                initialOffsetX = avatarOffsetX,
+                                initialOffsetY = avatarOffsetY,
+                                onDismiss = { showAdjustAvatar = false },
+                                onApply = { s, ox, oy ->
+                                    avatarScale = s
+                                    avatarOffsetX = ox
+                                    avatarOffsetY = oy
+                                    showAdjustAvatar = false
+                                }
+                            )
+                        }
+
+                        if (showAdjustBanner && state.coverPhotoUrl.isNotEmpty()) {
+                            AdjustImageDialog(
+                                title = "Adjust Banner (Drag & Pinch)",
+                                imageUrl = state.coverPhotoUrl,
+                                isCircle = false,
+                                initialScale = bannerScale,
+                                initialOffsetX = bannerOffsetX,
+                                initialOffsetY = bannerOffsetY,
+                                onDismiss = { showAdjustBanner = false },
+                                onApply = { s, ox, oy ->
+                                    bannerScale = s
+                                    bannerOffsetX = ox
+                                    bannerOffsetY = oy
+                                    showAdjustBanner = false
+                                }
+                            )
+                        }
+
                         Box(
                             modifier = Modifier.fillMaxWidth(),
                             contentAlignment = Alignment.Center
@@ -182,25 +227,13 @@ class EditProfileScreen : Screen {
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(12.dp)
                             ) {
-                                Box {
+                                Box(modifier = Modifier.size(120.dp).clip(CircleShape)) {
                                     if (state.avatarUrl.isNotEmpty()) {
-                                        var avatarScale by remember { mutableStateOf(1f) }
-                                        var avatarOffsetX by remember { mutableStateOf(0f) }
-                                        var avatarOffsetY by remember { mutableStateOf(0f) }
                                         AsyncImage(
                                             model = state.avatarUrl,
-                                            contentDescription = "Avatar (drag or pinch to adjust)",
+                                            contentDescription = "Avatar",
                                             modifier = Modifier
-                                                .size(120.dp)
-                                                .clip(CircleShape)
-                                                .pointerInput(Unit) {
-                                                    detectTransformGestures { _, pan, zoom, _ ->
-                                                        avatarScale = (avatarScale * zoom).coerceIn(1f, 3f)
-                                                        val maxOffset = (avatarScale - 1f) * 60f
-                                                        avatarOffsetX = (avatarOffsetX + pan.x).coerceIn(-maxOffset, maxOffset)
-                                                        avatarOffsetY = (avatarOffsetY + pan.y).coerceIn(-maxOffset, maxOffset)
-                                                    }
-                                                }
+                                                .fillMaxSize()
                                                 .graphicsLayer {
                                                     scaleX = avatarScale
                                                     scaleY = avatarScale
@@ -212,8 +245,7 @@ class EditProfileScreen : Screen {
                                     } else {
                                         Box(
                                             modifier = Modifier
-                                                .size(120.dp)
-                                                .clip(CircleShape)
+                                                .fillMaxSize()
                                                 .background(MaterialTheme.colorScheme.surfaceVariant),
                                             contentAlignment = Alignment.Center
                                         ) {
@@ -226,25 +258,21 @@ class EditProfileScreen : Screen {
                                         }
                                     }
                                 }
-                                
+
                                 Row(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                                 ) {
-                                    Button(
-                                        onClick = { avatarPicker.launch() }
-                                    ) {
+                                    Button(onClick = { avatarPicker.launch() }) {
                                         Icon(painterResource(Res.drawable.ic_photo_camera), "Upload", modifier = Modifier.size(18.dp))
                                         Spacer(Modifier.width(8.dp))
                                         Text(if (state.avatarUrl.isEmpty()) "Add Photo" else "Change")
                                     }
-                                    
                                     if (state.avatarUrl.isNotEmpty()) {
-                                        OutlinedButton(
-                                            onClick = { viewModel.removeAvatar() }
-                                        ) {
+                                        OutlinedButton(onClick = { showAdjustAvatar = true }) {
+                                            Text("Reposition")
+                                        }
+                                        OutlinedButton(onClick = { viewModel.removeAvatar() }) {
                                             Icon(painterResource(Res.drawable.ic_delete), "Remove", modifier = Modifier.size(18.dp))
-                                            Spacer(Modifier.width(8.dp))
-                                            Text("Remove")
                                         }
                                     }
                                 }
@@ -262,32 +290,24 @@ class EditProfileScreen : Screen {
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             if (state.coverPhotoUrl.isNotEmpty()) {
-                                var bannerScale by remember { mutableStateOf(1f) }
-                                var bannerOffsetX by remember { mutableStateOf(0f) }
-                                var bannerOffsetY by remember { mutableStateOf(0f) }
-                                AsyncImage(
-                                    model = state.coverPhotoUrl,
-                                    contentDescription = "Banner (drag or pinch to adjust)",
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .height(150.dp)
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .pointerInput(Unit) {
-                                            detectTransformGestures { _, pan, zoom, _ ->
-                                                bannerScale = (bannerScale * zoom).coerceIn(1f, 3f)
-                                                val maxOffset = (bannerScale - 1f) * 120f
-                                                bannerOffsetX = (bannerOffsetX + pan.x).coerceIn(-maxOffset, maxOffset)
-                                                bannerOffsetY = (bannerOffsetY + pan.y).coerceIn(-maxOffset, maxOffset)
-                                            }
-                                        }
-                                        .graphicsLayer {
-                                            scaleX = bannerScale
-                                            scaleY = bannerScale
-                                            translationX = bannerOffsetX
-                                            translationY = bannerOffsetY
-                                        },
-                                    contentScale = ContentScale.Crop
-                                )
+                                Box(modifier = Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(12.dp))) {
+                                    AsyncImage(
+                                        model = state.coverPhotoUrl,
+                                        contentDescription = "Banner",
+                                        modifier = Modifier
+                                            .fillMaxSize()
+                                            .graphicsLayer {
+                                                scaleX = bannerScale
+                                                scaleY = bannerScale
+                                                translationX = bannerOffsetX
+                                                translationY = bannerOffsetY
+                                            },
+                                        contentScale = ContentScale.Crop
+                                    )
+                                }
+                                OutlinedButton(onClick = { showAdjustBanner = true }) {
+                                    Text("Reposition Banner")
+                                }
                             } else {
                                 Box(
                                     modifier = Modifier
@@ -507,6 +527,73 @@ private fun NicheSelectionDialog(
             TextButton(onClick = onDismiss) {
                 Text("Done")
             }
+        }
+    )
+}
+
+@Composable
+private fun AdjustImageDialog(
+    title: String,
+    imageUrl: String,
+    isCircle: Boolean,
+    initialScale: Float,
+    initialOffsetX: Float,
+    initialOffsetY: Float,
+    onDismiss: () -> Unit,
+    onApply: (scale: Float, offsetX: Float, offsetY: Float) -> Unit
+) {
+    var scale by remember { mutableStateOf(initialScale) }
+    var offsetX by remember { mutableStateOf(initialOffsetX) }
+    var offsetY by remember { mutableStateOf(initialOffsetY) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title, fontWeight = FontWeight.Bold) },
+        text = {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .then(if (isCircle) Modifier.size(220.dp) else Modifier.fillMaxWidth().height(160.dp))
+                        .clip(if (isCircle) CircleShape else RoundedCornerShape(12.dp))
+                        .background(androidx.compose.ui.graphics.Color.Black)
+                        .pointerInput(Unit) {
+                            detectTransformGestures { _, pan, zoom, _ ->
+                                scale = (scale * zoom).coerceIn(1f, 4f)
+                                val maxX = (scale - 1f) * 260f + 120f
+                                val maxY = (scale - 1f) * 260f + 120f
+                                offsetX = (offsetX + pan.x).coerceIn(-maxX, maxX)
+                                offsetY = (offsetY + pan.y).coerceIn(-maxY, maxY)
+                            }
+                        }
+                ) {
+                    AsyncImage(
+                        model = imageUrl,
+                        contentDescription = title,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .graphicsLayer {
+                                scaleX = scale
+                                scaleY = scale
+                                translationX = offsetX
+                                translationY = offsetY
+                            }
+                    )
+                }
+                Text("Zoom: ${((scale * 100).toInt())}% — Drag to pan, pinch to zoom")
+                Slider(value = scale, onValueChange = { scale = it }, valueRange = 1f..4f)
+            }
+        },
+        confirmButton = {
+            Button(onClick = { onApply(scale, offsetX, offsetY) }) {
+                Text("Apply")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Cancel") }
         }
     )
 }

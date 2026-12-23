@@ -2,6 +2,8 @@ import express from 'express';
 import cookieParser from 'cookie-parser';
 import { createServer } from 'http';
 import { env } from './config/env.js';
+import { prisma } from './config/database.js';
+import { redis } from './config/redis.js';
 import { helmetConfig, corsConfig, additionalSecurityHeaders } from './config/security.js';
 import { Logger } from './utils/logger.js';
 import { initializeGateway } from './shared/gateway/socket.js';
@@ -123,6 +125,19 @@ app.use((req, res, next) => {
   next();
 });
 
+// Health check — mounted BEFORE rate limiter and auth so Railway zero-downtime redeploys
+// verify active Prisma PostgreSQL and Redis connections before routing traffic.
+app.get('/health', async (_req, res) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    await redis.ping();
+    res.status(200).json({ status: 'ok', service: 'krietiva-api', version: '1.0.0' });
+  } catch (error: any) {
+    logger.error('Healthcheck failed', error);
+    res.status(503).json({ status: 'error', message: 'Service unavailable' });
+  }
+});
+
 // SECURITY: Apply global security middleware (single scoped rate limiter — avoid stacking 3 competing limiters)
 // Sensitive endpoints (auth, payments, withdrawals, uploads, voting) apply their own stricter route-level limiters.
 app.use(rateLimiter);
@@ -130,11 +145,6 @@ app.use(sanitizeInputs); // Input sanitization
 app.use(preventPathTraversal); // Prevent path traversal
 app.use(preventCommandInjection); // Prevent command injection
 app.use(trackDeviceFingerprint); // Track device fingerprints for compliance
-
-// Health check
-app.get('/health', (_req, res) => {
-  res.json({ status: 'ok', service: 'krietiva-api', version: '1.0.0' });
-});
 
 // CSRF token endpoint
 app.get('/api/v1/csrf-token', authMiddleware, setRLSContext, getCsrfToken);
@@ -199,17 +209,29 @@ app.use(errorHandler);
 
 // Endpoints connected, Socket.io manages connections internally.
 
-// Graceful shutdown
-const gracefulShutdown = () => {
+// Graceful shutdown — close HTTP server, Prisma, and Redis cleanly on Railway container swap
+const gracefulShutdown = async () => {
   logger.info('Shutting down gracefully...');
-  httpServer.close(() => {
-    logger.info('Server closed');
-    process.exit(0);
-  });
-  setTimeout(() => {
+  const forceExit = setTimeout(() => {
     logger.fatal('Forced shutdown after timeout');
     process.exit(1);
   }, 10000);
+  forceExit.unref?.();
+
+  httpServer.close(async () => {
+    try {
+      await prisma.$disconnect();
+    } catch (err: any) {
+      logger.error('Error disconnecting Prisma', err);
+    }
+    try {
+      await redis.quit();
+    } catch (err: any) {
+      logger.error('Error quitting Redis', err);
+    }
+    logger.info('Server closed cleanly');
+    process.exit(0);
+  });
 };
 
 process.on('SIGTERM', gracefulShutdown);

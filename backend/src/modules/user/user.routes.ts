@@ -1,4 +1,5 @@
 import { Router, Response } from 'express';
+import { prisma } from '../../config/database.js';
 import { authMiddleware, optionalAuth, AuthRequest } from '../../middleware/auth.js';
 import { validateProfileOwnership, preventSensitiveFieldModification } from '../../middleware/ownership.js';
 import { sanitizeProfileUpdate, sanitizeSearchQuery } from '../../middleware/sanitization.js';
@@ -69,6 +70,17 @@ router.put('/me', authMiddleware, preventSensitiveFieldModification, sanitizePro
     } else {
       res.status(400).json({ error: error.message });
     }
+  }
+});
+
+// DELETE /api/v1/users/me — Permanently delete authenticated user's account
+router.delete('/me', authMiddleware, async (req: AuthRequest, res: Response) => {
+  try {
+    const userId = req.userId!;
+    await prisma.user.delete({ where: { id: userId } });
+    res.status(200).json({ success: true, message: 'Account deleted permanently' });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message || 'Failed to delete account' });
   }
 });
 
