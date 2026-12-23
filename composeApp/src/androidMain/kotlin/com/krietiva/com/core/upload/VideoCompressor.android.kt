@@ -111,7 +111,7 @@ actual class VideoCompressor(private val context: Context) {
                     val encoderFactory = androidx.media3.transformer.DefaultEncoderFactory.Builder(context)
                         .setRequestedVideoEncoderSettings(
                             androidx.media3.transformer.VideoEncoderSettings.Builder()
-                                .setBitrate(4_000_000) // ~4 Mbps HD 1080p 30fps (shrinks 233MB phone recordings sharply)
+                                .setBitrate(2_200_000) // ~2.2 Mbps 720p30 HD — shrinks 200MB recordings for smooth mobile streaming
                                 .build()
                         )
                         .build()
@@ -127,7 +127,7 @@ actual class VideoCompressor(private val context: Context) {
                     val mediaItem = MediaItem.fromUri(inputUri)
                     val videoEffects = listOf(
                         androidx.media3.effect.FrameDropEffect.createDefaultFrameDropEffect(30f),
-                        Presentation.createForWidthAndHeight(1080, 1920, Presentation.LAYOUT_SCALE_TO_FIT)
+                        Presentation.createForHeight(1280)
                     )
                     val editedMediaItem = EditedMediaItem.Builder(mediaItem)
                         .setEffects(Effects(emptyList(), videoEffects))

@@ -33,6 +33,7 @@ import com.krietiva.com.core.ui.components.VideoPlayer
 import io.github.vinceglb.filekit.compose.rememberFilePickerLauncher
 import io.github.vinceglb.filekit.core.PickerMode
 import io.github.vinceglb.filekit.core.PickerType
+import kotlinx.coroutines.launch
 
 class CreateStoryScreen : Screen {
 
@@ -52,9 +53,11 @@ class CreateStoryScreen : Screen {
             title = "Pick Media for Story"
         ) { file ->
             if (file != null) {
-                mediaPath = file.path
-                // Rough check based on extension
-                isVideo = file.name.endsWith(".mp4", ignoreCase = true) || file.name.endsWith(".mov", ignoreCase = true)
+                mediaPath = com.krietiva.com.core.util.FileStreamer.getFilePathOrUri(file)
+                isVideo = file.name.endsWith(".mp4", ignoreCase = true) ||
+                    file.name.endsWith(".mov", ignoreCase = true) ||
+                    file.name.endsWith(".mkv", ignoreCase = true) ||
+                    file.name.endsWith(".webm", ignoreCase = true)
             }
         }
 
@@ -74,14 +77,17 @@ class CreateStoryScreen : Screen {
                 )
             },
             bottomBar = {
+                val storyRepository = org.koin.compose.koinInject<com.krietiva.feature.stories.domain.repository.StoryRepository>()
+                val scope = rememberCoroutineScope()
                 BottomAppBar(
+                    modifier = Modifier.imePadding().navigationBarsPadding(),
                     containerColor = MaterialTheme.colorScheme.surfaceVariant,
                     contentPadding = PaddingValues(horizontal = 16.dp)
                 ) {
                     TextField(
                         value = caption,
                         onValueChange = { caption = it },
-                        placeholder = { Text("Add a caption... (use # and @)") },
+                        placeholder = { Text("Add a caption or write a text story... (# @)") },
                         modifier = Modifier.weight(1f).padding(end = 8.dp),
                         visualTransformation = HashtagMentionVisualTransformation(
                             baseColor = MaterialTheme.colorScheme.onSurfaceVariant
@@ -96,7 +102,8 @@ class CreateStoryScreen : Screen {
 
                     FloatingActionButton(
                         onClick = {
-                            mediaPath?.let { path ->
+                            val path = mediaPath
+                            if (path != null) {
                                 BackgroundUploader.enqueueUpload(
                                     type = UploadType.STORY,
                                     filePath = path,
@@ -108,6 +115,18 @@ class CreateStoryScreen : Screen {
                                     )
                                 )
                                 navigator.pop()
+                            } else if (caption.isNotBlank()) {
+                                // Text-only story without media
+                                scope.launch {
+                                    storyRepository.createStory(
+                                        mediaUrl = "",
+                                        mediaType = "text",
+                                        text = caption.trim(),
+                                        privacy = selectedPrivacy,
+                                        expiresInHours = 24
+                                    )
+                                    navigator.pop()
+                                }
                             }
                         },
                         containerColor = MaterialTheme.colorScheme.primary,
@@ -126,18 +145,47 @@ class CreateStoryScreen : Screen {
                     .background(Color.Black)
             ) {
                 if (mediaPath != null) {
-                    if (isVideo) {
-                        VideoPlayer(
-                            url = mediaPath!!,
-                            isPlaying = true,
-                            modifier = Modifier.fillMaxSize()
-                        )
-                    } else {
-                        AsyncImage(
-                            model = mediaPath,
-                            contentDescription = "Story Preview",
-                            contentScale = ContentScale.Fit,
-                            modifier = Modifier.fillMaxSize()
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        if (isVideo) {
+                            VideoPlayer(
+                                url = mediaPath!!,
+                                isPlaying = true,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        } else {
+                            AsyncImage(
+                                model = mediaPath,
+                                contentDescription = "Story Preview",
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier.fillMaxSize()
+                            )
+                        }
+                        IconButton(
+                            onClick = { mediaPath = null },
+                            modifier = Modifier.align(Alignment.TopEnd).padding(12.dp)
+                                .background(Color.Black.copy(alpha = 0.5f), CircleShape)
+                        ) {
+                            Icon(painterResource(Res.drawable.ic_close), contentDescription = "Remove media", tint = Color.White)
+                        }
+                    }
+                } else if (caption.isNotBlank()) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(
+                                androidx.compose.ui.graphics.Brush.verticalGradient(
+                                    listOf(Color(0xFF1F1C2C), Color(0xFF928DAB))
+                                )
+                            )
+                            .padding(24.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = caption,
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.headlineMedium,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
                         )
                     }
                 } else {

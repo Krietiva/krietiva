@@ -61,7 +61,8 @@ class MainScreen : Screen {
     override fun Content() {
         var showCreateSheet by remember { mutableStateOf(false) }
         var backPressedOnce by remember { mutableStateOf(false) }
-        var homeRefreshKey by remember { mutableStateOf(0) }
+        var tabSwitchCounter by remember { mutableStateOf(0) }
+        val isBottomBarVisible by BottomBarVisibilityController.isVisible.collectAsState()
         val scope = rememberCoroutineScope()
 
         TabNavigator(
@@ -70,6 +71,14 @@ class MainScreen : Screen {
         ) {
             val tabNavigator = LocalTabNavigator.current
             val currentTab = tabNavigator.current
+
+            // Refresh tab state when user switches tabs so Explore resets search, Profile returns to root, etc.
+            LaunchedEffect(currentTab.key) {
+                tabSwitchCounter++
+                if (currentTab != HomeTab) {
+                    BottomBarVisibilityController.show()
+                }
+            }
             
             BackHandler {
                 when (currentTab) {
@@ -78,7 +87,7 @@ class MainScreen : Screen {
                             exitApp()
                         } else {
                             backPressedOnce = true
-                            homeRefreshKey++
+                            tabSwitchCounter++
                             scope.launch {
                                 delay(2000)
                                 backPressedOnce = false
@@ -98,10 +107,12 @@ class MainScreen : Screen {
                 modifier = Modifier.fillMaxSize(),
                 containerColor = MaterialTheme.colorScheme.background,
                 contentWindowInsets = WindowInsets(0, 0, 0, 0),
-                bottomBar = { 
-                    KrietivaBottomBar(
-                        onCreateClick = { showCreateSheet = true }
-                    ) 
+                bottomBar = {
+                    if (currentTab != HomeTab || isBottomBarVisible) {
+                        KrietivaBottomBar(
+                            onCreateClick = { showCreateSheet = true }
+                        )
+                    }
                 },
                 content = { innerPadding ->
                     Box(
@@ -114,7 +125,8 @@ class MainScreen : Screen {
                                     Modifier.padding(innerPadding)
                             )
                     ) {
-                        key(currentTab.key, if (currentTab == HomeTab) homeRefreshKey else 0) {
+                        // Key by tab + switch counter so leaving & returning to any tab resets to its fresh root screen
+                        key(currentTab.key, tabSwitchCounter) {
                             CurrentTab()
                         }
                     }
@@ -189,10 +201,6 @@ private fun CreateBottomSheet(onDismiss: () -> Unit) {
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceEvenly
             ) {
-                CreateOption("Post", "📸", KrietivaColors.Primary) {
-                    navigator.push(com.krietiva.feature.feed.presentation.screen.CreatePostScreen())
-                    onDismiss()
-                }
                 CreateOption("Short", "🎥", Color(0xFFE53935)) {
                     navigator.push(com.krietiva.feature.shorts.presentation.screen.CreateShortScreen())
                     onDismiss()

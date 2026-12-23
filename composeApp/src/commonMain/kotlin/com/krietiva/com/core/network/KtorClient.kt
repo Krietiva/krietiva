@@ -52,6 +52,10 @@ object KtorClientFactory {
         println("🔧 Creating HttpClient with BASE_URL: ${ApiConstants.BASE_URL}")
         
         return HttpClient {
+            // Ensure non-2xx responses (400, 401, 403, 404, 429, 5xx) throw ResponseException
+            // so safeApiCall extracts {"error": "..."} instead of failing DTO deserialization.
+            expectSuccess = true
+
             certificatePinner.configurePinning(this)
             
             install(CsrfPlugin) {

@@ -12,7 +12,7 @@ function makeStore(prefix: string) {
   });
 }
 
-const keyGen = (req: any): string => (req.user_id ?? req.ip ?? 'unknown') as string;
+const keyGen = (req: any): string => (req.userId ?? req.user_id ?? req.ip ?? 'unknown') as string;
 const skipAdmin = (req: any): boolean => req.user?.is_admin === true;
 
 export const unlockRateLimiter = rateLimit({
@@ -56,7 +56,7 @@ export const failedUnlockRateLimiter = rateLimit({
 
 export const globalRateLimiter = rateLimit({
   store: makeStore('rl:global:'),
-  windowMs: 15 * 60 * 1000, max: 1000,
+  windowMs: 60 * 1000, max: 300,
   standardHeaders: true, legacyHeaders: false,
   keyGenerator: keyGen, skip: skipAdmin,
 });

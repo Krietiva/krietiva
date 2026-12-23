@@ -100,6 +100,16 @@ router.post('/:id/like', authMiddleware, async (req: AuthRequest, res: Response)
   }
 });
 
+// DELETE /api/v1/shorts/:id - Delete own short
+router.delete('/:id', authMiddleware, async (req: AuthRequest, res: Response) => {
+  try {
+    const result = await ShortsService.deleteShort(req.userId!, String(req.params.id));
+    return res.status(200).json(result);
+  } catch (error: any) {
+    return res.status(error.message?.includes('not found') ? 404 : 403).json({ error: error.message });
+  }
+});
+
 // POST /api/v1/shorts/:id/view
 router.post('/:id/view', optionalAuth, async (req: AuthRequest, res: Response) => {
   try {

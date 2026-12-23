@@ -46,16 +46,27 @@ suspend inline fun <T> safeApiCall(crossinline block: suspend () -> T): NetworkR
             val errorResponse = json.decodeFromString<Map<String, kotlinx.serialization.json.JsonElement>>(responseBody)
             
             when {
+                errorResponse.containsKey("validationErrors") -> {
+                    val first = errorResponse["validationErrors"]?.let { elem ->
+                        (elem as? kotlinx.serialization.json.JsonArray)?.firstOrNull()
+                            as? kotlinx.serialization.json.JsonObject
+                    }
+                    val field = first?.get("field")?.toString()?.trim('"').orEmpty()
+                    val msg = first?.get("message")?.toString()?.trim('"').orEmpty()
+                    if (field.isNotBlank() && msg.isNotBlank()) "$field: $msg"
+                    else errorResponse["message"]?.toString()?.trim('"') ?: errorResponse["error"]?.toString()?.trim('"') ?: e.message
+                }
                 errorResponse.containsKey("error") -> {
                     val error = errorResponse["error"]?.toString()?.trim('"') ?: e.message
-                    
-                    // Check if there are validation details
                     if (errorResponse.containsKey("details")) {
                         val details = errorResponse["details"].toString()
                         "$error\n$details"
                     } else {
                         error
                     }
+                }
+                errorResponse.containsKey("message") -> {
+                    errorResponse["message"]?.toString()?.trim('"') ?: e.message
                 }
                 else -> e.message
             }
@@ -69,6 +80,11 @@ suspend inline fun <T> safeApiCall(crossinline block: suspend () -> T): NetworkR
             401 -> NetworkResult.Error(401, "Your session has expired. Please log in again.")
             403 -> NetworkResult.Error(403, "Access denied. You don't have permission to view this.")
             404 -> NetworkResult.Error(404, "The requested resource was not found.")
+            429 -> NetworkResult.Error(
+                429,
+                errorMessage.takeIf { it.isNotBlank() && !it.startsWith("Client request") }
+                    ?: "Too many requests. Please wait a moment and try again."
+            )
             else -> NetworkResult.Error(e.response.status.value, errorMessage)
         }
     } catch (e: io.ktor.client.plugins.ServerResponseException) {

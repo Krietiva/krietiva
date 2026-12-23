@@ -243,15 +243,24 @@ class ShortsScreen(private val feedType: ShortsFeedType = ShortsFeedType.DISCOVE
 
             showCommentsFor?.let { short ->
                 currentUserId?.let { userId ->
-                    val commentsViewModel = koinScreenModel<CommentsViewModel> {
-                        parametersOf(ContentType.SHORT, short.id, userId)
+                    // Create a fresh CommentsViewModel scoped strictly to THIS short.id
+                    // so comments from one video never leak into another.
+                    val commentsRepository = koinInject<com.krietiva.feature.comments.domain.repository.CommentsRepository>()
+                    val commentsViewModel = remember(short.id, userId) {
+                        CommentsViewModel(
+                            repository = commentsRepository,
+                            contentType = ContentType.SHORT,
+                            contentId = short.id,
+                            currentUserId = userId
+                        )
                     }
                     CommentsBottomSheet(
                         viewModel = commentsViewModel,
                         onDismiss = { showCommentsFor = null },
                         onProfileClick = { profileId ->
+                            // Push UserProfileScreen on top of the current HomeTab Navigator
+                            // so pressing Back returns directly to this exact video & resumes playback.
                             showCommentsFor = null
-                            // Always open UserProfileScreen — never own ProfileScreen
                             navigator.push(com.krietiva.feature.profile.presentation.screen.UserProfileScreen(profileId))
                         }
                     )
@@ -305,7 +314,8 @@ class ShortsScreen(private val feedType: ShortsFeedType = ShortsFeedType.DISCOVE
             if (short.mediaType == "PHOTO" || short.mediaType == "IMAGE") {
                 ImmersivePhotoLayer(
                     url = short.mediaUrls.firstOrNull() ?: short.thumbnailUrl ?: short.videoUrl,
-                    aspectRatio = short.aspectRatio
+                    aspectRatio = short.aspectRatio,
+                    mediaUrls = short.mediaUrls
                 )
             } else if (short.videoUrl != null) {
                 ImmersiveVideoLayer(
@@ -593,6 +603,21 @@ class ShortsScreen(private val feedType: ShortsFeedType = ShortsFeedType.DISCOVE
             isPlaying = isActive && !isTipModalOpen && !isCommentsOpen
         }
 
+        // Hide bottom navigation bar when actively playing for full immersion;
+        // bring it back when user taps to pause or opens comments/tip sheet.
+        LaunchedEffect(isActive, isPlaying, isTipModalOpen, isCommentsOpen) {
+            if (isActive) {
+                val showBar = !isPlaying || isTipModalOpen || isCommentsOpen
+                com.krietiva.com.core.navigation.BottomBarVisibilityController.setVisible(showBar)
+            }
+        }
+
+        DisposableEffect(Unit) {
+            onDispose {
+                com.krietiva.com.core.navigation.BottomBarVisibilityController.show()
+            }
+        }
+
         LaunchedEffect(showPlayPauseIcon) {
             if (showPlayPauseIcon) { delay(1500); showPlayPauseIcon = false }
         }
@@ -651,11 +676,13 @@ class ShortsScreen(private val feedType: ShortsFeedType = ShortsFeedType.DISCOVE
             }
 
             if (duration > 0) {
+                val isBottomBarVisible by com.krietiva.com.core.navigation.BottomBarVisibilityController.isVisible.collectAsState()
                 LinearProgressIndicator(
                     progress = { (currentPosition.toFloat() / duration.toFloat()).coerceIn(0f, 1f) },
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
-                        .padding(bottom = 78.dp)
+                        .windowInsetsPadding(WindowInsets.navigationBars)
+                        .padding(bottom = if (isBottomBarVisible) 82.dp else 8.dp)
                         .fillMaxWidth()
                         .height(3.dp),
                     color = Color.White,
@@ -666,29 +693,78 @@ class ShortsScreen(private val feedType: ShortsFeedType = ShortsFeedType.DISCOVE
     }
 
     @Composable
-    private fun ImmersivePhotoLayer(url: String, aspectRatio: Float?) {
+    private fun ImmersivePhotoLayer(
+        url: String,
+        aspectRatio: Float?,
+        mediaUrls: List<String> = emptyList()
+    ) {
+        val urls = if (mediaUrls.size > 1) mediaUrls else listOf(url)
+        val pagerState = rememberPagerState(pageCount = { urls.size })
         val isLandscapeOrSquare = (aspectRatio ?: 0f) >= 0.95f
 
-        Box(modifier = Modifier.fillMaxSize()) {
-            if (isLandscapeOrSquare) {
-                AsyncImage(
-                    model = url,
-                    contentDescription = null,
-                    modifier = Modifier.fillMaxSize().blur(24.dp),
-                    contentScale = ContentScale.Crop
-                )
-                Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f)))
+        Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
+            VerticalPager(
+                state = pagerState,
+                modifier = Modifier.fillMaxSize()
+            ) { page ->
+                val pageUrl = urls[page]
+                Box(modifier = Modifier.fillMaxSize()) {
+                    AsyncImage(
+                        model = pageUrl,
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize().blur(28.dp),
+                        contentScale = ContentScale.Crop
+                    )
+                    Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f)))
+
+                    AsyncImage(
+                        model = pageUrl,
+                        contentDescription = null,
+                        modifier = if (isLandscapeOrSquare && aspectRatio != null)
+                            Modifier.fillMaxWidth().aspectRatio(aspectRatio).align(Alignment.Center)
+                        else
+                            Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Fit
+                    )
+                }
             }
 
-            AsyncImage(
-                model = url,
-                contentDescription = null,
-                modifier = if (isLandscapeOrSquare && aspectRatio != null)
-                    Modifier.fillMaxWidth().aspectRatio(aspectRatio).align(Alignment.Center)
-                else
-                    Modifier.fillMaxSize(),
-                contentScale = if (isLandscapeOrSquare) ContentScale.Fit else ContentScale.Crop
-            )
+            // Multi-image vertical dots on far left middle + 1/N pill badge in top-right corner
+            if (urls.size > 1) {
+                Column(
+                    modifier = Modifier
+                        .align(Alignment.CenterStart)
+                        .padding(start = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    repeat(urls.size) { idx ->
+                        val active = idx == pagerState.currentPage
+                        Box(
+                            modifier = Modifier
+                                .size(width = 6.dp, height = if (active) 18.dp else 6.dp)
+                                .clip(RoundedCornerShape(50))
+                                .background(if (active) Color.White else Color.White.copy(alpha = 0.4f))
+                        )
+                    }
+                }
+
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .statusBarsPadding()
+                        .padding(top = 60.dp, end = 16.dp)
+                        .background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(12.dp))
+                        .padding(horizontal = 10.dp, vertical = 4.dp)
+                ) {
+                    Text(
+                        text = "${pagerState.currentPage + 1}/${urls.size}",
+                        color = Color.White,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
         }
     }
 

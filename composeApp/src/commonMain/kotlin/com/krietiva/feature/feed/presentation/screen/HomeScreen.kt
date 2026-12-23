@@ -7,15 +7,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
-import Krietiva.composeapp.generated.resources.Res
-import Krietiva.composeapp.generated.resources.ic_visibility
-import Krietiva.composeapp.generated.resources.ic_visibility_off
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
-import com.krietiva.com.core.ui.components.FullscreenOrientationEffect
-import org.jetbrains.compose.resources.painterResource
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,15 +26,10 @@ class HomeScreen : Screen {
     @Composable
     override fun Content() {
         var selectedTab by remember { mutableStateOf(1) } // Default: Discover
-        var isClutterFree by remember { mutableStateOf(false) }
-        var isLandscapeFullscreen by remember { mutableStateOf(false) }
 
-        FullscreenOrientationEffect(isLandscapeFullscreen = isLandscapeFullscreen)
-
-        // fillMaxSize with no inset padding so content bleeds edge-to-edge behind
-        // the status bar (battery/time row) and nav bar
+        // fillMaxSize with no inset padding so 9:16 content bleeds edge-to-edge behind
+        // the status bar and nav bar, while 1:1 / 4:4 / 16:9 fit cleanly inside VideoPlayer.
         Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
-            // Full-screen feed rendered first, sits behind everything
             key(selectedTab) {
                 when (selectedTab) {
                     0 -> com.krietiva.feature.contests.presentation.screen
@@ -55,57 +43,13 @@ class HomeScreen : Screen {
                 }
             }
 
-            // Floating tab bar overlays the feed at the very top (hidden in clutter-free or landscape fullscreen mode).
-            if (!isClutterFree && !isLandscapeFullscreen) {
-                HomeTabBar(
-                    selectedTab = selectedTab,
-                    onTabSelected = { selectedTab = it },
-                    modifier = Modifier
-                        .align(Alignment.TopCenter)
-                        .fillMaxWidth()
-                )
-            }
-
-            // Minimal floating controls for clutter-free viewing and landscape fullscreen toggle.
-            Row(
+            HomeTabBar(
+                selectedTab = selectedTab,
+                onTabSelected = { selectedTab = it },
                 modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .statusBarsPadding()
-                    .padding(top = 8.dp, end = 10.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
-            ) {
-                IconButton(
-                    onClick = { isClutterFree = !isClutterFree },
-                    modifier = Modifier
-                        .size(34.dp)
-                        .clip(RoundedCornerShape(50))
-                        .background(Color.Black.copy(alpha = 0.35f))
-                ) {
-                    Icon(
-                        painter = painterResource(if (isClutterFree) Res.drawable.ic_visibility else Res.drawable.ic_visibility_off),
-                        contentDescription = if (isClutterFree) "Show controls" else "Clutter-free mode",
-                        tint = Color.White,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-                IconButton(
-                    onClick = {
-                        isLandscapeFullscreen = !isLandscapeFullscreen
-                        if (isLandscapeFullscreen) isClutterFree = true
-                    },
-                    modifier = Modifier
-                        .size(34.dp)
-                        .clip(RoundedCornerShape(50))
-                        .background(Color.Black.copy(alpha = 0.35f))
-                ) {
-                    Text(
-                        text = if (isLandscapeFullscreen) "⤡" else "⤢",
-                        color = Color.White,
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-            }
+                    .align(Alignment.TopCenter)
+                    .fillMaxWidth()
+            )
         }
     }
 

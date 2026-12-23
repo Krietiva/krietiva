@@ -417,6 +417,21 @@ export class ShortsService {
   }
 
   /**
+   * Delete a short owned by the authenticated user.
+   */
+  static async deleteShort(userId: string, shortId: string) {
+    const short = await prisma.shorts.findUnique({ where: { id: shortId } });
+    if (!short) {
+      throw new Error('Short not found');
+    }
+    if (short.user_id !== userId) {
+      throw new Error('You can only delete your own shorts');
+    }
+    await prisma.shorts.delete({ where: { id: shortId } });
+    return { success: true, id: shortId };
+  }
+
+  /**
    * Increment view count
    */
   static async incrementView(shortId: string, userId?: string) {

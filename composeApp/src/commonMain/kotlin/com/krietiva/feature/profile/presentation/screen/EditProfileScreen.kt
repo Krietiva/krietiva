@@ -32,6 +32,9 @@ import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import coil3.compose.AsyncImage
 import com.krietiva.feature.profile.presentation.viewmodel.EditProfileViewModel
+import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import io.github.vinceglb.filekit.compose.rememberFilePickerLauncher
 import io.github.vinceglb.filekit.core.PickerMode
 import io.github.vinceglb.filekit.core.PickerType
@@ -181,10 +184,29 @@ class EditProfileScreen : Screen {
                             ) {
                                 Box {
                                     if (state.avatarUrl.isNotEmpty()) {
+                                        var avatarScale by remember { mutableStateOf(1f) }
+                                        var avatarOffsetX by remember { mutableStateOf(0f) }
+                                        var avatarOffsetY by remember { mutableStateOf(0f) }
                                         AsyncImage(
                                             model = state.avatarUrl,
-                                            contentDescription = "Avatar",
-                                            modifier = Modifier.size(120.dp).clip(CircleShape),
+                                            contentDescription = "Avatar (drag or pinch to adjust)",
+                                            modifier = Modifier
+                                                .size(120.dp)
+                                                .clip(CircleShape)
+                                                .pointerInput(Unit) {
+                                                    detectTransformGestures { _, pan, zoom, _ ->
+                                                        avatarScale = (avatarScale * zoom).coerceIn(1f, 3f)
+                                                        val maxOffset = (avatarScale - 1f) * 60f
+                                                        avatarOffsetX = (avatarOffsetX + pan.x).coerceIn(-maxOffset, maxOffset)
+                                                        avatarOffsetY = (avatarOffsetY + pan.y).coerceIn(-maxOffset, maxOffset)
+                                                    }
+                                                }
+                                                .graphicsLayer {
+                                                    scaleX = avatarScale
+                                                    scaleY = avatarScale
+                                                    translationX = avatarOffsetX
+                                                    translationY = avatarOffsetY
+                                                },
                                             contentScale = ContentScale.Crop
                                         )
                                     } else {
@@ -240,10 +262,30 @@ class EditProfileScreen : Screen {
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             if (state.coverPhotoUrl.isNotEmpty()) {
+                                var bannerScale by remember { mutableStateOf(1f) }
+                                var bannerOffsetX by remember { mutableStateOf(0f) }
+                                var bannerOffsetY by remember { mutableStateOf(0f) }
                                 AsyncImage(
                                     model = state.coverPhotoUrl,
-                                    contentDescription = "Banner",
-                                    modifier = Modifier.fillMaxWidth().height(150.dp).clip(RoundedCornerShape(12.dp)),
+                                    contentDescription = "Banner (drag or pinch to adjust)",
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(150.dp)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .pointerInput(Unit) {
+                                            detectTransformGestures { _, pan, zoom, _ ->
+                                                bannerScale = (bannerScale * zoom).coerceIn(1f, 3f)
+                                                val maxOffset = (bannerScale - 1f) * 120f
+                                                bannerOffsetX = (bannerOffsetX + pan.x).coerceIn(-maxOffset, maxOffset)
+                                                bannerOffsetY = (bannerOffsetY + pan.y).coerceIn(-maxOffset, maxOffset)
+                                            }
+                                        }
+                                        .graphicsLayer {
+                                            scaleX = bannerScale
+                                            scaleY = bannerScale
+                                            translationX = bannerOffsetX
+                                            translationY = bannerOffsetY
+                                        },
                                     contentScale = ContentScale.Crop
                                 )
                             } else {

@@ -147,7 +147,7 @@ class ChatRoomScreen(private val chatId: String, private val chatTitle: String) 
                 )
             },
             bottomBar = {
-                Column {
+                Column(modifier = Modifier.imePadding().navigationBarsPadding()) {
                     // Reply bar
                     val replyingToMessage = state.replyingTo
                     if (replyingToMessage != null) {

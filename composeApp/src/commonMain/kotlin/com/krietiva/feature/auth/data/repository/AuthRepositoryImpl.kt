@@ -197,21 +197,21 @@ class AuthRepositoryImpl(
     }
 
     override suspend fun logout(): NetworkResult<Unit> {
-        return safeApiCall {
-            val refresh = tokenManager.getRefreshToken()
-            val deviceId = deviceSecurity.getDeviceId()
+        // Always capture tokens and clear local session first so logout succeeds even when offline or rate-limited (429).
+        val refresh = tokenManager.getRefreshToken()
+        val deviceId = deviceSecurity.getDeviceId()
+        clearSession()
+        invalidateBearerCache()
+        financialSecurity.clearSession()
+
+        return try {
             if (refresh != null) {
-                try {
-                    api.logout(refreshToken = refresh, deviceId = deviceId)
-                } catch (_: Exception) {
-                    // Force local logout even if server call fails
-                }
+                api.logout(refreshToken = refresh, deviceId = deviceId)
             }
-            clearSession()
-            invalidateBearerCache()
-            
-            // Clear financial security session
-            financialSecurity.clearSession()
+            NetworkResult.Success(Unit)
+        } catch (_: Exception) {
+            // Local logout already completed
+            NetworkResult.Success(Unit)
         }
     }
 

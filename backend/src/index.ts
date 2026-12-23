@@ -66,8 +66,8 @@ const app = express();
 const httpServer = createServer(app);
 const logger = new Logger('Server');
 
-// Configure Express to trust proxy headers. This is required when the app runs behind a reverse proxy (nginx, load balancer, CDN). It allows Express to correctly extract client IP from X-Forwarded-For header.
-app.set('trust proxy', true);
+// Configure Express to trust the first proxy hop (Railway reverse proxy) so req.ip uses the real client IP.
+app.set('trust proxy', 1);
 
 // Socket.io Redis Clustered Gateway for real-time features (milestones, contests, notifications)
 const io = initializeGateway(httpServer);
@@ -123,10 +123,9 @@ app.use((req, res, next) => {
   next();
 });
 
-// SECURITY: Apply global security middleware
+// SECURITY: Apply global security middleware (single scoped rate limiter — avoid stacking 3 competing limiters)
+// Sensitive endpoints (auth, payments, withdrawals, uploads, voting) apply their own stricter route-level limiters.
 app.use(rateLimiter);
-app.use(apiRateLimiter); // IP-based rate limiting
-app.use(globalRateLimiter); // Redis-backed global rate limiting
 app.use(sanitizeInputs); // Input sanitization
 app.use(preventPathTraversal); // Prevent path traversal
 app.use(preventCommandInjection); // Prevent command injection
