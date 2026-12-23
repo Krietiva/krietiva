@@ -1,6 +1,7 @@
 import { Router, Response } from 'express';
 import crypto from 'crypto';
 import { z } from 'zod';
+import { prisma } from '../../config/database.js';
 import { authMiddleware, optionalAuth, AuthRequest } from '../../middleware/auth.js';
 import {
   KRIETIVA_RULES,
@@ -13,49 +14,6 @@ import {
 } from '../../config/krietivaRules.js';
 
 const router = Router();
-
-interface BoostSlot {
-  id: string;
-  boostId: string;
-  creatorId: string;
-  trackingId: string;
-  reservedKr: number;
-  status: 'CLAIMED' | 'PENDING_ADMIN_CHECK' | 'READY_FOR_BRAND_REVIEW' | 'REVISION_REQUESTED' | 'APPROVED' | 'REJECTED' | 'EXPIRED';
-  claimedAt: string;
-  expiresAt: string;
-  postUrl?: string;
-  analyticsRecordingUrl?: string;
-  verifiedViews?: number;
-  payoutKr?: number;
-  revisionsUsed: number;
-  brandReviewNote?: string;
-  brandReviewDeadline?: string;
-  clearanceReleaseAt?: string;
-}
-
-interface BoostRecord {
-  id: string;
-  brandId: string;
-  title: string;
-  mediaUrl: string;
-  mediaType: 'video' | 'image' | 'audio';
-  mandatoryCaption: string;
-  ctaLink: string;
-  niches: string[];
-  location: string;
-  grossDepositKr: number;
-  platformFeeKr: number;
-  creatorPoolKr: number;
-  remainingPoolKr: number;
-  maxConcurrentSlots: number;
-  status: 'DRAFT' | 'LIVE' | 'PAUSED' | 'COMPLETED';
-  createdAt: string;
-  slots: BoostSlot[];
-}
-
-// Persistent in-memory store (backed by real escrow math & validation rules)
-// Ready to swap directly onto Prisma table once migrated on Railway.
-const boostsStore = new Map<string, BoostRecord>();
 
 const createBoostSchema = z.object({
   title: z.string().min(3).max(120),
@@ -75,21 +33,73 @@ const submitProofSchema = z.object({
 });
 
 const brandReviewSchema = z.object({
-  action: z.enum(['APPROVE', 'REQUEST_REVISION', 'FLAG_VIOLATION']),
+  action: z.enum(['APPROVE', 'FLAG_VIOLATION']),
   note: z.string().max(400).optional(),
   verifiedViews: z.number().int().min(0).optional(),
 });
 
-// GET /api/v1/boosts — List live Boosts
-router.get('/', optionalAuth, (_req: AuthRequest, res: Response) => {
-  const list = Array.from(boostsStore.values()).sort(
-    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-  );
-  res.status(200).json({ items: list, rules: KRIETIVA_RULES });
+function serializeBoost(b: any) {
+  return {
+    id: b.id,
+    brandId: b.brand_id,
+    title: b.title,
+    mediaUrl: b.media_url,
+    mediaType: b.media_type,
+    mandatoryCaption: b.mandatory_caption,
+    ctaLink: b.cta_link,
+    niches: b.niches,
+    location: b.location,
+    grossDepositKr: b.gross_deposit_kr,
+    platformFeeKr: b.platform_fee_kr,
+    creatorPoolKr: b.creator_pool_kr,
+    remainingPoolKr: b.remaining_pool_kr,
+    maxConcurrentSlots: b.max_concurrent_slots,
+    status: b.status,
+    createdAt: b.created_at instanceof Date ? b.created_at.toISOString() : b.created_at,
+    slots: (b.slots || []).map(serializeSlot),
+  };
+}
+
+function serializeSlot(s: any) {
+  return {
+    id: s.id,
+    boostId: s.boost_id,
+    creatorId: s.creator_id,
+    trackingId: s.tracking_id,
+    reservedKr: s.reserved_kr,
+    status: s.status,
+    claimedAt: s.claimed_at instanceof Date ? s.claimed_at.toISOString() : s.claimed_at,
+    expiresAt: s.expires_at instanceof Date ? s.expires_at.toISOString() : s.expires_at,
+    postUrl: s.post_url,
+    analyticsRecordingUrl: s.analytics_recording_url,
+    verifiedViews: s.verified_views,
+    payoutKr: s.payout_kr,
+    brandReviewNote: s.brand_review_note,
+    brandReviewDeadline: s.brand_review_deadline instanceof Date ? s.brand_review_deadline.toISOString() : s.brand_review_deadline,
+    clearanceReleaseAt: s.clearance_release_at instanceof Date ? s.clearance_release_at.toISOString() : s.clearance_release_at,
+  };
+}
+
+// GET /api/v1/boosts — List live Boosts from Postgres
+router.get('/', optionalAuth, async (_req: AuthRequest, res: Response) => {
+  try {
+    const boosts = await (prisma as any).boost.findMany({
+      include: { slots: true },
+      orderBy: { created_at: 'desc' },
+    });
+    res.status(200).json({ items: boosts.map(serializeBoost), rules: KRIETIVA_RULES });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message || 'Failed to load Boosts' });
+  }
 });
 
-// POST /api/v1/boosts — Create a new Boost campaign (min 2,500 Kr)
-router.post('/', authMiddleware, (req: AuthRequest, res: Response) => {
+// GET /api/v1/boosts/rules — Canonical rules for client sync
+router.get('/rules', (_req: AuthRequest, res: Response) => {
+  res.status(200).json(KRIETIVA_RULES);
+});
+
+// POST /api/v1/boosts — Create a new Boost in Postgres (min 2,500 Kr)
+router.post('/', authMiddleware, async (req: AuthRequest, res: Response) => {
   try {
     const data = createBoostSchema.parse(req.body);
     const guard = checkComplianceGuardrails(`${data.title} ${data.mandatoryCaption} ${data.ctaLink}`);
@@ -103,93 +113,120 @@ router.post('/', authMiddleware, (req: AuthRequest, res: Response) => {
 
     const split = calculateEscrowSplit(data.grossDepositKr);
     const maxConcurrentSlots = calculateBoostMaxSlots(split.creatorPoolKr);
-    const boost: BoostRecord = {
-      id: crypto.randomUUID(),
-      brandId: req.userId!,
-      title: data.title,
-      mediaUrl: data.mediaUrl,
-      mediaType: data.mediaType,
-      mandatoryCaption: data.mandatoryCaption,
-      ctaLink: data.ctaLink,
-      niches: data.niches,
-      location: data.location,
-      grossDepositKr: split.grossDepositKr,
-      platformFeeKr: split.platformFeeKr,
-      creatorPoolKr: split.creatorPoolKr,
-      remainingPoolKr: split.creatorPoolKr,
-      maxConcurrentSlots,
-      status: 'LIVE',
-      createdAt: new Date().toISOString(),
-      slots: [],
-    };
-    boostsStore.set(boost.id, boost);
-    res.status(201).json(boost);
+
+    const created = await (prisma as any).boost.create({
+      data: {
+        id: crypto.randomUUID(),
+        brand_id: req.userId!,
+        title: data.title,
+        media_url: data.mediaUrl,
+        media_type: data.mediaType,
+        mandatory_caption: data.mandatoryCaption,
+        cta_link: data.ctaLink,
+        niches: data.niches,
+        location: data.location,
+        gross_deposit_kr: split.grossDepositKr,
+        platform_fee_kr: split.platformFeeKr,
+        creator_pool_kr: split.creatorPoolKr,
+        remaining_pool_kr: split.creatorPoolKr,
+        max_concurrent_slots: maxConcurrentSlots,
+        status: 'LIVE',
+      },
+      include: { slots: true },
+    });
+
+    res.status(201).json(serializeBoost(created));
   } catch (error: any) {
     res.status(400).json({ error: error.name === 'ZodError' ? 'Validation failed' : error.message, details: error.errors });
   }
 });
 
-// POST /api/v1/boosts/:id/claim — Creator claims a 400 Kr slot (24h timer)
-router.post('/:id/claim', authMiddleware, (req: AuthRequest, res: Response) => {
-  const boost = boostsStore.get(String(req.params.id));
-  if (!boost) {
-    res.status(404).json({ error: 'Boost not found' });
-    return;
+// POST /api/v1/boosts/:id/claim — Claim a 400 Kr slot (24h timer) atomically in Postgres
+router.post('/:id/claim', authMiddleware, async (req: AuthRequest, res: Response) => {
+  try {
+    const boostId = String(req.params.id);
+    const userId = req.userId!;
+
+    const result = await prisma.$transaction(async (tx: any) => {
+      const boost = await tx.boost.findUnique({
+        where: { id: boostId },
+        include: { slots: true },
+      });
+      if (!boost) {
+        throw Object.assign(new Error('Boost not found'), { status: 404 });
+      }
+
+      const now = new Date();
+      let freedKr = 0;
+      for (const s of boost.slots) {
+        if (s.status === 'CLAIMED' && s.expires_at < now) {
+          await tx.boost_slot.update({
+            where: { id: s.id },
+            data: { status: 'EXPIRED', reserved_kr: 0 },
+          });
+          freedKr += s.reserved_kr;
+        }
+      }
+
+      const remainingPool = boost.remaining_pool_kr + freedKr;
+      const activeSlot = boost.slots.find(
+        (s: any) =>
+          s.creator_id === userId &&
+          !['EXPIRED', 'REJECTED'].includes(s.status) &&
+          !(s.status === 'CLAIMED' && s.expires_at < now)
+      );
+      if (activeSlot) {
+        throw Object.assign(new Error('You already have an active slot on this Boost'), { status: 400 });
+      }
+
+      if (remainingPool < KRIETIVA_RULES.BOOST_MAX_PAYOUT_PER_CREATOR_KR) {
+        throw Object.assign(new Error('All slots are currently reserved. Please check back soon.'), { status: 409 });
+      }
+
+      const trackingId = generateBoostTrackingId(boost.id, userId);
+      const expiresAt = new Date(now.getTime() + KRIETIVA_RULES.BOOST_SLOT_CLAIM_HOURS * 3600 * 1000);
+
+      const slot = await tx.boost_slot.create({
+        data: {
+          id: crypto.randomUUID(),
+          boost_id: boost.id,
+          creator_id: userId,
+          tracking_id: trackingId,
+          reserved_kr: KRIETIVA_RULES.BOOST_MAX_PAYOUT_PER_CREATOR_KR,
+          status: 'CLAIMED',
+          claimed_at: now,
+          expires_at: expiresAt,
+        },
+      });
+
+      await tx.boost.update({
+        where: { id: boost.id },
+        data: { remaining_pool_kr: remainingPool - KRIETIVA_RULES.BOOST_MAX_PAYOUT_PER_CREATOR_KR },
+      });
+
+      return { boost, slot };
+    });
+
+    res.status(201).json({
+      slot: serializeSlot(result.slot),
+      watermarkedCaption: `${result.boost.mandatory_caption} #${result.slot.tracking_id}`,
+      ctaLink: result.boost.cta_link,
+      mediaUrl: result.boost.media_url,
+    });
+  } catch (error: any) {
+    res.status(error.status || 400).json({ error: error.message });
   }
-
-  // Release expired slots automatically
-  const now = Date.now();
-  for (const s of boost.slots) {
-    if (s.status === 'CLAIMED' && new Date(s.expiresAt).getTime() < now) {
-      s.status = 'EXPIRED';
-      boost.remainingPoolKr += s.reservedKr;
-      s.reservedKr = 0;
-    }
-  }
-
-  const alreadyClaimed = boost.slots.find(
-    (s) => s.creatorId === req.userId && s.status !== 'EXPIRED' && s.status !== 'REJECTED'
-  );
-  if (alreadyClaimed) {
-    res.status(400).json({ error: 'You already have an active slot on this Boost', slot: alreadyClaimed });
-    return;
-  }
-
-  if (boost.remainingPoolKr < KRIETIVA_RULES.BOOST_MAX_PAYOUT_PER_CREATOR_KR) {
-    res.status(409).json({ error: 'All slots are currently reserved. Please check back soon.' });
-    return;
-  }
-
-  const trackingId = generateBoostTrackingId(boost.id, req.userId!);
-  const expiresAt = new Date(now + KRIETIVA_RULES.BOOST_SLOT_CLAIM_HOURS * 3600 * 1000).toISOString();
-  const slot: BoostSlot = {
-    id: crypto.randomUUID(),
-    boostId: boost.id,
-    creatorId: req.userId!,
-    trackingId,
-    reservedKr: KRIETIVA_RULES.BOOST_MAX_PAYOUT_PER_CREATOR_KR,
-    status: 'CLAIMED',
-    claimedAt: new Date(now).toISOString(),
-    expiresAt,
-    revisionsUsed: 0,
-  };
-
-  boost.remainingPoolKr -= slot.reservedKr;
-  boost.slots.push(slot);
-  res.status(201).json({
-    slot,
-    watermarkedCaption: `${boost.mandatoryCaption} #${trackingId}`,
-    ctaLink: boost.ctaLink,
-    mediaUrl: boost.mediaUrl,
-  });
 });
 
-// POST /api/v1/boosts/:id/slots/:slotId/submit-proof — Whitelisted platform check + 5s recording
-router.post('/:id/slots/:slotId/submit-proof', authMiddleware, (req: AuthRequest, res: Response) => {
+// POST /api/v1/boosts/:id/slots/:slotId/submit-proof — Whitelisted platform check + 5s analytics recording
+router.post('/:id/slots/:slotId/submit-proof', authMiddleware, async (req: AuthRequest, res: Response) => {
   try {
-    const boost = boostsStore.get(String(req.params.id));
-    const slot = boost?.slots.find((s) => s.id === String(req.params.slotId) && s.creatorId === req.userId);
-    if (!boost || !slot) {
+    const boostId = String(req.params.id);
+    const slotId = String(req.params.slotId);
+    const slot = await (prisma as any).boost_slot.findFirst({
+      where: { id: slotId, boost_id: boostId, creator_id: req.userId! },
+    });
+    if (!slot) {
       res.status(404).json({ error: 'Boost slot not found' });
       return;
     }
@@ -203,83 +240,101 @@ router.post('/:id/slots/:slotId/submit-proof', authMiddleware, (req: AuthRequest
       return;
     }
 
-    slot.postUrl = data.postUrl;
-    slot.analyticsRecordingUrl = data.analyticsRecordingUrl;
-    slot.verifiedViews = data.claimedViews;
-    slot.status = 'PENDING_ADMIN_CHECK';
-    slot.brandReviewDeadline = new Date(
+    // 72h brand review window
+    const brandReviewDeadline = new Date(
       Date.now() + KRIETIVA_RULES.BOOST_BRAND_REVIEW_HOURS * 3600 * 1000
-    ).toISOString();
+    );
 
-    res.status(200).json({ slot });
+    const updated = await (prisma as any).boost_slot.update({
+      where: { id: slot.id },
+      data: {
+        post_url: data.postUrl,
+        analytics_recording_url: data.analyticsRecordingUrl,
+        verified_views: data.claimedViews,
+        status: 'PENDING_ADMIN_CHECK',
+        brand_review_deadline: brandReviewDeadline,
+      },
+    });
+
+    res.status(200).json({ slot: serializeSlot(updated) });
   } catch (error: any) {
     res.status(400).json({ error: error.message });
   }
 });
 
-// POST /api/v1/boosts/:id/slots/:slotId/review — Brand 48h Review (Approve / Max 2 Revisions / Flag)
-router.post('/:id/slots/:slotId/review', authMiddleware, (req: AuthRequest, res: Response) => {
+// POST /api/v1/boosts/:id/slots/:slotId/review — Brand 72h Review (Approve / Flag Violation; NO revisions)
+router.post('/:id/slots/:slotId/review', authMiddleware, async (req: AuthRequest, res: Response) => {
   try {
-    const boost = boostsStore.get(String(req.params.id));
-    if (!boost || boost.brandId !== req.userId) {
-      res.status(403).json({ error: 'Only the brand owner can review this Boost submission' });
-      return;
-    }
-    const slot = boost.slots.find((s) => s.id === String(req.params.slotId));
-    if (!slot) {
-      res.status(404).json({ error: 'Slot not found' });
+    const boostId = String(req.params.id);
+    const slotId = String(req.params.slotId);
+
+    if (req.body?.action === 'REQUEST_REVISION') {
+      res.status(400).json({
+        error: 'Brand revisions are not applicable on Boosts because the brand supplies the media.',
+        code: 'REVISIONS_DISABLED_FOR_BOOSTS',
+      });
       return;
     }
 
     const data = brandReviewSchema.parse(req.body);
-    if (data.action === 'REQUEST_REVISION') {
-      if (slot.revisionsUsed >= KRIETIVA_RULES.BOOST_MAX_REVISIONS) {
-        res.status(400).json({ error: 'Maximum of 2 brand revisions already used' });
-        return;
+
+    const result = await prisma.$transaction(async (tx: any) => {
+      const boost = await tx.boost.findUnique({ where: { id: boostId } });
+      if (!boost || boost.brand_id !== req.userId!) {
+        throw Object.assign(new Error('Only the brand owner can review this Boost submission'), { status: 403 });
       }
-      slot.revisionsUsed += 1;
-      slot.status = 'REVISION_REQUESTED';
-      slot.brandReviewNote = data.note;
-      res.status(200).json({ slot });
-      return;
-    }
+      const slot = await tx.boost_slot.findFirst({ where: { id: slotId, boost_id: boostId } });
+      if (!slot) {
+        throw Object.assign(new Error('Slot not found'), { status: 404 });
+      }
 
-    if (data.action === 'FLAG_VIOLATION') {
-      slot.status = 'REJECTED';
-      slot.brandReviewNote = data.note;
-      boost.remainingPoolKr += slot.reservedKr;
-      slot.reservedKr = 0;
-      res.status(200).json({ slot });
-      return;
-    }
+      if (data.action === 'FLAG_VIOLATION') {
+        const updatedSlot = await tx.boost_slot.update({
+          where: { id: slot.id },
+          data: { status: 'REJECTED', brand_review_note: data.note, reserved_kr: 0 },
+        });
+        const updatedBoost = await tx.boost.update({
+          where: { id: boost.id },
+          data: { remaining_pool_kr: { increment: slot.reserved_kr } },
+        });
+        return { slot: updatedSlot, payout: null, remainingPoolKr: updatedBoost.remaining_pool_kr };
+      }
 
-    // APPROVE — strict 1,000-view block payout + 48-72h clearance hold
-    const views = data.verifiedViews ?? slot.verifiedViews ?? 0;
-    const payout = calculateBoostMilestonePayout(views);
-    slot.verifiedViews = views;
-    slot.payoutKr = payout.payoutKr;
-    slot.status = 'APPROVED';
-    slot.clearanceReleaseAt = new Date(
-      Date.now() + KRIETIVA_RULES.CLEARANCE_HOLD_MIN_HOURS * 3600 * 1000
-    ).toISOString();
+      // APPROVE — strict 1,000-view block payout + 72h clearance hold
+      const views = data.verifiedViews ?? slot.verified_views ?? 0;
+      const payout = calculateBoostMilestonePayout(views);
+      const clearanceReleaseAt = new Date(
+        Date.now() + KRIETIVA_RULES.CLEARANCE_HOLD_HOURS * 3600 * 1000
+      );
 
-    // Return unused reserved Kr back to the creator escrow pool immediately
-    boost.remainingPoolKr += payout.unpaidReturnedKr;
-    slot.reservedKr = payout.payoutKr;
+      const updatedSlot = await tx.boost_slot.update({
+        where: { id: slot.id },
+        data: {
+          verified_views: views,
+          payout_kr: payout.payoutKr,
+          status: 'APPROVED',
+          brand_review_note: data.note,
+          clearance_release_at: clearanceReleaseAt,
+          reserved_kr: payout.payoutKr,
+        },
+      });
+
+      const updatedBoost = await tx.boost.update({
+        where: { id: boost.id },
+        data: { remaining_pool_kr: { increment: payout.unpaidReturnedKr } },
+      });
+
+      return { slot: updatedSlot, payout, remainingPoolKr: updatedBoost.remaining_pool_kr };
+    });
 
     res.status(200).json({
-      slot,
-      payout,
-      remainingPoolKr: boost.remainingPoolKr,
+      slot: serializeSlot(result.slot),
+      payout: result.payout,
+      remainingPoolKr: result.remainingPoolKr,
     });
   } catch (error: any) {
-    res.status(400).json({ error: error.message });
+    res.status(error.status || 400).json({ error: error.message });
   }
-});
-
-// GET /api/v1/boosts/rules — Canonical rules & calculators for client sync
-router.get('/rules', (_req: AuthRequest, res: Response) => {
-  res.status(200).json(KRIETIVA_RULES);
 });
 
 export default router;

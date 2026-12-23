@@ -28,15 +28,18 @@ object KrietivaRules {
     const val BOOST_MAX_PAYOUT_PER_CREATOR_KR = 400.0
     const val BOOST_VIEW_CAP = 2_000
     const val BOOST_SLOT_CLAIM_HOURS = 24
-    const val BOOST_BRAND_REVIEW_HOURS = 48
-    const val BOOST_MAX_REVISIONS = 2
-    const val CLEARANCE_HOLD_HOURS_MIN = 48
-    const val CLEARANCE_HOLD_HOURS_MAX = 72
+    const val BOOST_BRAND_REVIEW_HOURS = 72
+    const val BOOST_MAX_REVISIONS = 0
+    const val CLEARANCE_HOLD_HOURS = 72
 
     // Campaign Weights (20% Votes / 30% Tasks / 50% Brand Judge)
+    // Auto-finalization after 72h routes to Platform Admin for approve/reject (never pays winners directly)
     const val CAMPAIGN_VOTE_WEIGHT = 0.20
     const val CAMPAIGN_TASK_WEIGHT = 0.30
     const val CAMPAIGN_JUDGE_WEIGHT = 0.50
+    const val CAMPAIGN_JUDGING_AUTO_FINALIZE_HOURS = 72
+    const val CAMPAIGN_MAX_FREE_REVISIONS = 2
+    const val CAMPAIGN_AUTO_FINALIZE_REQUIRES_ADMIN_APPROVAL = true
 
     // Gig Deliverable Checklist Weights (0% voting)
     const val GIG_BRIEF_WEIGHT = 0.40

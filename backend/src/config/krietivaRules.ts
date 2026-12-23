@@ -22,9 +22,10 @@ export const KRIETIVA_RULES = {
   BOOST_VIEW_CAP: 2_000,
   BOOST_MAX_PAYOUT_PER_CREATOR_KR: 400,
   BOOST_SLOT_CLAIM_HOURS: 24,
-  BOOST_BRAND_REVIEW_HOURS: 48,
-  BOOST_MAX_REVISIONS: 2,
-  CLEARANCE_HOLD_MIN_HOURS: 48,
+  BOOST_BRAND_REVIEW_HOURS: 72, // 72h brand review window
+  BOOST_MAX_REVISIONS: 0,       // No brand revisions on Boosts (brand supplies the media)
+  CLEARANCE_HOLD_HOURS: 72,     // Strict 72h clearance hold
+  CLEARANCE_HOLD_MIN_HOURS: 72,
   CLEARANCE_HOLD_MAX_HOURS: 72,
 
   // Campaign Scoring Weights
@@ -32,6 +33,8 @@ export const KRIETIVA_RULES = {
   CAMPAIGN_TASK_WEIGHT: 0.30,
   CAMPAIGN_JUDGE_WEIGHT: 0.50,
   CAMPAIGN_JUDGING_AUTO_FINALIZE_HOURS: 72,
+  CAMPAIGN_MAX_FREE_REVISIONS: 2,
+  CAMPAIGN_AUTO_FINALIZE_REQUIRES_ADMIN_APPROVAL: true,
 
   // Gig Scoring Weights (community voting disabled = 0%)
   GIG_BRIEF_WEIGHT: 0.40,
@@ -144,6 +147,34 @@ export function calculateCampaignWeightedScore(params: {
   const taskPoints = Math.min(100, Math.max(0, params.taskCompletion0to100)) * KRIETIVA_RULES.CAMPAIGN_TASK_WEIGHT;
   const judgePoints = Math.min(50, Math.max(0, params.brandJudgeScore0to50)); // already 0..50 (50% max)
   return Math.round((votePoints + taskPoints + judgePoints) * 100) / 100;
+}
+
+/**
+ * Campaign auto-finalization NEVER pays winners directly.
+ * It always routes to Platform Admin for approve/reject and explicitly flags
+ * whether the brand completed its judgement within the 72h window.
+ */
+export function buildCampaignFinalizationRecord(params: {
+  campaignId: string;
+  brandJudged: boolean;
+  finalizedBy: 'BRAND' | 'AUTO_TIMER_72H';
+  combinedScore: number;
+}) {
+  return {
+    campaignId: params.campaignId,
+    status: 'PENDING_ADMIN_APPROVAL' as const,
+    requiresAdminApproval: true,
+    directPayoutBlocked: true,
+    brandJudged: params.brandJudged,
+    judgementStatusLabel: params.brandJudged
+      ? 'Judged by brand/business'
+      : 'Not judged by brand/business (auto-finalized after 72h)',
+    finalizedBy: params.finalizedBy,
+    combinedScore: params.combinedScore,
+    clearanceHoldHours: KRIETIVA_RULES.CLEARANCE_HOLD_HOURS,
+    maxFreeRevisions: KRIETIVA_RULES.CAMPAIGN_MAX_FREE_REVISIONS,
+    finalizedAt: new Date().toISOString(),
+  };
 }
 
 export function calculateGigDeliverableScore(params: {

@@ -60,7 +60,7 @@ class JudgingPortalScreen : Screen {
                             Surface(color = KrietivaColors.SurfaceVariant, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
                                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Text("Campaign Judging Board", fontWeight = FontWeight.Bold, color = KrietivaColors.OnSurface)
-                                    Text("Weighted scoring: 20% Community Votes • 30% Deliverable Tasks • 50% Brand Judge (1–50 slider). Auto-finalizes 72h after deadline.", fontSize = 12.sp, color = KrietivaColors.OnSurfaceVariant)
+                                    Text("Weighted scoring: 20% Community Votes • 30% Deliverable Tasks • 50% Brand Judge (1–50 slider). Max 2 free revisions. After 72h, auto-finalization routes to Platform Admin for approve/reject (never pays winners directly) and flags whether the brand made the judgement.", fontSize = 12.sp, color = KrietivaColors.OnSurfaceVariant)
                                     var judgeScore by remember { mutableStateOf(35f) }
                                     Text("Sample Brand Judge Score: ${judgeScore.toInt()} / 50", color = KrietivaColors.Primary, fontWeight = FontWeight.SemiBold)
                                     Slider(value = judgeScore, onValueChange = { judgeScore = it }, valueRange = 0f..50f)
@@ -73,8 +73,8 @@ class JudgingPortalScreen : Screen {
                         1 -> {
                             Surface(color = KrietivaColors.SurfaceVariant, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
                                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    Text("Boost Audit Queue (48h Window)", fontWeight = FontWeight.Bold, color = KrietivaColors.OnSurface)
-                                    Text("Two-step verification: Admin checks organic traffic → Brand has 48h to Approve, Request Revision (Max 2), or Flag Violation. Approved payouts enter 48–72h clearance hold.", fontSize = 12.sp, color = KrietivaColors.OnSurfaceVariant)
+                                    Text("Boost Audit Queue (72h Window)", fontWeight = FontWeight.Bold, color = KrietivaColors.OnSurface)
+                                    Text("Two-step verification: Admin checks organic traffic → Brand has 72h to Approve or Flag Violation (no revisions — brand supplies the media). Approved payouts enter a 72h clearance hold.", fontSize = 12.sp, color = KrietivaColors.OnSurfaceVariant)
                                     Button(onClick = { navigator.push(BoostsScreen()) }, modifier = Modifier.fillMaxWidth()) {
                                         Text("Open Boosts Feed")
                                     }

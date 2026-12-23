@@ -222,7 +222,7 @@ class CreateModeWizardScreen(
                             CreationMode.BOOST -> {
                                 val maxSlots = KrietivaRules.calculateBoostMaxSlots(escrowSplit.creatorPoolKr)
                                 Text("Max Concurrent Creator Slots: $maxSlots", fontWeight = FontWeight.Bold, color = KrietivaColors.Primary)
-                                Text("200 Kr per 1,000 verified views • Strict 2,000-view (400 Kr) cap per creator • 24h claim timer", fontSize = 12.sp, color = KrietivaColors.OnSurfaceVariant)
+                                Text("200 Kr per 1,000 verified views • Strict 2,000-view (400 Kr) cap • 24h claim timer • 72h brand review (no revisions) • 72h clearance hold", fontSize = 12.sp, color = KrietivaColors.OnSurfaceVariant)
                             }
                             CreationMode.GIG -> {
                                 Text("Target Creators: $targetCreators • Community Voting: Disabled (0%)", fontWeight = FontWeight.SemiBold, color = KrietivaColors.OnSurface)

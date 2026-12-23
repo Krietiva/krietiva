@@ -3444,3 +3444,52 @@ enum WithdrawalStatus {
   CANCELLED
   FLAGGED
 }
+
+// ─── BOOSTS (PAY-PER-VIEW MEDIA DISTRIBUTION) ─────────────────────────
+model boost {
+  id                   String       @id
+  brand_id             String
+  title                String
+  media_url            String
+  media_type           String       @default("video")
+  mandatory_caption    String
+  cta_link             String
+  niches               String[]     @default([])
+  location             String
+  gross_deposit_kr     Float
+  platform_fee_kr      Float
+  creator_pool_kr      Float
+  remaining_pool_kr    Float
+  max_concurrent_slots Int
+  status               String       @default("LIVE")
+  created_at           DateTime     @default(now())
+  updated_at           DateTime     @updatedAt
+  slots                boost_slot[]
+
+  @@index([brand_id])
+  @@index([status])
+  @@index([created_at])
+}
+
+model boost_slot {
+  id                      String    @id
+  boost_id                String
+  creator_id              String
+  tracking_id             String    @unique
+  reserved_kr             Float     @default(400)
+  status                  String    @default("CLAIMED")
+  claimed_at              DateTime  @default(now())
+  expires_at              DateTime
+  post_url                String?
+  analytics_recording_url String?
+  verified_views          Int?
+  payout_kr               Float?
+  brand_review_note       String?
+  brand_review_deadline   DateTime?
+  clearance_release_at    DateTime?
+  boost                   boost     @relation(fields: [boost_id], references: [id], onDelete: Cascade)
+
+  @@index([boost_id])
+  @@index([creator_id])
+  @@index([status])
+}
