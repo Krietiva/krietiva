@@ -60,10 +60,17 @@ object ApiConstants {
     // Feed
     const val FEED = "$API_VERSION/feed"
 
-    // Contests
+    // Campaigns (refactored from Contests)
     const val CONTESTS = "$API_VERSION/contests"
     const val CONTESTS_MY_CONTESTS = "$API_VERSION/contests/my-contests"
     const val CONTESTS_MY_ENTRIES = "$API_VERSION/contests/my-entries"
+    const val CAMPAIGNS = "$API_VERSION/campaigns"
+
+    // Boosts (Pay-Per-View media distribution)
+    const val BOOSTS = "$API_VERSION/boosts"
+
+    // Gigs (refactored from Marketplace Campaigns)
+    const val GIGS = "$API_VERSION/gigs"
 
     // Shop
     const val SHOP_PRODUCTS = "$API_VERSION/shop/products"

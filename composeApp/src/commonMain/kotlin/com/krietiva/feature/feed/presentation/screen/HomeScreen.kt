@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import cafe.adriel.voyager.core.screen.Screen
 
-private val tabs = listOf("Contests", "Discover", "Lovers", "Admiring")
+private val tabs = listOf("Campaigns", "Discover", "Lovers", "Admiring")
 
 class HomeScreen : Screen {
     @Composable

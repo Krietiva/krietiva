@@ -88,7 +88,7 @@ object MarketplaceTab : Tab {
     override val options: TabOptions
         @Composable get() {
             val icon = painterResource(Res.drawable.ic_campaign)
-            return remember { TabOptions(index = 2u, title = "Marketplace", icon = icon) }
+            return remember { TabOptions(index = 2u, title = "Gigs", icon = icon) }
         }
 
     @Composable
@@ -149,7 +149,7 @@ class ExploreScreen : Screen {
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp)
                     .padding(bottom = 12.dp),
-                placeholder = { Text("Search users, groups, products, contests…") },
+                placeholder = { Text("Search users, groups, products, campaigns, boosts, gigs…") },
                 leadingIcon = {
                     Icon(painterResource(Res.drawable.ic_search), contentDescription = null, tint = KrietivaColors.OnSurfaceVariant)
                 },
@@ -233,10 +233,10 @@ class ExploreScreen : Screen {
                         }
                     }
 
-                    // Trending Contests
+                    // Trending Campaigns (refactored from Contests)
                     item {
                         if (exploreState.trendingContests.isNotEmpty()) {
-                            SectionHeader("🏆 Trending Contests")
+                            SectionHeader("🏆 Trending Campaigns")
                             Spacer(Modifier.height(8.dp))
                         }
                     }
@@ -286,16 +286,16 @@ class ExploreScreen : Screen {
                         ) {
                             ExploreCard(
                                 emoji = "🏆",
-                                title = "Contests",
-                                subtitle = "Compete, win prizes & grow",
+                                title = "Campaigns",
+                                subtitle = "Open competitions & prizes",
                                 gradient = listOf(KrietivaColors.Warning.copy(alpha = 0.8f), KrietivaColors.Warning),
                                 modifier = Modifier.weight(1f),
                                 onClick = { navigator.push(com.krietiva.feature.contests.presentation.screen.ContestFeedScreen()) }
                             )
                             ExploreCard(
-                                emoji = "🛒",
-                                title = "Marketplace",
-                                subtitle = "Brand partnerships & deals",
+                                emoji = "💼",
+                                title = "Gigs",
+                                subtitle = "Custom UGC brand deals",
                                 gradient = listOf(androidx.compose.ui.graphics.Color(0xFF9C27B0).copy(alpha = 0.8f), androidx.compose.ui.graphics.Color(0xFF7B1FA2)),
                                 modifier = Modifier.weight(1f),
                                 onClick = { navigator.push(com.krietiva.feature.marketplace.presentation.screen.MarketplaceHomeScreen()) }
@@ -315,6 +315,30 @@ class ExploreScreen : Screen {
                                 gradient = listOf(KrietivaColors.Accent.copy(alpha = 0.8f), KrietivaColors.AccentDark),
                                 modifier = Modifier.weight(1f),
                                 onClick = { navigator.push(ShopScreen()) }
+                            )
+                            ExploreCard(
+                                emoji = "🚀",
+                                title = "Boosts",
+                                subtitle = "Earn 200 Kr per 1K views",
+                                gradient = listOf(androidx.compose.ui.graphics.Color(0xFF00ACC1), androidx.compose.ui.graphics.Color(0xFF007C91)),
+                                modifier = Modifier.weight(1f),
+                                onClick = { navigator.push(com.krietiva.feature.boosts.presentation.screen.BoostsScreen()) }
+                            )
+                        }
+                        Spacer(Modifier.height(16.dp))
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(16.dp)
+                        ) {
+                            ExploreCard(
+                                emoji = "⚖️",
+                                title = "Judging Portal",
+                                subtitle = "Campaigns, Boosts & Gigs",
+                                gradient = listOf(androidx.compose.ui.graphics.Color(0xFF3949AB), androidx.compose.ui.graphics.Color(0xFF283593)),
+                                modifier = Modifier.weight(1f),
+                                onClick = { navigator.push(com.krietiva.feature.boosts.presentation.screen.JudgingPortalScreen()) }
                             )
                             Spacer(Modifier.weight(1f))
                         }

@@ -22,6 +22,7 @@ import paymentRoutes from './modules/payments/payment.routes.js';
 import shortsRoutes from './modules/shorts/shorts.routes.js';
 import feedRoutes from './modules/feed/feed.routes.js';
 import contestsRoutes from './modules/contests/contests.routes.js';
+import boostsRoutes from './modules/boosts/boosts.routes.js';
 import userRoutes from './modules/user/user.routes.js';
 import shopRoutes from './modules/shop/shop.routes.js';
 import analyticsRoutes from './modules/analytics/analytics.routes.js';
@@ -172,6 +173,8 @@ app.use('/api/v1/payments', paymentRoutes);
 app.use('/api/v1/shorts', shortsRoutes);
 app.use('/api/v1/feed', feedRoutes);
 app.use('/api/v1/contests', contestsRoutes);
+app.use('/api/v1/campaigns', contestsRoutes); // Renamed alias: Contests -> Campaigns
+app.use('/api/v1/boosts', boostsRoutes);       // New Pay-Per-View Boosts engine
 app.use('/api/v1/shop', shopRoutes);
 app.use('/api/v1/analytics', analyticsRoutes);
 app.use('/api/v1/ads', adsRoutes);
@@ -189,6 +192,7 @@ app.use('/api/v1/chat', chatRoutes);
 app.use('/api/v1/stories', storiesRoutes);
 app.use('/api/v1/notifications', notificationsRoutes);
 app.use('/api/v1/marketplace', marketplaceRoutes);
+app.use('/api/v1/gigs', marketplaceRoutes);    // Renamed alias: Marketplace/Campaigns -> Gigs
 app.use('/api/v1/oauth', oauthRoutes);
 app.use('/api/v1/rar', rembrandtRarRoutes);
 

@@ -205,8 +205,12 @@ private fun CreateBottomSheet(onDismiss: () -> Unit) {
                     navigator.push(com.krietiva.feature.shorts.presentation.screen.CreateShortScreen())
                     onDismiss()
                 }
-                CreateOption("Contest", "🏆", Color(0xFFFFB300)) {
-                    navigator.push(com.krietiva.feature.contests.presentation.screen.CreateContestScreen())
+                CreateOption("Campaign", "🏆", Color(0xFFFFB300)) {
+                    navigator.push(com.krietiva.feature.boosts.presentation.screen.CreateModeWizardScreen())
+                    onDismiss()
+                }
+                CreateOption("Boost", "🚀", Color(0xFF00ACC1)) {
+                    navigator.push(com.krietiva.feature.boosts.presentation.screen.CreateModeWizardScreen(initialMode = com.krietiva.feature.boosts.presentation.screen.CreationMode.BOOST))
                     onDismiss()
                 }
                 CreateOption("Product", "🛍️", Color(0xFF43A047)) {
