@@ -156,6 +156,7 @@ class ChatListScreen : Screen {
                                 if (!isRefreshing) {
                                     isRefreshing = true
                                     viewModel.refreshChats()
+                                    storiesViewModel.refresh()
                                     scope.launch {
                                         delay(1000)
                                         isRefreshing = false
@@ -179,6 +180,10 @@ class ChatListScreen : Screen {
                 ChatFloatingActionMenu(
                     expanded = showChatMenu,
                     onExpandChange = { showChatMenu = it },
+                    onNewStory = {
+                        navigator.push(com.krietiva.feature.stories.presentation.screen.CreateStoryScreen())
+                        showChatMenu = false
+                    },
                     onNewDirectChat = {
                         navigator.push(com.krietiva.feature.chat.presentation.screen.UserSearchScreen())
                         showChatMenu = false
@@ -332,12 +337,32 @@ class ChatListScreen : Screen {
                                         else 
                                             (otherParticipant?.user?.displayName ?: item.chat.name ?: "Chat")
 
+                                        val otherUserId = otherParticipant?.user?.id ?: otherParticipant?.userId
+                                        val peerStoryGroup = if (item.chat.type == ChatType.DIRECT && otherUserId != null && otherUserId != state.currentUserId) {
+                                            storiesState.storyGroups.firstOrNull { it.creator.id == otherUserId }
+                                        } else null
+
                                         ChatItem(
                                             chat = item.chat,
                                             currentUserId = state.currentUserId,
-                                            hasActiveStory = item.chat.participants.any { p ->
-                                                p.user?.id in storyCreatorIds
-                                            }
+                                            hasActiveStory = peerStoryGroup != null,
+                                            onAvatarClick = if (peerStoryGroup != null) {
+                                                {
+                                                    val allGroups = if (storiesState.myStories != null) {
+                                                        listOf(storiesState.myStories!!) + storiesState.storyGroups
+                                                    } else storiesState.storyGroups
+                                                    val idx = allGroups.indexOfFirst { it.creator.id == peerStoryGroup.creator.id }.coerceAtLeast(0)
+                                                    navigator.push(
+                                                        StoryViewerScreen(
+                                                            initialGroupIndex = idx,
+                                                            storyGroups = allGroups,
+                                                            onStoryViewed = { storiesViewModel.markStoryAsViewed(it) },
+                                                            onStoryDeleted = { storiesViewModel.deleteStory(it) },
+                                                            currentUserId = currentUserId
+                                                        )
+                                                    )
+                                                }
+                                            } else null
                                         ) {
                                             navigator.push(ChatRoomScreen(
                                                 item.chat.id, 
@@ -369,7 +394,13 @@ sealed class ChatListItem {
 }
 
 @Composable
-fun ChatItem(chat: Chat, currentUserId: String, hasActiveStory: Boolean = false, onClick: () -> Unit) {
+fun ChatItem(
+    chat: Chat,
+    currentUserId: String,
+    hasActiveStory: Boolean = false,
+    onAvatarClick: (() -> Unit)? = null,
+    onClick: () -> Unit
+) {
     val storyRingColor = Color(0xFFFFCC00) // Yellow ring for active stories
     val otherParticipant = if (chat.type == ChatType.DIRECT) {
         chat.participants.firstOrNull { it.userId != currentUserId && it.user?.id != currentUserId }
@@ -397,6 +428,9 @@ fun ChatItem(chat: Chat, currentUserId: String, hasActiveStory: Boolean = false,
                     } else {
                         Modifier
                     }
+                )
+                .then(
+                    if (onAvatarClick != null) Modifier.clickable(onClick = onAvatarClick) else Modifier
                 ),
             contentAlignment = Alignment.Center
         ) {
@@ -518,6 +552,7 @@ private fun formatTime(instant: Instant): String {
 fun ChatFloatingActionMenu(
     expanded: Boolean,
     onExpandChange: (Boolean) -> Unit,
+    onNewStory: () -> Unit,
     onNewDirectChat: () -> Unit,
     onNewGroup: () -> Unit
 ) {
@@ -534,6 +569,12 @@ fun ChatFloatingActionMenu(
                 horizontalAlignment = Alignment.End,
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                ChatMenuOption(
+                    icon = "📸",
+                    label = "New Story",
+                    onClick = onNewStory
+                )
+
                 ChatMenuOption(
                     icon = "👥",
                     label = "New Group",

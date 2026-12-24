@@ -143,6 +143,51 @@ class ChatRoomScreen(private val chatId: String, private val chatTitle: String) 
                         IconButton(onClick = { navigator.pop() }) {
                             Icon(painterResource(Res.drawable.ic_arrow_back), contentDescription = "Back")
                         }
+                    },
+                    actions = {
+                        if (state.chatType == com.krietiva.feature.chat.domain.model.ChatType.GROUP) {
+                            var menuOpen by remember { mutableStateOf(false) }
+                            val isGroupAdmin = state.chat?.participants?.any {
+                                (it.userId == state.currentUserId || it.user?.id == state.currentUserId) && it.role == "admin"
+                            } == true
+                            Box {
+                                IconButton(onClick = { menuOpen = true }) {
+                                    Icon(painterResource(Res.drawable.ic_more_vert), contentDescription = "Group options")
+                                }
+                                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                                    DropdownMenuItem(
+                                        text = { Text("Group Info") },
+                                        onClick = {
+                                            menuOpen = false
+                                            navigator.push(com.krietiva.feature.chat.presentation.info.GroupInfoScreen(chatId))
+                                        }
+                                    )
+                                    if (isGroupAdmin) {
+                                        DropdownMenuItem(
+                                            text = { Text("Manage Group & Members") },
+                                            onClick = {
+                                                menuOpen = false
+                                                navigator.push(com.krietiva.feature.chat.presentation.settings.GroupSettingsScreen(chatId))
+                                            }
+                                        )
+                                        DropdownMenuItem(
+                                            text = { Text("Paid Lock & Join Form") },
+                                            onClick = {
+                                                menuOpen = false
+                                                navigator.push(com.krietiva.feature.chat.presentation.settings.GroupLockSettingsScreen(chatId))
+                                            }
+                                        )
+                                    }
+                                    DropdownMenuItem(
+                                        text = { Text("Report / Leave Group") },
+                                        onClick = {
+                                            menuOpen = false
+                                            navigator.push(com.krietiva.feature.chat.presentation.info.GroupInfoScreen(chatId))
+                                        }
+                                    )
+                                }
+                            }
+                        }
                     }
                 )
             },

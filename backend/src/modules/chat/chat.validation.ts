@@ -18,12 +18,16 @@ export const sendMessageSchema = z.object({
   body: z.object({
     payload: z.string().min(1, 'Message cannot be empty').max(10000, 'Message too long'),
     media_url: z.string().url().optional(),
+    mediaUrl: z.string().url().optional(),
     media_type: z.enum(['image', 'video', 'document']).optional(),
+    mediaType: z.enum(['image', 'video', 'document']).optional(),
     replyToId: z.string().uuid().optional(),
   }).refine(
     (data) => {
-      if (data.media_url && !data.media_type) return false;
-      if (data.media_type && !data.media_url) return false;
+      const url = data.media_url ?? data.mediaUrl;
+      const type = data.media_type ?? data.mediaType;
+      if (url && !type) return false;
+      if (type && !url) return false;
       return true;
     },
     {
@@ -34,15 +38,22 @@ export const sendMessageSchema = z.object({
 
 export const mediaUploadSignatureSchema = z.object({
   body: z.object({
-    media_type: z.enum(['image', 'video', 'document']),
+    media_type: z.enum(['image', 'video', 'document']).optional(),
+    mediaType: z.enum(['image', 'video', 'document']).optional(),
     resourceType: z.enum(['image', 'video', 'raw']),
+  }).refine((d) => Boolean(d.media_type ?? d.mediaType), {
+    message: 'media_type is required',
   }),
 });
 
 export const validateMediaSchema = z.object({
   body: z.object({
-    media_url: z.string().url('Invalid media URL'),
-    media_type: z.enum(['image', 'video', 'document']),
+    media_url: z.string().url('Invalid media URL').optional(),
+    mediaUrl: z.string().url('Invalid media URL').optional(),
+    media_type: z.enum(['image', 'video', 'document']).optional(),
+    mediaType: z.enum(['image', 'video', 'document']).optional(),
+  }).refine((d) => Boolean(d.media_url ?? d.mediaUrl) && Boolean(d.media_type ?? d.mediaType), {
+    message: 'media_url and media_type are required',
   }),
 });
 

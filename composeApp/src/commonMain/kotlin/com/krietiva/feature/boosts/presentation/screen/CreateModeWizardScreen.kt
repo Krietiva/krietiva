@@ -27,8 +27,10 @@ import com.krietiva.com.core.theme.KrietivaColors
 import com.krietiva.com.core.util.KrCurrencyFormatter
 import com.krietiva.com.core.util.KrietivaRules
 import io.ktor.client.HttpClient
+import io.ktor.client.request.get
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
+import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import kotlinx.coroutines.launch
@@ -44,7 +46,7 @@ enum class CreationMode(val label: String, val emoji: String, val minKr: Double,
         subtitle = "Open competition: 20% Votes / 30% Tasks / 50% Brand Judge."
     ),
     BOOST(
-        label = "Gig",
+        label = "Amplify",
         emoji = "🚀",
         minKr = KrietivaRules.BOOST_MIN_DEPOSIT_KR,
         subtitle = "Pay-Per-View media distribution: 200 Kr per 1,000 verified views."
@@ -81,7 +83,16 @@ class CreateModeWizardScreen(
         val httpClient = koinInject<HttpClient>()
         val scope = rememberCoroutineScope()
 
-        LaunchedEffect(Unit) { currencyProvider.start() }
+        var isBrandOrAdmin by remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) {
+            currencyProvider.start()
+            try {
+                val settings = httpClient.get("${ApiConstants.USERS_ME}/settings").bodyAsText()
+                isBrandOrAdmin = settings.contains("\"accountType\":\"BUSINESS\"") ||
+                    settings.contains("\"accountType\":\"SUPER_ADMIN\"") ||
+                    settings.contains("\"isAdmin\":true")
+            } catch (_: Exception) {}
+        }
 
         var step by remember { mutableStateOf(1) }
         var mode by remember { mutableStateOf(initialMode) }
@@ -139,7 +150,9 @@ class CreateModeWizardScreen(
                 when (step) {
                     1 -> {
                         Text("Select Mode", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = KrietivaColors.OnSurface)
-                        CreationMode.entries.forEach { option ->
+                        CreationMode.entries
+                            .filter { it != CreationMode.GIG || isBrandOrAdmin }
+                            .forEach { option ->
                             val selected = mode == option
                             Card(
                                 modifier = Modifier.fillMaxWidth().clickable {

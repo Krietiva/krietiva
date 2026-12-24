@@ -13,7 +13,8 @@ export class ChatMediaController {
     try {
       const userId = req.userId!;
       const chatId = String(req.params.chatId);
-      const { media_type, resourceType } = req.body;
+      const media_type = req.body.media_type ?? req.body.mediaType;
+      const resourceType = req.body.resourceType;
 
       // Verify user is participant in chat
       const participant = await prisma.chat_participant.findUnique({
@@ -78,7 +79,8 @@ export class ChatMediaController {
    */
   static async validateMedia(req: AuthRequest, res: Response, next: NextFunction) {
     try {
-      const { media_url, media_type } = req.body;
+      const media_url = req.body.media_url ?? req.body.mediaUrl;
+      const media_type = req.body.media_type ?? req.body.mediaType;
 
       // Validate media URL
       const validation = validateMediaUrl(media_url);
