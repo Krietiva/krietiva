@@ -6,9 +6,20 @@ export class StoriesController {
   static async createStory(req: AuthRequest, res: Response, next: NextFunction) {
     try {
       const userId = req.userId!;
-      const { media_url, media_type, text, privacy, expiresInHours } = req.body;
+      const media_url = req.body.media_url ?? req.body.mediaUrl ?? '';
+      const media_type = req.body.media_type ?? req.body.mediaType ?? 'text';
+      const { text, privacy, expiresInHours } = req.body;
       const story = await StoriesService.createStory(userId, media_url, media_type, text, privacy, expiresInHours);
-      res.status(201).json({ success: true, story });
+      res.status(201).json({
+        success: true,
+        story: {
+          ...story,
+          mediaUrl: story.media_url,
+          mediaType: story.media_type,
+          createdAt: story.created_at.toISOString(),
+          expiresAt: story.expires_at.toISOString(),
+        },
+      });
     } catch (error) {
       next(error);
     }

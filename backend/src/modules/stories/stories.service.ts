@@ -101,18 +101,23 @@ export class StoriesService {
       const creatorId = story.creator_id;
       if (!acc[creatorId]) {
         acc[creatorId] = {
-          creator: story.user,
+          creator: {
+            id: story.user.id,
+            username: story.user.username,
+            displayName: story.user.display_name,
+            avatarUrl: story.user.avatar_url,
+          },
           stories: [],
         };
       }
       
       acc[creatorId].stories.push({
         id: story.id,
-        media_url: story.media_url,
-        media_type: story.media_type,
+        mediaUrl: story.media_url,
+        mediaType: story.media_type,
         text: story.text,
-        created_at: story.created_at,
-        expires_at: story.expires_at,
+        createdAt: story.created_at instanceof Date ? story.created_at.toISOString() : story.created_at,
+        expiresAt: story.expires_at instanceof Date ? story.expires_at.toISOString() : story.expires_at,
         isViewed: story.story_view.length > 0,
       });
 
@@ -150,14 +155,19 @@ export class StoriesService {
 
     return [
       {
-        creator: user,
+        creator: {
+          id: user.id,
+          username: user.username,
+          displayName: user.display_name,
+          avatarUrl: user.avatar_url,
+        },
         stories: stories.map((story: any) => ({
           id: story.id,
-          media_url: story.media_url,
-          media_type: story.media_type,
+          mediaUrl: story.media_url,
+          mediaType: story.media_type,
           text: story.text,
-          created_at: story.created_at,
-          expires_at: story.expires_at,
+          createdAt: story.created_at instanceof Date ? story.created_at.toISOString() : story.created_at,
+          expiresAt: story.expires_at instanceof Date ? story.expires_at.toISOString() : story.expires_at,
           isViewed: false,
           viewsCount: story._count?.story_view ?? 0,
         })),

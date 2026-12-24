@@ -134,6 +134,13 @@ class ChatListScreen : Screen {
                         if (!isSearchExpanded) {
                             IconButton(
                                 onClick = {
+                                    navigator.push(com.krietiva.feature.chat.presentation.settings.ChatLockSettingsScreen())
+                                }
+                            ) {
+                                Text("🔒", fontSize = 18.sp)
+                            }
+                            IconButton(
+                                onClick = {
                                     isSearchExpanded = true
                                     scope.launch {
                                         delay(100)
