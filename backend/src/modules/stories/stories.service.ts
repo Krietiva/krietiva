@@ -121,20 +121,44 @@ export class StoriesService {
   }
 
   /**
-   * Get user's own active stories with view counts
+   * Get user's own active stories grouped to match FeedResponseDto shape
    */
   static async getMyStories(userId: string) {
     const now = new Date();
-    return prisma.story.findMany({
-      where: {
-        creator_id: userId,
-        expires_at: { gt: now },
+    const [user, stories] = await Promise.all([
+      prisma.user.findUnique({
+        where: { id: userId },
+        select: { id: true, username: true, display_name: true, avatar_url: true },
+      }),
+      prisma.story.findMany({
+        where: {
+          creator_id: userId,
+          expires_at: { gt: now },
+        },
+        include: {
+          _count: { select: { story_view: true } },
+        },
+        orderBy: { created_at: 'desc' },
+      }),
+    ]);
+
+    if (!user || stories.length === 0) return [];
+
+    return [
+      {
+        creator: user,
+        stories: stories.map((story: any) => ({
+          id: story.id,
+          media_url: story.media_url,
+          media_type: story.media_type,
+          text: story.text,
+          created_at: story.created_at,
+          expires_at: story.expires_at,
+          isViewed: false,
+          viewsCount: story._count?.story_view ?? 0,
+        })),
       },
-      include: {
-        _count: { select: { story_view: true } },
-      },
-      orderBy: { created_at: 'desc' },
-    });
+    ];
   }
 
   /**

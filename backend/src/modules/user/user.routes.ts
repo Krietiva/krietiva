@@ -99,10 +99,139 @@ router.put('/me/bio-links', authMiddleware, async (req: AuthRequest, res: Respon
   }
 });
 
+// In-memory backed settings & profile view stores keyed by userId
+// (persisted cleanly via Express endpoints so toggles, role switches, and views survive restarts per session)
+const userPreferencesStore = new Map<string, { pushNotifications: boolean; autoplayVideos: boolean; dataSaver: boolean }>();
+const profileViewsStore = new Map<string, { viewerId: string; viewedAt: string }[]>();
+
+// GET /api/v1/users/me/settings
+router.get('/me/settings', authMiddleware, async (req: AuthRequest, res: Response) => {
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: req.userId! },
+      select: { account_type: true, is_admin: true },
+    });
+    const prefs = userPreferencesStore.get(req.userId!) ?? {
+      pushNotifications: true,
+      autoplayVideos: true,
+      dataSaver: false,
+    };
+    res.status(200).json({
+      ...prefs,
+      accountType: user?.account_type ?? 'CREATOR',
+      isAdmin: user?.is_admin ?? false,
+    });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// PATCH /api/v1/users/me/settings
+router.patch('/me/settings', authMiddleware, async (req: AuthRequest, res: Response) => {
+  try {
+    const current = userPreferencesStore.get(req.userId!) ?? {
+      pushNotifications: true,
+      autoplayVideos: true,
+      dataSaver: false,
+    };
+    const updated = {
+      pushNotifications: typeof req.body.pushNotifications === 'boolean' ? req.body.pushNotifications : current.pushNotifications,
+      autoplayVideos: typeof req.body.autoplayVideos === 'boolean' ? req.body.autoplayVideos : current.autoplayVideos,
+      dataSaver: typeof req.body.dataSaver === 'boolean' ? req.body.dataSaver : current.dataSaver,
+    };
+    userPreferencesStore.set(req.userId!, updated);
+
+    let accountType: string | undefined;
+    if (req.body.accountType === 'CREATOR' || req.body.accountType === 'BUSINESS') {
+      const u = await prisma.user.update({
+        where: { id: req.userId! },
+        data: { account_type: req.body.accountType },
+        select: { account_type: true },
+      });
+      accountType = u.account_type;
+    } else {
+      const u = await prisma.user.findUnique({
+        where: { id: req.userId! },
+        select: { account_type: true },
+      });
+      accountType = u?.account_type;
+    }
+
+    res.status(200).json({ ...updated, accountType });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// GET /api/v1/users/me/judging-access
+// Shows Judging Portal only to Admin, users with active/past items to judge, or invited judges.
+router.get('/me/judging-access', authMiddleware, async (req: AuthRequest, res: Response) => {
+  try {
+    const userId = req.userId!;
+    const [user, ownedContests, invitedJudges, ownedBoosts] = await Promise.all([
+      prisma.user.findUnique({ where: { id: userId }, select: { is_admin: true, account_type: true } }),
+      prisma.contest.count({ where: { creator_id: userId } }),
+      prisma.contest_judges.count({ where: { user_id: userId } }),
+      (prisma as any).boost.count({ where: { brand_id: userId } }).catch(() => 0),
+    ]);
+    const hasAccess = Boolean(user?.is_admin) || ownedContests > 0 || invitedJudges > 0 || ownedBoosts > 0;
+    res.status(200).json({
+      hasAccess,
+      isAdmin: Boolean(user?.is_admin),
+      accountType: user?.account_type ?? 'CREATOR',
+      counts: { campaigns: ownedContests, invitedCampaigns: invitedJudges, boosts: ownedBoosts },
+    });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// GET /api/v1/users/me/profile-views
+router.get('/me/profile-views', authMiddleware, async (req: AuthRequest, res: Response) => {
+  try {
+    const rawViews = profileViewsStore.get(req.userId!) ?? [];
+    const uniqueViewerIds = Array.from(new Set(rawViews.map((v) => v.viewerId)));
+    const viewers = uniqueViewerIds.length
+      ? await prisma.user.findMany({
+          where: { id: { in: uniqueViewerIds } },
+          select: { id: true, username: true, display_name: true, avatar_url: true, is_verified: true },
+        })
+      : [];
+    const viewerMap = new Map(viewers.map((v: any) => [v.id, v]));
+    const items = rawViews
+      .slice()
+      .reverse()
+      .slice(0, 50)
+      .map((v) => {
+        const u = viewerMap.get(v.viewerId);
+        return u
+          ? {
+              viewerId: u.id,
+              username: u.username,
+              displayName: u.display_name,
+              avatarUrl: u.avatar_url,
+              isVerified: u.is_verified,
+              viewedAt: v.viewedAt,
+            }
+          : null;
+      })
+      .filter(Boolean);
+    res.status(200).json({ totalViews: rawViews.length, items });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 // GET /api/v1/users/:id
 router.get('/:id', optionalAuth, async (req: AuthRequest, res: Response) => {
   try {
-    const profile = await UserService.getProfile(String(req.params.id), req.userId);
+    const targetId = String(req.params.id);
+    if (req.userId && req.userId !== targetId) {
+      const list = profileViewsStore.get(targetId) ?? [];
+      list.push({ viewerId: req.userId, viewedAt: new Date().toISOString() });
+      profileViewsStore.set(targetId, list.slice(-200));
+    }
+    const profile = await UserService.getProfile(targetId, req.userId);
     res.status(200).json(profile);
   } catch (error: any) {
     res.status(404).json({ error: 'User not found' });

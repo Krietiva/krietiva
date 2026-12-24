@@ -53,6 +53,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.krietiva.com.core.util.BackHandler
 import com.krietiva.com.core.util.exitApp
+import io.ktor.client.request.get
+import io.ktor.client.statement.bodyAsText
 
 @OptIn(ExperimentalMaterial3Api::class)
 class MainScreen : Screen {
@@ -183,6 +185,18 @@ private fun KrietivaBottomBar(onCreateClick: () -> Unit) {
 private fun CreateBottomSheet(onDismiss: () -> Unit) {
     val navigator = LocalNavigator.currentOrThrow
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val httpClient = org.koin.compose.koinInject<io.ktor.client.HttpClient>()
+    var isBrandOrAdmin by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        try {
+            val resp: io.ktor.client.statement.HttpResponse = httpClient.get("${com.krietiva.com.core.network.ApiConstants.USERS_ME}/judging-access")
+            val text = resp.bodyAsText()
+            isBrandOrAdmin = text.contains("\"isAdmin\":true") || text.contains("\"accountType\":\"BUSINESS\"")
+        } catch (_: Exception) {
+            isBrandOrAdmin = false
+        }
+    }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -209,9 +223,11 @@ private fun CreateBottomSheet(onDismiss: () -> Unit) {
                     navigator.push(com.krietiva.feature.boosts.presentation.screen.CreateModeWizardScreen())
                     onDismiss()
                 }
-                CreateOption("Boost", "🚀", Color(0xFF00ACC1)) {
-                    navigator.push(com.krietiva.feature.boosts.presentation.screen.CreateModeWizardScreen(initialMode = com.krietiva.feature.boosts.presentation.screen.CreationMode.BOOST))
-                    onDismiss()
+                if (isBrandOrAdmin) {
+                    CreateOption("Boost", "🚀", Color(0xFF00ACC1)) {
+                        navigator.push(com.krietiva.feature.boosts.presentation.screen.CreateModeWizardScreen(initialMode = com.krietiva.feature.boosts.presentation.screen.CreationMode.BOOST))
+                        onDismiss()
+                    }
                 }
                 CreateOption("Product", "🛍️", Color(0xFF43A047)) {
                     navigator.push(com.krietiva.feature.shop.presentation.screen.CreateListingScreen())

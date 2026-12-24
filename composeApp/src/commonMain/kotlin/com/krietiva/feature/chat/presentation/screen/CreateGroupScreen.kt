@@ -59,7 +59,7 @@ class CreateGroupScreen : Screen {
                     actions = {
                         IconButton(
                             onClick = { viewModel.createGroup() },
-                            enabled = state.groupName.isNotBlank() && state.groupDescription.isNotBlank() && state.selectedUserIds.size >= 2 && !state.isCreating
+                            enabled = state.groupName.isNotBlank() && state.groupDescription.isNotBlank() && state.selectedUserIds.isNotEmpty() && !state.isCreating
                         ) {
                             if (state.isCreating) {
                                 CircularProgressIndicator(

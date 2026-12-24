@@ -23,10 +23,34 @@ import com.krietiva.com.core.theme.KrietivaColors
 import com.krietiva.feature.auth.domain.repository.AuthRepository
 import com.krietiva.feature.auth.presentation.screen.LoginScreen
 import io.ktor.client.HttpClient
+import io.ktor.client.call.body
 import io.ktor.client.request.delete
+import io.ktor.client.request.get
+import io.ktor.client.request.patch
+import io.ktor.client.request.setBody
+import io.ktor.http.ContentType
+import io.ktor.http.contentType
 import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.koinInject
+
+@Serializable
+private data class UserSettingsDto(
+    val pushNotifications: Boolean = true,
+    val autoplayVideos: Boolean = true,
+    val dataSaver: Boolean = false,
+    val accountType: String = "CREATOR",
+    val isAdmin: Boolean = false
+)
+
+@Serializable
+private data class UpdateSettingsPayload(
+    val pushNotifications: Boolean? = null,
+    val autoplayVideos: Boolean? = null,
+    val dataSaver: Boolean? = null,
+    val accountType: String? = null
+)
 
 class SettingsScreen : Screen {
     @OptIn(ExperimentalMaterial3Api::class)
@@ -45,9 +69,41 @@ class SettingsScreen : Screen {
         var notificationsEnabled by remember { mutableStateOf(true) }
         var autoplayVideos by remember { mutableStateOf(true) }
         var dataSaverMode by remember { mutableStateOf(false) }
+        var accountType by remember { mutableStateOf("CREATOR") }
+        var isAdmin by remember { mutableStateOf(false) }
         var showDeleteConfirm by remember { mutableStateOf(false) }
         var isDeleting by remember { mutableStateOf(false) }
         var statusMessage by remember { mutableStateOf<String?>(null) }
+
+        fun persistSettings(payload: UpdateSettingsPayload) {
+            scope.launch {
+                try {
+                    val saved = httpClient.patch("${ApiConstants.USERS_ME}/settings") {
+                        contentType(ContentType.Application.Json)
+                        setBody(payload)
+                    }.body<UserSettingsDto>()
+                    notificationsEnabled = saved.pushNotifications
+                    autoplayVideos = saved.autoplayVideos
+                    dataSaverMode = saved.dataSaver
+                    accountType = saved.accountType
+                    statusMessage = "Settings saved"
+                } catch (e: Exception) {
+                    statusMessage = e.message ?: "Failed to save settings"
+                }
+            }
+        }
+
+        LaunchedEffect(Unit) {
+            try {
+                val loaded = httpClient.get("${ApiConstants.USERS_ME}/settings").body<UserSettingsDto>()
+                notificationsEnabled = loaded.pushNotifications
+                autoplayVideos = loaded.autoplayVideos
+                dataSaverMode = loaded.dataSaver
+                accountType = loaded.accountType
+                isAdmin = loaded.isAdmin
+            } catch (_: Exception) {
+            }
+        }
 
         Scaffold(
             containerColor = KrietivaColors.Background,
@@ -75,25 +131,68 @@ class SettingsScreen : Screen {
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                Text("Account Mode", fontWeight = FontWeight.Bold, color = KrietivaColors.OnSurfaceVariant, fontSize = 13.sp)
+                Surface(shape = RoundedCornerShape(14.dp), color = KrietivaColors.SurfaceVariant, modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            text = if (isAdmin) "Admin Mode (Full Access)" else if (accountType == "BUSINESS") "Brand / Business Mode" else "Creator Mode",
+                            fontWeight = FontWeight.Bold,
+                            color = KrietivaColors.Primary
+                        )
+                        Text(
+                            text = if (accountType == "BUSINESS") "Can create & judge Campaigns, Boosts, and Gigs." else "Can create & judge Campaigns, join Boosts & Gigs. Switch to Brand Mode to launch Boosts or Gigs.",
+                            fontSize = 12.sp,
+                            color = KrietivaColors.OnSurfaceVariant
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FilterChip(
+                                selected = accountType == "CREATOR",
+                                onClick = {
+                                    accountType = "CREATOR"
+                                    persistSettings(UpdateSettingsPayload(accountType = "CREATOR"))
+                                },
+                                label = { Text("Creator") }
+                            )
+                            FilterChip(
+                                selected = accountType == "BUSINESS",
+                                onClick = {
+                                    accountType = "BUSINESS"
+                                    persistSettings(UpdateSettingsPayload(accountType = "BUSINESS"))
+                                },
+                                label = { Text("Brand / Business") }
+                            )
+                        }
+                    }
+                }
+
                 Text("Preferences", fontWeight = FontWeight.Bold, color = KrietivaColors.OnSurfaceVariant, fontSize = 13.sp)
 
                 SettingToggleRow(
                     title = "Push Notifications",
                     subtitle = "Receive likes, comments, and message alerts",
                     checked = notificationsEnabled,
-                    onCheckedChange = { notificationsEnabled = it }
+                    onCheckedChange = {
+                        notificationsEnabled = it
+                        persistSettings(UpdateSettingsPayload(pushNotifications = it))
+                    }
                 )
                 SettingToggleRow(
                     title = "Autoplay Videos",
-                    subtitle = "Automatically play shorts and contest videos",
+                    subtitle = "Automatically play shorts and campaign videos",
                     checked = autoplayVideos,
-                    onCheckedChange = { autoplayVideos = it }
+                    onCheckedChange = {
+                        autoplayVideos = it
+                        persistSettings(UpdateSettingsPayload(autoplayVideos = it))
+                    }
                 )
                 SettingToggleRow(
                     title = "Data Saver",
                     subtitle = "Reduce video bandwidth on mobile data",
                     checked = dataSaverMode,
-                    onCheckedChange = { dataSaverMode = it }
+                    onCheckedChange = {
+                        dataSaverMode = it
+                        persistSettings(UpdateSettingsPayload(dataSaver = it))
+                    }
                 )
 
                 Spacer(Modifier.height(8.dp))
@@ -126,7 +225,7 @@ class SettingsScreen : Screen {
                 }
 
                 if (statusMessage != null) {
-                    Text(statusMessage!!, color = KrietivaColors.Error, fontSize = 13.sp)
+                    Text(statusMessage!!, color = KrietivaColors.Primary, fontSize = 13.sp)
                 }
             }
         }

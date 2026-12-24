@@ -90,8 +90,8 @@ class CreateGroupViewModel(
 
     fun createGroup() {
         val currentState = _state.value
-        if (currentState.groupName.isBlank() || currentState.groupDescription.isBlank() || currentState.selectedUserIds.size < 2) {
-            _state.value = _state.value.copy(error = "Group name, description, and at least 2 members required")
+        if (currentState.groupName.isBlank() || currentState.groupDescription.isBlank() || currentState.selectedUserIds.isEmpty()) {
+            _state.value = _state.value.copy(error = "Group name, description, and at least 1 other member required (you are added automatically)")
             return
         }
 

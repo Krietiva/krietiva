@@ -98,7 +98,7 @@ router.get('/rules', (_req: AuthRequest, res: Response) => {
   res.status(200).json(KRIETIVA_RULES);
 });
 
-// POST /api/v1/boosts — Create a new Boost in Postgres (min 2,500 Kr)
+// POST /api/v1/boosts — Brand/Business or Admin only; Admin bypasses Kr balance check
 router.post('/', authMiddleware, async (req: AuthRequest, res: Response) => {
   try {
     const data = createBoostSchema.parse(req.body);
@@ -111,28 +111,65 @@ router.post('/', authMiddleware, async (req: AuthRequest, res: Response) => {
       return;
     }
 
+    const user = await prisma.user.findUnique({
+      where: { id: req.userId! },
+      select: { id: true, account_type: true, is_admin: true, wallets: { select: { kr_balance: true } } },
+    });
+
+    if (!user) {
+      res.status(404).json({ error: 'User not found' });
+      return;
+    }
+
+    // Role Matrix: only Brand/Business or Admin can launch Boosts
+    if (!user.is_admin && user.account_type !== 'BUSINESS') {
+      res.status(403).json({
+        error: 'Boosts are available only to Brand/Business accounts. Switch to Brand Mode in Settings.',
+        code: 'BRAND_ROLE_REQUIRED',
+      });
+      return;
+    }
+
+    // Wallet Balance: Admin can create with Kr. 0; all other accounts must have sufficient Kr
+    const balanceKr = Number(user.wallets?.kr_balance ?? 0);
+    if (!user.is_admin && balanceKr < data.grossDepositKr) {
+      res.status(402).json({
+        error: `Insufficient wallet balance (${balanceKr} Kr). Need ${data.grossDepositKr} Kr to launch this Boost.`,
+        code: 'INSUFFICIENT_BALANCE',
+      });
+      return;
+    }
+
     const split = calculateEscrowSplit(data.grossDepositKr);
     const maxConcurrentSlots = calculateBoostMaxSlots(split.creatorPoolKr);
 
-    const created = await (prisma as any).boost.create({
-      data: {
-        id: crypto.randomUUID(),
-        brand_id: req.userId!,
-        title: data.title,
-        media_url: data.mediaUrl,
-        media_type: data.mediaType,
-        mandatory_caption: data.mandatoryCaption,
-        cta_link: data.ctaLink,
-        niches: data.niches,
-        location: data.location,
-        gross_deposit_kr: split.grossDepositKr,
-        platform_fee_kr: split.platformFeeKr,
-        creator_pool_kr: split.creatorPoolKr,
-        remaining_pool_kr: split.creatorPoolKr,
-        max_concurrent_slots: maxConcurrentSlots,
-        status: 'LIVE',
-      },
-      include: { slots: true },
+    const created = await prisma.$transaction(async (tx: any) => {
+      if (!user.is_admin) {
+        await tx.wallets.update({
+          where: { user_id: user.id },
+          data: { kr_balance: { decrement: data.grossDepositKr } },
+        });
+      }
+      return tx.boost.create({
+        data: {
+          id: crypto.randomUUID(),
+          brand_id: req.userId!,
+          title: data.title,
+          media_url: data.mediaUrl,
+          media_type: data.mediaType,
+          mandatory_caption: data.mandatoryCaption,
+          cta_link: data.ctaLink,
+          niches: data.niches,
+          location: data.location,
+          gross_deposit_kr: split.grossDepositKr,
+          platform_fee_kr: split.platformFeeKr,
+          creator_pool_kr: split.creatorPoolKr,
+          remaining_pool_kr: split.creatorPoolKr,
+          max_concurrent_slots: maxConcurrentSlots,
+          status: 'LIVE',
+        },
+        include: { slots: true },
+      });
     });
 
     res.status(201).json(serializeBoost(created));
@@ -154,6 +191,14 @@ router.post('/:id/claim', authMiddleware, async (req: AuthRequest, res: Response
       });
       if (!boost) {
         throw Object.assign(new Error('Boost not found'), { status: 404 });
+      }
+
+      // Hard Anti-Collusion Rule: block claiming a Boost funded by your own account
+      if (boost.brand_id === userId) {
+        throw Object.assign(
+          new Error('Anti-collusion policy: you cannot claim a Boost slot on your own Boost.'),
+          { status: 403 }
+        );
       }
 
       const now = new Date();
