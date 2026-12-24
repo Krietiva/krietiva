@@ -68,7 +68,7 @@ class BoostsScreen : Screen {
             try {
                 boosts = httpClient.get(ApiConstants.BOOSTS).body<BoostListResponseDto>().items
             } catch (e: Exception) {
-                message = e.message ?: "Unable to load Boosts"
+                message = e.message ?: "Unable to load Gigs"
             } finally {
                 isLoading = false
             }
@@ -78,7 +78,7 @@ class BoostsScreen : Screen {
             containerColor = KrietivaColors.Background,
             topBar = {
                 TopAppBar(
-                    title = { Text("Boosts (Pay-Per-View)", fontWeight = FontWeight.Bold) },
+                    title = { Text("Gigs (Pay-Per-View)", fontWeight = FontWeight.Bold) },
                     navigationIcon = {
                         IconButton(onClick = { navigator.pop() }) {
                             Icon(painterResource(Res.drawable.ic_arrow_back), "Back")
@@ -125,9 +125,9 @@ class BoostsScreen : Screen {
                     item {
                         Surface(color = KrietivaColors.SurfaceVariant, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
                             Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text("No live Boosts yet", fontWeight = FontWeight.Bold, color = KrietivaColors.OnSurface)
+                                Text("No live Gigs yet", fontWeight = FontWeight.Bold, color = KrietivaColors.OnSurface)
                                 Spacer(Modifier.height(6.dp))
-                                Text("Launch a Boost (min 2,500 Kr) so creators distribute your media for verified views.", fontSize = 12.sp, color = KrietivaColors.OnSurfaceVariant)
+                                Text("Launch a Gig (min 2,500 Kr) so creators distribute your media for verified views.", fontSize = 12.sp, color = KrietivaColors.OnSurfaceVariant)
                             }
                         }
                     }

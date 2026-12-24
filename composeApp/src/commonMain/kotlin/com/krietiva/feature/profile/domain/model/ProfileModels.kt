@@ -19,7 +19,7 @@ enum class RelationshipStatus {
     NONE, ADMIRING, ADMIRED_BY, LOVERS
 }
 
-enum class AccountType { CREATOR, BUSINESS }
+enum class AccountType { CREATOR, BUSINESS, SUPER_ADMIN }
 
 data class UserProfile(
     val id: String,

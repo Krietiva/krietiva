@@ -172,9 +172,10 @@ app.use('/api/v1/wallet', walletRoutes);
 app.use('/api/v1/payments', paymentRoutes);
 app.use('/api/v1/shorts', shortsRoutes);
 app.use('/api/v1/feed', feedRoutes);
-app.use('/api/v1/contests', contestsRoutes);
-app.use('/api/v1/campaigns', contestsRoutes); // Renamed alias: Contests -> Campaigns
-app.use('/api/v1/boosts', boostsRoutes);       // New Pay-Per-View Boosts engine
+app.use('/api/v1/contests', contestsRoutes);     // Legacy alias
+app.use('/api/v1/challenges', contestsRoutes);   // Challenges (ex-Campaigns / ex-Contests)
+app.use('/api/v1/boosts', boostsRoutes);         // Legacy alias
+app.use('/api/v1/gigs', boostsRoutes);           // Gigs (Pay-Per-View distribution, ex-Boosts)
 app.use('/api/v1/shop', shopRoutes);
 app.use('/api/v1/analytics', analyticsRoutes);
 app.use('/api/v1/ads', adsRoutes);
@@ -192,7 +193,7 @@ app.use('/api/v1/chat', chatRoutes);
 app.use('/api/v1/stories', storiesRoutes);
 app.use('/api/v1/notifications', notificationsRoutes);
 app.use('/api/v1/marketplace', marketplaceRoutes);
-app.use('/api/v1/gigs', marketplaceRoutes);    // Renamed alias: Marketplace/Campaigns -> Gigs
+app.use('/api/v1/campaigns', marketplaceRoutes); // Campaigns (Custom UGC brand deals, ex-Gigs)
 app.use('/api/v1/oauth', oauthRoutes);
 app.use('/api/v1/rar', rembrandtRarRoutes);
 

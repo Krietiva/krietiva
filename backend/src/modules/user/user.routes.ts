@@ -1,4 +1,5 @@
 import { Router, Response } from 'express';
+import crypto from 'crypto';
 import { prisma } from '../../config/database.js';
 import { authMiddleware, optionalAuth, AuthRequest } from '../../middleware/auth.js';
 import { validateProfileOwnership, preventSensitiveFieldModification } from '../../middleware/ownership.js';
@@ -99,25 +100,23 @@ router.put('/me/bio-links', authMiddleware, async (req: AuthRequest, res: Respon
   }
 });
 
-// In-memory backed settings & profile view stores keyed by userId
-// (persisted cleanly via Express endpoints so toggles, role switches, and views survive restarts per session)
-const userPreferencesStore = new Map<string, { pushNotifications: boolean; autoplayVideos: boolean; dataSaver: boolean }>();
-const profileViewsStore = new Map<string, { viewerId: string; viewedAt: string }[]>();
-
 // GET /api/v1/users/me/settings
 router.get('/me/settings', authMiddleware, async (req: AuthRequest, res: Response) => {
   try {
-    const user = await prisma.user.findUnique({
-      where: { id: req.userId! },
-      select: { account_type: true, is_admin: true },
-    });
-    const prefs = userPreferencesStore.get(req.userId!) ?? {
-      pushNotifications: true,
-      autoplayVideos: true,
-      dataSaver: false,
-    };
+    const userId = req.userId!;
+    const [user, prefs] = await Promise.all([
+      prisma.user.findUnique({
+        where: { id: userId },
+        select: { account_type: true, is_admin: true },
+      }),
+      prisma.user_preferences.findUnique({
+        where: { user_id: userId },
+      }),
+    ]);
     res.status(200).json({
-      ...prefs,
+      pushNotifications: prefs?.push_notifications ?? true,
+      autoplayVideos: prefs?.autoplay_videos ?? true,
+      dataSaver: prefs?.data_saver ?? false,
       accountType: user?.account_type ?? 'CREATOR',
       isAdmin: user?.is_admin ?? false,
     });
@@ -129,35 +128,50 @@ router.get('/me/settings', authMiddleware, async (req: AuthRequest, res: Respons
 // PATCH /api/v1/users/me/settings
 router.patch('/me/settings', authMiddleware, async (req: AuthRequest, res: Response) => {
   try {
-    const current = userPreferencesStore.get(req.userId!) ?? {
-      pushNotifications: true,
-      autoplayVideos: true,
-      dataSaver: false,
-    };
-    const updated = {
-      pushNotifications: typeof req.body.pushNotifications === 'boolean' ? req.body.pushNotifications : current.pushNotifications,
-      autoplayVideos: typeof req.body.autoplayVideos === 'boolean' ? req.body.autoplayVideos : current.autoplayVideos,
-      dataSaver: typeof req.body.dataSaver === 'boolean' ? req.body.dataSaver : current.dataSaver,
-    };
-    userPreferencesStore.set(req.userId!, updated);
+    const userId = req.userId!;
+    const existing = await prisma.user_preferences.findUnique({ where: { user_id: userId } });
+    const pushNotifications = typeof req.body.pushNotifications === 'boolean'
+      ? req.body.pushNotifications
+      : (existing?.push_notifications ?? true);
+    const autoplayVideos = typeof req.body.autoplayVideos === 'boolean'
+      ? req.body.autoplayVideos
+      : (existing?.autoplay_videos ?? true);
+    const dataSaver = typeof req.body.dataSaver === 'boolean'
+      ? req.body.dataSaver
+      : (existing?.data_saver ?? false);
+
+    await prisma.user_preferences.upsert({
+      where: { user_id: userId },
+      update: {
+        push_notifications: pushNotifications,
+        autoplay_videos: autoplayVideos,
+        data_saver: dataSaver,
+      },
+      create: {
+        user_id: userId,
+        push_notifications: pushNotifications,
+        autoplay_videos: autoplayVideos,
+        data_saver: dataSaver,
+      },
+    });
 
     let accountType: string | undefined;
     if (req.body.accountType === 'CREATOR' || req.body.accountType === 'BUSINESS') {
       const u = await prisma.user.update({
-        where: { id: req.userId! },
+        where: { id: userId },
         data: { account_type: req.body.accountType },
         select: { account_type: true },
       });
       accountType = u.account_type;
     } else {
       const u = await prisma.user.findUnique({
-        where: { id: req.userId! },
+        where: { id: userId },
         select: { account_type: true },
       });
       accountType = u?.account_type;
     }
 
-    res.status(200).json({ ...updated, accountType });
+    res.status(200).json({ pushNotifications, autoplayVideos, dataSaver, accountType });
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
@@ -189,8 +203,16 @@ router.get('/me/judging-access', authMiddleware, async (req: AuthRequest, res: R
 // GET /api/v1/users/me/profile-views
 router.get('/me/profile-views', authMiddleware, async (req: AuthRequest, res: Response) => {
   try {
-    const rawViews = profileViewsStore.get(req.userId!) ?? [];
-    const uniqueViewerIds = Array.from(new Set(rawViews.map((v) => v.viewerId)));
+    const targetUserId = req.userId!;
+    const [totalViews, rawViews] = await Promise.all([
+      prisma.profile_view.count({ where: { target_user_id: targetUserId } }),
+      prisma.profile_view.findMany({
+        where: { target_user_id: targetUserId },
+        orderBy: { viewed_at: 'desc' },
+        take: 50,
+      }),
+    ]);
+    const uniqueViewerIds = Array.from(new Set(rawViews.map((v) => v.viewer_id)));
     const viewers = uniqueViewerIds.length
       ? await prisma.user.findMany({
           where: { id: { in: uniqueViewerIds } },
@@ -199,11 +221,8 @@ router.get('/me/profile-views', authMiddleware, async (req: AuthRequest, res: Re
       : [];
     const viewerMap = new Map(viewers.map((v: any) => [v.id, v]));
     const items = rawViews
-      .slice()
-      .reverse()
-      .slice(0, 50)
       .map((v) => {
-        const u = viewerMap.get(v.viewerId);
+        const u = viewerMap.get(v.viewer_id);
         return u
           ? {
               viewerId: u.id,
@@ -211,12 +230,12 @@ router.get('/me/profile-views', authMiddleware, async (req: AuthRequest, res: Re
               displayName: u.display_name,
               avatarUrl: u.avatar_url,
               isVerified: u.is_verified,
-              viewedAt: v.viewedAt,
+              viewedAt: v.viewed_at.toISOString(),
             }
           : null;
       })
       .filter(Boolean);
-    res.status(200).json({ totalViews: rawViews.length, items });
+    res.status(200).json({ totalViews, items });
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
@@ -227,9 +246,13 @@ router.get('/:id', optionalAuth, async (req: AuthRequest, res: Response) => {
   try {
     const targetId = String(req.params.id);
     if (req.userId && req.userId !== targetId) {
-      const list = profileViewsStore.get(targetId) ?? [];
-      list.push({ viewerId: req.userId, viewedAt: new Date().toISOString() });
-      profileViewsStore.set(targetId, list.slice(-200));
+      await prisma.profile_view.create({
+        data: {
+          id: crypto.randomUUID(),
+          target_user_id: targetId,
+          viewer_id: req.userId,
+        },
+      }).catch(() => {});
     }
     const profile = await UserService.getProfile(targetId, req.userId);
     res.status(200).json(profile);

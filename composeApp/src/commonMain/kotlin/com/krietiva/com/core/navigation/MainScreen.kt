@@ -219,12 +219,12 @@ private fun CreateBottomSheet(onDismiss: () -> Unit) {
                     navigator.push(com.krietiva.feature.shorts.presentation.screen.CreateShortScreen())
                     onDismiss()
                 }
-                CreateOption("Campaign", "🏆", Color(0xFFFFB300)) {
+                CreateOption("Challenge", "🏆", Color(0xFFFFB300)) {
                     navigator.push(com.krietiva.feature.boosts.presentation.screen.CreateModeWizardScreen())
                     onDismiss()
                 }
                 if (isBrandOrAdmin) {
-                    CreateOption("Boost", "🚀", Color(0xFF00ACC1)) {
+                    CreateOption("Gig", "🚀", Color(0xFF00ACC1)) {
                         navigator.push(com.krietiva.feature.boosts.presentation.screen.CreateModeWizardScreen(initialMode = com.krietiva.feature.boosts.presentation.screen.CreationMode.BOOST))
                         onDismiss()
                     }

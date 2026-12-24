@@ -47,14 +47,14 @@ fun Step3TasksAndConnectors(
     ) {
         // Section Header
         Text(
-            text = "Contest Tasks",
+            text = "Challenge Tasks",
             fontSize = 20.sp,
             fontWeight = FontWeight.Bold,
             color = Color(0xFFF5A623)
         )
         
         Text(
-            text = "Add tasks that participants must complete to enter the contest",
+            text = "Add tasks that participants must complete to enter the challenge",
             fontSize = 14.sp,
             color = Color(0xFFA0A0A0)
         )

@@ -101,7 +101,7 @@ data class SubmitContestScreen(val contestId: String) : Screen {
                             ) {
                                 Icon(painterResource(Res.drawable.ic_info), null, tint = MaterialTheme.colorScheme.error)
                                 Text(
-                                    "You have already submitted an entry to this contest",
+                                    "You have already submitted an entry to this challenge",
                                     color = MaterialTheme.colorScheme.onErrorContainer
                                 )
                             }

@@ -35,7 +35,7 @@ fun SponsorContestScreen(
     }
     
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Sponsor Contest") }) }
+        topBar = { TopAppBar(title = { Text("Sponsor Challenge") }) }
     ) { padding ->
         LazyColumn(
             Modifier.fillMaxSize().padding(padding).padding(16.dp),
@@ -44,7 +44,7 @@ fun SponsorContestScreen(
             item {
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
-                        Text("Contest", style = MaterialTheme.typography.labelMedium)
+                        Text("Challenge", style = MaterialTheme.typography.labelMedium)
                         Text(contestTitle, style = MaterialTheme.typography.titleLarge)
                     }
                 }
@@ -80,7 +80,7 @@ fun SponsorContestScreen(
                         Column(Modifier.weight(1f)) {
                             Text("Purchase-to-Enter", style = MaterialTheme.typography.titleMedium)
                             Text(
-                                "Users who buy your product get bonus contest entry",
+                                "Users who buy your product get bonus challenge entry",
                                 style = MaterialTheme.typography.bodySmall
                             )
                         }
@@ -130,7 +130,7 @@ fun SponsorContestScreen(
                     if (sponsorState is SponsorState.Loading) {
                         CircularProgressIndicator(Modifier.size(24.dp))
                     } else {
-                        Text("Sponsor Contest")
+                        Text("Sponsor Challenge")
                     }
                 }
             }
@@ -178,7 +178,7 @@ fun GamificationScreen(
                 
                 item {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        StatCard("Contests Won", data.contestsWon.toString(), Modifier.weight(1f))
+                        StatCard("Challenges Won", data.contestsWon.toString(), Modifier.weight(1f))
                         StatCard(
                             "Status",
                             if (data.isInfluencer) "Influencer" else "User",
@@ -201,7 +201,7 @@ fun GamificationScreen(
                                 Column {
                                     Text("Almost There!", style = MaterialTheme.typography.titleMedium)
                                     Text(
-                                        "Win 1 more contest to become an influencer!",
+                                        "Win 1 more challenge to become an influencer!",
                                         style = MaterialTheme.typography.bodySmall
                                     )
                                 }

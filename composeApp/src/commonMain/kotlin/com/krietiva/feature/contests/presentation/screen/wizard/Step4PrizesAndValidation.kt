@@ -1009,7 +1009,7 @@ private fun EntryFeeInputField(
                 )
             } else {
                 Text(
-                    text = "Leave at 0 for free contests",
+                    text = "Leave at 0 for free challenges",
                     fontSize = 12.sp,
                     color = Color(0xFFA0A0A0)
                 )

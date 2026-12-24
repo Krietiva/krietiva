@@ -64,7 +64,7 @@ class ContestFeedScreen : Screen {
         Scaffold(
             topBar = {
                 TopAppBar(
-                    title = { Text("Contests", fontWeight = FontWeight.Bold) },
+                    title = { Text("Challenges", fontWeight = FontWeight.Bold) },
                     navigationIcon = {
                         IconButton(onClick = { navigator.pop() }) {
                             Icon(painterResource(Res.drawable.ic_arrow_back), contentDescription = "Back")
@@ -114,7 +114,7 @@ class ContestFeedScreen : Screen {
                     is ContestFeedState.Success -> {
                         if (currentState.items.isEmpty()) {
                             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                Text("No contests yet", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text("No challenges yet", color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         } else {
                             LazyColumn(

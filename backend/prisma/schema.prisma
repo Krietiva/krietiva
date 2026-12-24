@@ -3004,6 +3004,7 @@ model withdrawal_requests {
 enum AccountType {
   CREATOR
   BUSINESS
+  SUPER_ADMIN
 }
 
 enum AdCampaignStatus {
@@ -3492,4 +3493,23 @@ model boost_slot {
   @@index([boost_id])
   @@index([creator_id])
   @@index([status])
+}
+
+// ─── USER PREFERENCES & PROFILE VIEWS ─────────────────────────────────
+model user_preferences {
+  user_id            String   @id
+  push_notifications Boolean  @default(true)
+  autoplay_videos    Boolean  @default(true)
+  data_saver         Boolean  @default(false)
+  updated_at         DateTime @updatedAt
+}
+
+model profile_view {
+  id             String   @id
+  target_user_id String
+  viewer_id      String
+  viewed_at      DateTime @default(now())
+
+  @@index([target_user_id, viewed_at])
+  @@index([viewer_id])
 }

@@ -55,7 +55,7 @@ class ContestDetailScreen(private val contestId: String) : Screen {
         Scaffold(
             topBar = {
                 TopAppBar(
-                    title = { Text(state.contest?.title ?: "Contest") },
+                    title = { Text(state.contest?.title ?: "Challenge") },
                     navigationIcon = {
                         IconButton(onClick = { navigator.pop() }) {
                             Icon(painterResource(Res.drawable.ic_arrow_back), "Back")
@@ -180,7 +180,7 @@ class ContestDetailScreen(private val contestId: String) : Screen {
                                             modifier = Modifier.size(20.dp)
                                         )
                                     } else {
-                                        Text("Join Contest", fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                                        Text("Join Challenge", fontWeight = FontWeight.Bold, fontSize = 16.sp)
                                     }
                                 }
                             }

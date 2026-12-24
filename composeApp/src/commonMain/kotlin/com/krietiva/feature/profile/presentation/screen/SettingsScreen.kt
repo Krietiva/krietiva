@@ -140,7 +140,7 @@ class SettingsScreen : Screen {
                             color = KrietivaColors.Primary
                         )
                         Text(
-                            text = if (accountType == "BUSINESS") "Can create & judge Campaigns, Boosts, and Gigs." else "Can create & judge Campaigns, join Boosts & Gigs. Switch to Brand Mode to launch Boosts or Gigs.",
+                            text = if (accountType == "BUSINESS") "Can create & judge Challenges, Gigs, and Campaigns." else "Can create & judge Challenges, join Gigs & Campaigns. Switch to Brand Mode to launch Gigs or Campaigns.",
                             fontSize = 12.sp,
                             color = KrietivaColors.OnSurfaceVariant
                         )
@@ -178,7 +178,7 @@ class SettingsScreen : Screen {
                 )
                 SettingToggleRow(
                     title = "Autoplay Videos",
-                    subtitle = "Automatically play shorts and campaign videos",
+                    subtitle = "Automatically play shorts and challenge videos",
                     checked = autoplayVideos,
                     onCheckedChange = {
                         autoplayVideos = it

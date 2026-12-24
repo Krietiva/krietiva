@@ -77,7 +77,7 @@ class CreateContestScreen : Screen {
                 TopAppBar(
                     title = { 
                         Text(
-                            "Create Contest", 
+                            "Create Challenge", 
                             fontWeight = FontWeight.Bold, 
                             fontSize = 18.sp,
                             color = Color.White
@@ -350,7 +350,7 @@ fun BottomActionBar(
                         }
                     } else {
                         Text(
-                            text = "Publish Contest",
+                            text = "Publish Challenge",
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold
                         )

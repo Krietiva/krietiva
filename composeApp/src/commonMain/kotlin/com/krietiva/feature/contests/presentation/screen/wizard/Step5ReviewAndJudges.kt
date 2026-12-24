@@ -66,7 +66,7 @@ fun Step5ReviewAndJudges(
         
         // Review Section Header
         Text(
-            text = "Review Your Contest",
+            text = "Review Your Challenge",
             fontSize = 24.sp,
             fontWeight = FontWeight.Bold,
             color = Color(0xFFF5A623)
@@ -92,7 +92,7 @@ fun Step5ReviewAndJudges(
             ) {
                 Icon(painterResource(Res.drawable.ic_info), contentDescription = null, tint = Color(0xFFF5A623))
                 Text(
-                    "Contest funds are held by the platform (not in escrow) until winners are selected. Platform validates contest completion before prize distribution.",
+                    "Challenge funds are held by the platform (not in escrow) until winners are selected. Platform validates challenge completion before prize distribution.",
                     fontSize = 12.sp,
                     color = Color.White
                 )
@@ -549,7 +549,7 @@ private fun ReviewCardsSection(
  */
 @Composable
 private fun ContestDetailsReviewCard(state: CreateContestState) {
-    ReviewCard(title = "Contest Details") {
+    ReviewCard(title = "Challenge Details") {
         ReviewItem(label = "Title", value = state.title)
         ReviewItem(label = "Description", value = state.description)
         if (state.rules.isNotBlank()) {

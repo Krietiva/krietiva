@@ -44,7 +44,7 @@ class ContestJudgeDashboardScreen : Screen {
                 // Alert Banner Explaining the 72H constraints inherently
                 Surface(color = MaterialTheme.colorScheme.errorContainer, shape = MaterialTheme.shapes.medium) {
                     Text(
-                        text = "⏱️ WARNING: Pending contests require verification within 72 hours of completion. Failure to Review auto-releases Escrow funds permanently!",
+                        text = "⏱️ WARNING: Pending challenges require verification within 72 hours of completion. Failure to Review auto-releases Escrow funds permanently!",
                         color = MaterialTheme.colorScheme.onErrorContainer,
                         modifier = Modifier.padding(12.dp),
                         style = MaterialTheme.typography.labelMedium
@@ -59,7 +59,7 @@ class ContestJudgeDashboardScreen : Screen {
                     }
                     is com.krietiva.feature.contests.presentation.viewmodel.JudgeState.Success -> {
                         if (currentState.assignedContests.isEmpty()) {
-                            Text("You have no pending Contests requiring your moderation.")
+                            Text("You have no pending Challenges requiring your moderation.")
                         } else {
                             LazyColumn(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                                 items(currentState.assignedContests) { contest ->

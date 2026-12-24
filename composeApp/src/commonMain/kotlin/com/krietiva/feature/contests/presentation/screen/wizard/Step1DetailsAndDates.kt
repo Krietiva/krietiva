@@ -58,7 +58,7 @@ fun Step1DetailsAndDates(
     ) {
         // Section Header
         Text(
-            text = "Contest Details",
+            text = "Challenge Details",
             fontSize = 20.sp,
             fontWeight = FontWeight.Bold,
             color = Color(0xFFF5A623)
@@ -101,7 +101,7 @@ fun Step1DetailsAndDates(
         
         // Section Header
         Text(
-            text = "Contest Schedule",
+            text = "Challenge Schedule",
             fontSize = 20.sp,
             fontWeight = FontWeight.Bold,
             color = Color(0xFFF5A623)
@@ -147,7 +147,7 @@ private fun TitleInputField(
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
-            label = { Text("Contest Title") },
+            label = { Text("Challenge Title") },
             placeholder = { Text("Enter a catchy title") },
             supportingText = {
                 Row(
@@ -389,7 +389,7 @@ private fun DurationDisplay(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = "Contest Duration:",
+                    text = "Challenge Duration:",
                     fontSize = 14.sp,
                     color = Color(0xFFA0A0A0)
                 )
@@ -453,7 +453,7 @@ private fun CoverImageUpload(
                 // Display the image
                 AsyncImage(
                     model = com.krietiva.com.core.util.FileStreamer.getFilePathOrUri(coverImageFile),
-                    contentDescription = "Contest cover image",
+                    contentDescription = "Challenge cover image",
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop
                 )

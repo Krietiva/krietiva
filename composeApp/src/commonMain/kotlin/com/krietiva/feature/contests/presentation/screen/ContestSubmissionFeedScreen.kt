@@ -92,7 +92,7 @@ class ContestSubmissionFeedScreen : Screen {
                 }
                 state.submissions.isEmpty() -> {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text("No contest submissions yet", color = Color.White)
+                        Text("No challenge submissions yet", color = Color.White)
                     }
                 }
                 else -> {
@@ -264,7 +264,7 @@ class ContestSubmissionFeedScreen : Screen {
 
             // Contest banner
             ContestBanner(
-                title = submission.contestTitle ?: "Contest Entry",
+                title = submission.contestTitle ?: "Challenge Entry",
                 prizeKr = submission.contestPrizeKr ?: 0.0,
                 currencyProvider = currencyProvider,
                 onJoin = onContestClick,

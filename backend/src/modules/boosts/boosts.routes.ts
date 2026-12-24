@@ -89,7 +89,7 @@ router.get('/', optionalAuth, async (_req: AuthRequest, res: Response) => {
     });
     res.status(200).json({ items: boosts.map(serializeBoost), rules: KRIETIVA_RULES });
   } catch (error: any) {
-    res.status(500).json({ error: error.message || 'Failed to load Boosts' });
+    res.status(500).json({ error: error.message || 'Failed to load Gigs' });
   }
 });
 
@@ -124,7 +124,7 @@ router.post('/', authMiddleware, async (req: AuthRequest, res: Response) => {
     // Role Matrix: only Brand/Business or Admin can launch Boosts
     if (!user.is_admin && user.account_type !== 'BUSINESS') {
       res.status(403).json({
-        error: 'Boosts are available only to Brand/Business accounts. Switch to Brand Mode in Settings.',
+        error: 'Gigs are available only to Brand/Business accounts. Switch to Brand Mode in Settings.',
         code: 'BRAND_ROLE_REQUIRED',
       });
       return;
@@ -134,7 +134,7 @@ router.post('/', authMiddleware, async (req: AuthRequest, res: Response) => {
     const balanceKr = Number(user.wallets?.kr_balance ?? 0);
     if (!user.is_admin && balanceKr < data.grossDepositKr) {
       res.status(402).json({
-        error: `Insufficient wallet balance (${balanceKr} Kr). Need ${data.grossDepositKr} Kr to launch this Boost.`,
+        error: `Insufficient wallet balance (${balanceKr} Kr). Need ${data.grossDepositKr} Kr to launch this Gig.`,
         code: 'INSUFFICIENT_BALANCE',
       });
       return;
@@ -190,13 +190,13 @@ router.post('/:id/claim', authMiddleware, async (req: AuthRequest, res: Response
         include: { slots: true },
       });
       if (!boost) {
-        throw Object.assign(new Error('Boost not found'), { status: 404 });
+        throw Object.assign(new Error('Gig not found'), { status: 404 });
       }
 
       // Hard Anti-Collusion Rule: block claiming a Boost funded by your own account
       if (boost.brand_id === userId) {
         throw Object.assign(
-          new Error('Anti-collusion policy: you cannot claim a Boost slot on your own Boost.'),
+          new Error('Anti-collusion policy: you cannot claim a Gig slot on your own Gig.'),
           { status: 403 }
         );
       }
@@ -221,7 +221,7 @@ router.post('/:id/claim', authMiddleware, async (req: AuthRequest, res: Response
           !(s.status === 'CLAIMED' && s.expires_at < now)
       );
       if (activeSlot) {
-        throw Object.assign(new Error('You already have an active slot on this Boost'), { status: 400 });
+        throw Object.assign(new Error('You already have an active slot on this Gig'), { status: 400 });
       }
 
       if (remainingPool < KRIETIVA_RULES.BOOST_MAX_PAYOUT_PER_CREATOR_KR) {
@@ -272,7 +272,7 @@ router.post('/:id/slots/:slotId/submit-proof', authMiddleware, async (req: AuthR
       where: { id: slotId, boost_id: boostId, creator_id: req.userId! },
     });
     if (!slot) {
-      res.status(404).json({ error: 'Boost slot not found' });
+      res.status(404).json({ error: 'Gig slot not found' });
       return;
     }
 
@@ -315,7 +315,7 @@ router.post('/:id/slots/:slotId/review', authMiddleware, async (req: AuthRequest
 
     if (req.body?.action === 'REQUEST_REVISION') {
       res.status(400).json({
-        error: 'Brand revisions are not applicable on Boosts because the brand supplies the media.',
+        error: 'Brand revisions are not applicable on Gigs because the brand supplies the media.',
         code: 'REVISIONS_DISABLED_FOR_BOOSTS',
       });
       return;
@@ -326,7 +326,7 @@ router.post('/:id/slots/:slotId/review', authMiddleware, async (req: AuthRequest
     const result = await prisma.$transaction(async (tx: any) => {
       const boost = await tx.boost.findUnique({ where: { id: boostId } });
       if (!boost || boost.brand_id !== req.userId!) {
-        throw Object.assign(new Error('Only the brand owner can review this Boost submission'), { status: 403 });
+        throw Object.assign(new Error('Only the brand owner can review this Gig submission'), { status: 403 });
       }
       const slot = await tx.boost_slot.findFirst({ where: { id: slotId, boost_id: boostId } });
       if (!slot) {

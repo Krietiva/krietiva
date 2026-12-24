@@ -839,7 +839,7 @@ internal fun ProfileScreenContent(
                         // Tabs Configuration
                         Spacer(modifier = Modifier.height(24.dp))
                         var selectedTab by remember { mutableStateOf(0) }
-                        val tabs = listOf("Videos", "Contests", "Liked")
+                        val tabs = listOf("Videos", "Challenges", "Liked")
                         
                         HorizontalDivider(
                             modifier = Modifier.fillMaxWidth(),
@@ -1023,9 +1023,9 @@ internal fun ProfileScreenContent(
                                 }
                                 1 -> TabEmptyState(
                                     icon = Res.drawable.ic_emoji_events,
-                                    title = "No Contests Entered",
-                                    description = if (isOwnProfile) "Join live contests, compete with other creators, win cash prizes, and build your reputation!" else "This user hasn't participated in any contests yet.",
-                                    buttonText = "Explore Contests",
+                                    title = "No Challenges Entered",
+                                    description = if (isOwnProfile) "Join live challenges, compete with other creators, win cash prizes, and build your reputation!" else "This user hasn't participated in any challenges yet.",
+                                    buttonText = "Explore Challenges",
                                     onButtonClick = {
                                         navigator.push(com.krietiva.feature.contests.presentation.screen.ContestFeedScreen())
                                     }

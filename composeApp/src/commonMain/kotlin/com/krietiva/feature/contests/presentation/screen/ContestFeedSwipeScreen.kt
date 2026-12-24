@@ -69,7 +69,7 @@ class ContestFeedSwipeScreen : Screen {
                 
                 if (contests.isEmpty()) {
                     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text("No active contests available for voting.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text("No active challenges available for voting.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     return
                 }

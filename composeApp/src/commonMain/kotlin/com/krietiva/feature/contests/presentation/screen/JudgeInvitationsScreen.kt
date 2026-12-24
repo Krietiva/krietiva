@@ -170,7 +170,7 @@ private fun JudgeInvitationCard(
                     if (contest.coverMediaUrl != null) {
                         AsyncImage(
                             model = contest.coverMediaUrl,
-                            contentDescription = "Contest cover",
+                            contentDescription = "Challenge cover",
                             modifier = Modifier
                                 .size(60.dp)
                                 .clip(RoundedCornerShape(8.dp)),
@@ -228,7 +228,7 @@ private fun JudgeInvitationCard(
             
             // Invitation Message
             Text(
-                text = "You've been invited to judge this contest",
+                text = "You've been invited to judge this challenge",
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Medium,
                 color = Color.White

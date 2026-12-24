@@ -74,7 +74,7 @@ class MarketplaceHomeScreen : Screen {
                         verticalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         when (accountType) {
-                            AccountType.BUSINESS -> BusinessOptions(navigator)
+                            AccountType.BUSINESS, AccountType.SUPER_ADMIN -> BusinessOptions(navigator)
                             AccountType.CREATOR -> CreatorOptions(navigator)
                         }
                     }
@@ -107,7 +107,7 @@ private fun BusinessOptions(navigator: cafe.adriel.voyager.navigator.Navigator) 
         
         MarketplaceCard(
             emoji = "💰",
-            title = "Sponsor Contests",
+            title = "Sponsor Challenges",
             subtitle = "Drive sales with purchase-to-enter",
             gradient = listOf(KrietivaColors.Warning.copy(alpha = 0.8f), KrietivaColors.Warning),
             onClick = { 
@@ -163,7 +163,7 @@ private fun CreatorOptions(navigator: cafe.adriel.voyager.navigator.Navigator) {
         
         MarketplaceCard(
             emoji = "🏆",
-            title = "Join Contests",
+            title = "Join Challenges",
             subtitle = "Compete and win prizes",
             gradient = listOf(Color(0xFF43A047).copy(alpha = 0.8f), Color(0xFF2E7D32)),
             onClick = { 

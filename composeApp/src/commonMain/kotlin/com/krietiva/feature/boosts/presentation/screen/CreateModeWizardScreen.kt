@@ -38,19 +38,19 @@ import org.koin.compose.koinInject
 
 enum class CreationMode(val label: String, val emoji: String, val minKr: Double, val subtitle: String) {
     CAMPAIGN(
-        label = "Campaign",
+        label = "Challenge",
         emoji = "🏆",
         minKr = KrietivaRules.CAMPAIGN_MIN_DEPOSIT_KR,
         subtitle = "Open competition: 20% Votes / 30% Tasks / 50% Brand Judge."
     ),
     BOOST(
-        label = "Boost",
+        label = "Gig",
         emoji = "🚀",
         minKr = KrietivaRules.BOOST_MIN_DEPOSIT_KR,
         subtitle = "Pay-Per-View media distribution: 200 Kr per 1,000 verified views."
     ),
     GIG(
-        label = "Gig",
+        label = "Campaign",
         emoji = "💼",
         minKr = KrietivaRules.GIG_MIN_DEPOSIT_KR,
         subtitle = "Custom UGC deals: review creator pitches/bids and lock escrow."
@@ -293,7 +293,7 @@ class CreateModeWizardScreen(
                                                 }
                                                 navigator.replace(BoostsScreen())
                                             } catch (e: Exception) {
-                                                error = e.message ?: "Failed to publish Boost"
+                                                error = e.message ?: "Failed to publish Gig"
                                             } finally {
                                                 isSubmitting = false
                                             }
