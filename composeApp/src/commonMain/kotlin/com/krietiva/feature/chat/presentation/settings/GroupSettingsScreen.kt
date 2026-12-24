@@ -25,6 +25,10 @@ import coil3.compose.AsyncImage
 import com.krietiva.com.core.util.ImagePicker
 import com.krietiva.feature.chat.domain.model.ChatParticipant
 import org.koin.core.parameter.parametersOf
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.http.contentType
+import kotlinx.coroutines.launch
 
 data class GroupSettingsScreen(val chatId: String) : Screen {
     @OptIn(ExperimentalMaterial3Api::class)
@@ -38,6 +42,9 @@ data class GroupSettingsScreen(val chatId: String) : Screen {
         var showMemberOptions by remember { mutableStateOf<ChatParticipant?>(null) }
         var showTransferOwnership by remember { mutableStateOf(false) }
         var showLeaveConfirm by remember { mutableStateOf(false) }
+        var showReportDialog by remember { mutableStateOf(false) }
+        val httpClientForReport = org.koin.compose.koinInject<io.ktor.client.HttpClient>()
+        val scopeForReport = rememberCoroutineScope()
         val imagePicker = remember { ImagePicker() }
         
         imagePicker.registerPicker { imageBytes ->
@@ -194,6 +201,13 @@ data class GroupSettingsScreen(val chatId: String) : Screen {
                         item {
                             Spacer(modifier = Modifier.height(24.dp))
                             ListItem(
+                                headlineContent = { Text("Report Group") },
+                                leadingContent = {
+                                    Icon(Icons.Default.Flag, "Report")
+                                },
+                                modifier = Modifier.clickable { showReportDialog = true }
+                            )
+                            ListItem(
                                 headlineContent = { Text("Leave Group", color = MaterialTheme.colorScheme.error) },
                                 leadingContent = {
                                     Icon(Icons.AutoMirrored.Filled.ExitToApp, "Leave", tint = MaterialTheme.colorScheme.error)
@@ -269,6 +283,40 @@ data class GroupSettingsScreen(val chatId: String) : Screen {
                 onTransfer = { newOwnerId ->
                     viewModel.transferOwnership(newOwnerId)
                     showTransferOwnership = false
+                }
+            )
+        }
+
+        if (showReportDialog) {
+            var reason by remember { mutableStateOf("Spam or scam") }
+            var details by remember { mutableStateOf("") }
+            AlertDialog(
+                onDismissRequest = { showReportDialog = false },
+                title = { Text("Report Group") },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(value = reason, onValueChange = { reason = it }, label = { Text("Reason") }, singleLine = true)
+                        OutlinedTextField(value = details, onValueChange = { details = it }, label = { Text("Details (optional)") }, minLines = 2)
+                    }
+                },
+                confirmButton = {
+                    Button(
+                        enabled = reason.isNotBlank(),
+                        onClick = {
+                            showReportDialog = false
+                            scopeForReport.launch {
+                                try {
+                                    httpClientForReport.post("${com.krietiva.com.core.network.ApiConstants.CHAT}/$chatId/report") {
+                                        contentType(io.ktor.http.ContentType.Application.Json)
+                                        setBody(mapOf("reason" to reason.trim(), "details" to details.trim()))
+                                    }
+                                } catch (_: Exception) {}
+                            }
+                        }
+                    ) { Text("Submit Report") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showReportDialog = false }) { Text("Cancel") }
                 }
             )
         }

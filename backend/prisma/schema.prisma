@@ -3557,15 +3557,30 @@ model chat_lock_settings {
 }
 
 model chat_lock_unlock {
-  id            String   @id
-  owner_user_id String
-  payer_user_id String
-  paid_kr       Float
-  duration      String
-  unlocked_at   DateTime @default(now())
-  expires_at    DateTime
+  id                String   @id
+  owner_user_id     String
+  payer_user_id     String
+  paid_kr           Float
+  platform_fee_kr   Float    @default(0)
+  owner_credited_kr Float    @default(0)
+  duration          String
+  unlocked_at       DateTime @default(now())
+  expires_at        DateTime
 
   @@index([owner_user_id, payer_user_id])
+}
+
+model group_report {
+  id          String   @id
+  chat_id     String
+  reporter_id String
+  reason      String
+  details     String?
+  status      String   @default("OPEN")
+  created_at  DateTime @default(now())
+
+  @@index([chat_id])
+  @@index([status])
 }
 
 // ─── GIGS HUB: USER SERVICE TASKS ("I can do X" / Hire Me) ───────────

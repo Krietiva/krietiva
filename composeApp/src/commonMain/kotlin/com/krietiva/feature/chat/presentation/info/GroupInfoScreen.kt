@@ -50,6 +50,8 @@ class GroupInfoScreen(private val chatId: String) : Screen {
         
         var showEditDialog by remember { mutableStateOf(false) }
         var showDeleteDialog by remember { mutableStateOf(false) }
+        var showLeaveDialog by remember { mutableStateOf(false) }
+        var showReportDialog by remember { mutableStateOf(false) }
         
         val snackbarHostState = remember { SnackbarHostState() }
         LaunchedEffect(state.error, state.successMessage) {
@@ -140,7 +142,95 @@ class GroupInfoScreen(private val chatId: String) : Screen {
                             }
                         )
                     }
+
+                    item {
+                        Spacer(Modifier.height(16.dp))
+                        HorizontalDivider()
+                        Spacer(Modifier.height(12.dp))
+                        OutlinedButton(
+                            onClick = { showReportDialog = true },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Icon(Icons.Default.Flag, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text("Report Group")
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        Button(
+                            onClick = { showLeaveDialog = true },
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE74C3C)),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Icon(Icons.Default.ExitToApp, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text("Leave Group", color = Color.White, fontWeight = FontWeight.Bold)
+                        }
+                    }
                 }
+            }
+
+            if (showLeaveDialog) {
+                AlertDialog(
+                    onDismissRequest = { showLeaveDialog = false },
+                    title = { Text("Leave Group") },
+                    text = { Text("Are you sure you want to leave this group?") },
+                    confirmButton = {
+                        Button(
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE74C3C)),
+                            onClick = {
+                                showLeaveDialog = false
+                                scopeForMod.launch {
+                                    try {
+                                        httpClientForMod.post("${com.krietiva.com.core.network.ApiConstants.CHAT}/$chatId/leave")
+                                        navigator.popUntilRoot()
+                                    } catch (e: Exception) {
+                                        snackbarHostState.showSnackbar(e.message ?: "Failed to leave group")
+                                    }
+                                }
+                            }
+                        ) { Text("Leave", color = Color.White) }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showLeaveDialog = false }) { Text("Cancel") }
+                    }
+                )
+            }
+
+            if (showReportDialog) {
+                var reason by remember { mutableStateOf("Spam or scam") }
+                var details by remember { mutableStateOf("") }
+                AlertDialog(
+                    onDismissRequest = { showReportDialog = false },
+                    title = { Text("Report Group") },
+                    text = {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedTextField(value = reason, onValueChange = { reason = it }, label = { Text("Reason") }, singleLine = true)
+                            OutlinedTextField(value = details, onValueChange = { details = it }, label = { Text("Details (optional)") }, minLines = 2)
+                        }
+                    },
+                    confirmButton = {
+                        Button(
+                            enabled = reason.isNotBlank(),
+                            onClick = {
+                                showReportDialog = false
+                                scopeForMod.launch {
+                                    try {
+                                        httpClientForMod.post("${com.krietiva.com.core.network.ApiConstants.CHAT}/$chatId/report") {
+                                            contentType(io.ktor.http.ContentType.Application.Json)
+                                            setBody(mapOf("reason" to reason.trim(), "details" to details.trim()))
+                                        }
+                                        snackbarHostState.showSnackbar("Report submitted. Thank you for keeping Krietiva safe.")
+                                    } catch (e: Exception) {
+                                        snackbarHostState.showSnackbar(e.message ?: "Failed to submit report")
+                                    }
+                                }
+                            }
+                        ) { Text("Submit Report") }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showReportDialog = false }) { Text("Cancel") }
+                    }
+                )
             }
         }
         

@@ -128,13 +128,19 @@ router.post('/lock-unlock', async (req: AuthRequest, res: Response) => {
           owner_user_id: ownerUserId,
           payer_user_id: payerUserId,
           paid_kr: feeKr,
+          platform_fee_kr: platformFeeKr,
+          owner_credited_kr: ownerNetKr,
           duration: settings.duration,
           expires_at: expiresAt,
         },
       });
     });
 
-    res.status(201).json({ unlocked: true, unlock });
+    res.status(201).json({
+      unlocked: true,
+      unlock,
+      feeBreakdown: { paidKr: feeKr, platformFeeKr, ownerCreditedKr: ownerNetKr },
+    });
   } catch (e: any) {
     res.status(e.status || 400).json({ error: e.message });
   }
@@ -166,6 +172,32 @@ router.put('/:chatId', validateRequest(updateGroupChatSchema), ChatController.up
 router.post('/:chatId/manage-member', validateRequest(manageMemberSchema), ChatController.manageMember);
 router.post('/:chatId/transfer-ownership', validateRequest(transferOwnershipSchema), ChatController.transferOwnership);
 router.post('/:chatId/leave', ChatController.leaveGroup);
+
+// POST /api/v1/chat/:chatId/report — Report a group (accessible to any member)
+router.post('/:chatId/report', async (req: AuthRequest, res: Response) => {
+  try {
+    const chatId = String(req.params.chatId);
+    const reason = String(req.body.reason || '').trim();
+    const details = req.body.details ? String(req.body.details).trim().slice(0, 500) : null;
+    if (!reason) {
+      res.status(400).json({ error: 'Please provide a reason for reporting this group.' });
+      return;
+    }
+    const report = await prisma.group_report.create({
+      data: {
+        id: crypto.randomUUID(),
+        chat_id: chatId,
+        reporter_id: req.userId!,
+        reason: reason.slice(0, 120),
+        details,
+        status: 'OPEN',
+      },
+    });
+    res.status(201).json({ success: true, report });
+  } catch (e: any) {
+    res.status(400).json({ error: e.message || 'Failed to submit report' });
+  }
+});
 
 // ─── PAID LOCKED GROUPS & JOIN QUESTIONNAIRES ─────────────────────────
 router.get('/:chatId/lock-settings', async (req: AuthRequest, res: Response) => {
