@@ -27,6 +27,7 @@ import com.krietiva.feature.chat.domain.model.ChatParticipant
 import org.koin.core.parameter.parametersOf
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
+import io.ktor.client.statement.bodyAsText
 import io.ktor.http.contentType
 import kotlinx.coroutines.launch
 
@@ -43,6 +44,7 @@ data class GroupSettingsScreen(val chatId: String) : Screen {
         var showTransferOwnership by remember { mutableStateOf(false) }
         var showLeaveConfirm by remember { mutableStateOf(false) }
         var showReportDialog by remember { mutableStateOf(false) }
+        var inviteLinkText by remember { mutableStateOf<String?>(null) }
         val httpClientForReport = org.koin.compose.koinInject<io.ktor.client.HttpClient>()
         val scopeForReport = rememberCoroutineScope()
         val imagePicker = remember { ImagePicker() }
@@ -171,6 +173,27 @@ data class GroupSettingsScreen(val chatId: String) : Screen {
                                     text = "Admin Actions",
                                     style = MaterialTheme.typography.titleMedium,
                                     modifier = Modifier.padding(vertical = 8.dp)
+                                )
+                            }
+
+                            item {
+                                ListItem(
+                                    headlineContent = { Text("Share Invite Link") },
+                                    supportingContent = { Text(inviteLinkText ?: "Generate a shareable link with group preview card") },
+                                    leadingContent = {
+                                        Icon(Icons.Default.Share, "Share Invite Link")
+                                    },
+                                    modifier = Modifier.clickable {
+                                        scopeForReport.launch {
+                                            try {
+                                                val body = httpClientForReport.post("${com.krietiva.com.core.network.ApiConstants.CHAT}/$chatId/invite-link").bodyAsText()
+                                                val match = Regex("\"inviteUrl\":\"([^\"]+)\"").find(body)
+                                                inviteLinkText = match?.groupValues?.getOrNull(1) ?: "Invite link created"
+                                            } catch (e: Exception) {
+                                                inviteLinkText = e.message ?: "Failed to generate link"
+                                            }
+                                        }
+                                    }
                                 )
                             }
 

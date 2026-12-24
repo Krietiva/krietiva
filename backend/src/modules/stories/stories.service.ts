@@ -33,7 +33,11 @@ export class StoriesService {
     });
 
     if (text) {
-      await HashtagService.processMentions(story.id, 'SHORT', text); // Using SHORT enum temporarily or add STORY if needed
+      try {
+        await HashtagService.processMentions(story.id, 'SHORT', text);
+      } catch (err) {
+        console.warn('Story mention processing skipped:', err);
+      }
     }
 
     return story;

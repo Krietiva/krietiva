@@ -3583,6 +3583,34 @@ model group_report {
   @@index([status])
 }
 
+model group_moderation_action {
+  id            String    @id
+  chat_id       String
+  target_id     String
+  moderator_id  String
+  action        String    // REMOVE | BAN
+  reason        String?
+  appeal_text   String?
+  appeal_status String    @default("NONE") // NONE | PENDING | SUSTAINED | REINSTATED
+  can_appeal    Boolean   @default(true)
+  created_at    DateTime  @default(now())
+  appealed_at   DateTime?
+  reviewed_at   DateTime?
+
+  @@index([chat_id, appeal_status])
+  @@index([target_id])
+}
+
+model group_invite_link {
+  code       String   @id
+  chat_id    String
+  created_by String
+  is_active  Boolean  @default(true)
+  created_at DateTime @default(now())
+
+  @@index([chat_id])
+}
+
 // ─── GIGS HUB: USER SERVICE TASKS ("I can do X" / Hire Me) ───────────
 model service_task {
   id          String   @id

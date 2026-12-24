@@ -52,6 +52,7 @@ class GroupInfoScreen(private val chatId: String) : Screen {
         var showDeleteDialog by remember { mutableStateOf(false) }
         var showLeaveDialog by remember { mutableStateOf(false) }
         var showReportDialog by remember { mutableStateOf(false) }
+        var modDialogTarget by remember { mutableStateOf<Pair<ChatParticipant, String>?>(null) }
         
         val snackbarHostState = remember { SnackbarHostState() }
         LaunchedEffect(state.error, state.successMessage) {
@@ -130,14 +131,18 @@ class GroupInfoScreen(private val chatId: String) : Screen {
                             participant = participant,
                             canModerate = isAdminUser && participant.userId != currentUserId,
                             onAction = { action ->
-                                scopeForMod.launch {
-                                    try {
-                                        httpClientForMod.post("${com.krietiva.com.core.network.ApiConstants.CHAT}/$chatId/manage-member") {
-                                            contentType(io.ktor.http.ContentType.Application.Json)
-                                            setBody(mapOf("userId" to participant.userId, "action" to action))
-                                        }
-                                        viewModel.loadGroupInfo()
-                                    } catch (_: Exception) {}
+                                if (action == "ban" || action == "remove") {
+                                    modDialogTarget = participant to if (action == "ban") "BAN" else "REMOVE"
+                                } else {
+                                    scopeForMod.launch {
+                                        try {
+                                            httpClientForMod.post("${com.krietiva.com.core.network.ApiConstants.CHAT}/$chatId/manage-member") {
+                                                contentType(io.ktor.http.ContentType.Application.Json)
+                                                setBody(mapOf("userId" to participant.userId, "action" to action))
+                                            }
+                                            viewModel.loadGroupInfo()
+                                        } catch (_: Exception) {}
+                                    }
                                 }
                             }
                         )
@@ -167,6 +172,49 @@ class GroupInfoScreen(private val chatId: String) : Screen {
                         }
                     }
                 }
+            }
+
+            if (modDialogTarget != null) {
+                val (targetParticipant, modAction) = modDialogTarget!!
+                var reason by remember { mutableStateOf("") }
+                AlertDialog(
+                    onDismissRequest = { modDialogTarget = null },
+                    title = { Text(if (modAction == "BAN") "Ban Member" else "Remove Member") },
+                    text = {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("Optionally give ${targetParticipant.user?.displayName ?: "this user"} a reason. They may appeal once.")
+                            OutlinedTextField(
+                                value = reason,
+                                onValueChange = { reason = it },
+                                label = { Text("Reason (optional)") },
+                                minLines = 2
+                            )
+                        }
+                    },
+                    confirmButton = {
+                        Button(
+                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE74C3C)),
+                            onClick = {
+                                modDialogTarget = null
+                                scopeForMod.launch {
+                                    try {
+                                        httpClientForMod.post("${com.krietiva.com.core.network.ApiConstants.CHAT}/$chatId/ban-or-remove") {
+                                            contentType(io.ktor.http.ContentType.Application.Json)
+                                            setBody(mapOf("userId" to targetParticipant.userId, "action" to modAction, "reason" to reason.trim()))
+                                        }
+                                        snackbarHostState.showSnackbar(if (modAction == "BAN") "Member banned." else "Member removed.")
+                                        viewModel.loadGroupInfo()
+                                    } catch (e: Exception) {
+                                        snackbarHostState.showSnackbar(e.message ?: "Action failed")
+                                    }
+                                }
+                            }
+                        ) { Text(if (modAction == "BAN") "Ban" else "Remove", color = Color.White) }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { modDialogTarget = null }) { Text("Cancel") }
+                    }
+                )
             }
 
             if (showLeaveDialog) {
@@ -423,7 +471,7 @@ private fun MemberItem(
                     )
                     DropdownMenuItem(
                         text = { Text("Ban (Block)", color = Color(0xFFE74C3C)) },
-                        onClick = { menuOpen = false; onAction("remove") }
+                        onClick = { menuOpen = false; onAction("ban") }
                     )
                 }
             }

@@ -198,16 +198,18 @@ class SettingsScreen : Screen {
                 Spacer(Modifier.height(8.dp))
                 Text("Account", fontWeight = FontWeight.Bold, color = KrietivaColors.OnSurfaceVariant, fontSize = 13.sp)
 
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = KrietivaColors.SurfaceVariant,
-                    modifier = Modifier.fillMaxWidth().clickable {
-                        navigator.push(com.krietiva.feature.chat.presentation.settings.ChatLockSettingsScreen())
-                    }
-                ) {
-                    Column(Modifier.padding(16.dp)) {
-                        Text("Lock My Chat (Kr)", fontWeight = FontWeight.SemiBold, color = KrietivaColors.OnSurface)
-                        Text("Charge Kr to unlock direct chat (day/week/month/quarter/year)", fontSize = 12.sp, color = KrietivaColors.OnSurfaceVariant)
+                if (accountType != "BUSINESS") {
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = KrietivaColors.SurfaceVariant,
+                        modifier = Modifier.fillMaxWidth().clickable {
+                            navigator.push(com.krietiva.feature.chat.presentation.settings.ChatLockSettingsScreen())
+                        }
+                    ) {
+                        Column(Modifier.padding(16.dp)) {
+                            Text("Lock My Chat (Kr)", fontWeight = FontWeight.SemiBold, color = KrietivaColors.OnSurface)
+                            Text("Charge Kr to unlock direct chat (day/week/month/quarter/year)", fontSize = 12.sp, color = KrietivaColors.OnSurfaceVariant)
+                        }
                     }
                 }
 

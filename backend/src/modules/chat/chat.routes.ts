@@ -47,6 +47,18 @@ router.get('/lock-settings', async (req: AuthRequest, res: Response) => {
 
 router.put('/lock-settings', async (req: AuthRequest, res: Response) => {
   try {
+    const ownerUser = await prisma.user.findUnique({
+      where: { id: req.userId! },
+      select: { account_type: true },
+    });
+    if (ownerUser?.account_type === 'BUSINESS') {
+      res.status(403).json({
+        error: 'Business accounts cannot lock their chats. Chat lock is available only to Creator accounts.',
+        code: 'CREATOR_ONLY_FEATURE',
+      });
+      return;
+    }
+
     const isLocked = Boolean(req.body.isLocked);
     const lockAmountKr = Math.max(0, Number(req.body.lockAmountKr) || 0);
     const duration = ['DAY', 'WEEK', 'MONTH', 'QUARTERLY', 'YEAR'].includes(req.body.duration) ? req.body.duration : 'MONTH';
@@ -196,6 +208,232 @@ router.post('/:chatId/report', async (req: AuthRequest, res: Response) => {
     res.status(201).json({ success: true, report });
   } catch (e: any) {
     res.status(400).json({ error: e.message || 'Failed to submit report' });
+  }
+});
+
+// ─── BAN / REMOVE WITH REASON & SINGLE APPEAL ─────────────────────────
+router.post('/:chatId/ban-or-remove', async (req: AuthRequest, res: Response) => {
+  try {
+    const chatId = String(req.params.chatId);
+    const targetId = String(req.body.userId || '');
+    const action = req.body.action === 'BAN' ? 'BAN' : 'REMOVE';
+    const reason = req.body.reason ? String(req.body.reason).trim().slice(0, 400) : null;
+
+    const actor = await prisma.chat_participant.findFirst({ where: { chat_id: chatId, user_id: req.userId! } });
+    if (!actor || actor.role !== 'admin') {
+      res.status(403).json({ error: 'Only group owners/admins can remove or ban members.' });
+      return;
+    }
+    if (!targetId || targetId === req.userId!) {
+      res.status(400).json({ error: 'Invalid target user.' });
+      return;
+    }
+
+    const record = await prisma.$transaction(async (tx) => {
+      await tx.chat_participant.deleteMany({ where: { chat_id: chatId, user_id: targetId } });
+      return tx.group_moderation_action.create({
+        data: {
+          id: crypto.randomUUID(),
+          chat_id: chatId,
+          target_id: targetId,
+          moderator_id: req.userId!,
+          action,
+          reason,
+          appeal_status: 'NONE',
+          can_appeal: true,
+        },
+      });
+    });
+
+    res.status(201).json({ success: true, action: record });
+  } catch (e: any) {
+    res.status(400).json({ error: e.message });
+  }
+});
+
+// Affected user submits a single appeal
+router.post('/:chatId/appeal', async (req: AuthRequest, res: Response) => {
+  try {
+    const chatId = String(req.params.chatId);
+    const appealText = String(req.body.appealText || '').trim().slice(0, 600);
+    if (!appealText) {
+      res.status(400).json({ error: 'Please explain your appeal.' });
+      return;
+    }
+
+    const latest = await prisma.group_moderation_action.findFirst({
+      where: { chat_id: chatId, target_id: req.userId! },
+      orderBy: { created_at: 'desc' },
+    });
+    if (!latest) {
+      res.status(404).json({ error: 'No ban or removal record found for your account.' });
+      return;
+    }
+    if (!latest.can_appeal || latest.appeal_status !== 'NONE') {
+      res.status(403).json({ error: 'You have already used your one appeal for this action.' });
+      return;
+    }
+
+    const updated = await prisma.group_moderation_action.update({
+      where: { id: latest.id },
+      data: { appeal_text: appealText, appeal_status: 'PENDING', appealed_at: new Date() },
+    });
+    res.status(200).json({ success: true, action: updated });
+  } catch (e: any) {
+    res.status(400).json({ error: e.message });
+  }
+});
+
+// Group admin views moderation actions & pending appeals
+router.get('/:chatId/moderation-actions', async (req: AuthRequest, res: Response) => {
+  try {
+    const chatId = String(req.params.chatId);
+    const actor = await prisma.chat_participant.findFirst({ where: { chat_id: chatId, user_id: req.userId! } });
+    if (!actor || actor.role !== 'admin') {
+      res.status(403).json({ error: 'Only group owners/admins can view moderation actions.' });
+      return;
+    }
+    const items = await prisma.group_moderation_action.findMany({
+      where: { chat_id: chatId },
+      orderBy: { created_at: 'desc' },
+    });
+    res.status(200).json({ items });
+  } catch (e: any) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+// Admin reviews an appeal: SUSTAIN (no more appeals) or UNBAN_REINSTATE (adds back; future ban allows new appeal)
+router.post('/:chatId/moderation-actions/:actionId/review', async (req: AuthRequest, res: Response) => {
+  try {
+    const chatId = String(req.params.chatId);
+    const actionId = String(req.params.actionId);
+    const decision = req.body.decision === 'UNBAN_REINSTATE' ? 'UNBAN_REINSTATE' : 'SUSTAIN';
+
+    const actor = await prisma.chat_participant.findFirst({ where: { chat_id: chatId, user_id: req.userId! } });
+    if (!actor || actor.role !== 'admin') {
+      res.status(403).json({ error: 'Only group owners/admins can review appeals.' });
+      return;
+    }
+
+    const updated = await prisma.$transaction(async (tx) => {
+      const row = await tx.group_moderation_action.findFirst({ where: { id: actionId, chat_id: chatId } });
+      if (!row) throw Object.assign(new Error('Moderation action not found'), { status: 404 });
+
+      if (decision === 'SUSTAIN') {
+        return tx.group_moderation_action.update({
+          where: { id: row.id },
+          data: { appeal_status: 'SUSTAINED', can_appeal: false, reviewed_at: new Date() },
+        });
+      }
+
+      await tx.chat_participant.upsert({
+        where: { chat_id_user_id: { chat_id: chatId, user_id: row.target_id } },
+        update: {},
+        create: { id: crypto.randomUUID(), chat_id: chatId, user_id: row.target_id, role: 'member' },
+      });
+      return tx.group_moderation_action.update({
+        where: { id: row.id },
+        data: { appeal_status: 'REINSTATED', can_appeal: false, reviewed_at: new Date() },
+      });
+    });
+
+    res.status(200).json({ success: true, action: updated });
+  } catch (e: any) {
+    res.status(e.status || 400).json({ error: e.message });
+  }
+});
+
+// ─── SHAREABLE GROUP INVITE LINKS & PREVIEW CARD ──────────────────────
+router.post('/:chatId/invite-link', async (req: AuthRequest, res: Response) => {
+  try {
+    const chatId = String(req.params.chatId);
+    const actor = await prisma.chat_participant.findFirst({ where: { chat_id: chatId, user_id: req.userId! } });
+    if (!actor || actor.role !== 'admin') {
+      res.status(403).json({ error: 'Only group owners/admins can create invite links.' });
+      return;
+    }
+    const existing = await prisma.group_invite_link.findFirst({ where: { chat_id: chatId, is_active: true } });
+    const link = existing ?? (await prisma.group_invite_link.create({
+      data: {
+        code: crypto.randomBytes(6).toString('hex'),
+        chat_id: chatId,
+        created_by: req.userId!,
+        is_active: true,
+      },
+    }));
+    res.status(201).json({
+      code: link.code,
+      inviteUrl: `https://krietiva.app/g/${link.code}`,
+    });
+  } catch (e: any) {
+    res.status(400).json({ error: e.message });
+  }
+});
+
+router.get('/invite/:code', async (req: AuthRequest, res: Response) => {
+  try {
+    const code = String(req.params.code);
+    const link = await prisma.group_invite_link.findUnique({ where: { code } });
+    if (!link || !link.is_active) {
+      res.status(404).json({ error: 'Invite link not found or expired.' });
+      return;
+    }
+    const chat = await prisma.chat.findUnique({
+      where: { id: link.chat_id },
+      include: {
+        chat_participant: {
+          include: { user: { select: { username: true, display_name: true } } },
+        },
+      },
+    });
+    if (!chat) {
+      res.status(404).json({ error: 'Group not found.' });
+      return;
+    }
+    const owner = chat.chat_participant.find((p) => p.role === 'admin')?.user;
+    res.status(200).json({
+      code: link.code,
+      chatId: chat.id,
+      name: chat.name,
+      description: chat.description,
+      avatarUrl: chat.avatar_url,
+      ownerUsername: owner?.username ?? 'owner',
+      membersCount: chat.chat_participant.length,
+    });
+  } catch (e: any) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+router.post('/invite/:code/join', async (req: AuthRequest, res: Response) => {
+  try {
+    const code = String(req.params.code);
+    const userId = req.userId!;
+    const link = await prisma.group_invite_link.findUnique({ where: { code } });
+    if (!link || !link.is_active) {
+      res.status(404).json({ error: 'Invite link not found or expired.' });
+      return;
+    }
+    const latestBan = await prisma.group_moderation_action.findFirst({
+      where: { chat_id: link.chat_id, target_id: userId, action: 'BAN' },
+      orderBy: { created_at: 'desc' },
+    });
+    if (latestBan && latestBan.appeal_status !== 'REINSTATED') {
+      res.status(403).json({
+        error: `You are banned from this group.${latestBan.reason ? ` Reason: ${latestBan.reason}` : ''}`,
+        canAppeal: latestBan.can_appeal && latestBan.appeal_status === 'NONE',
+      });
+      return;
+    }
+    await prisma.chat_participant.upsert({
+      where: { chat_id_user_id: { chat_id: link.chat_id, user_id: userId } },
+      update: {},
+      create: { id: crypto.randomUUID(), chat_id: link.chat_id, user_id: userId, role: 'member' },
+    });
+    res.status(200).json({ joined: true, chatId: link.chat_id });
+  } catch (e: any) {
+    res.status(400).json({ error: e.message });
   }
 });
 
