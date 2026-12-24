@@ -22,7 +22,7 @@ import paymentRoutes from './modules/payments/payment.routes.js';
 import shortsRoutes from './modules/shorts/shorts.routes.js';
 import feedRoutes from './modules/feed/feed.routes.js';
 import contestsRoutes from './modules/contests/contests.routes.js';
-import boostsRoutes from './modules/boosts/boosts.routes.js';
+import gigsRoutes from './modules/gigs/gigs.routes.js';
 import userRoutes from './modules/user/user.routes.js';
 import shopRoutes from './modules/shop/shop.routes.js';
 import analyticsRoutes from './modules/analytics/analytics.routes.js';
@@ -173,7 +173,7 @@ app.use('/api/v1/payments', paymentRoutes);
 app.use('/api/v1/shorts', shortsRoutes);
 app.use('/api/v1/feed', feedRoutes);
 app.use('/api/v1/challenges', contestsRoutes);   // Challenges (open competitions)
-app.use('/api/v1/gigs', boostsRoutes);           // Gigs (Pay-Per-View distribution)
+app.use('/api/v1/gigs', gigsRoutes);             // Gigs (Pay-Per-View distribution)
 app.use('/api/v1/shop', shopRoutes);
 app.use('/api/v1/analytics', analyticsRoutes);
 app.use('/api/v1/ads', adsRoutes);

@@ -39,6 +39,8 @@ import org.koin.compose.koinInject
 @Serializable
 private data class GroupLockSettingsDto(
     val is_locked: Boolean = false,
+    val billing_type: String = "ONE_OFF",
+    val billing_interval: String = "MONTHLY",
     val entry_fee_kr: Double = 0.0,
     val owner_currency: String = "KES",
     val owner_local_amount: Double = 0.0,
@@ -48,6 +50,8 @@ private data class GroupLockSettingsDto(
 @Serializable
 private data class SaveGroupLockPayload(
     val isLocked: Boolean,
+    val billingType: String,
+    val billingInterval: String,
     val entryFeeKr: Double,
     val ownerCurrency: String,
     val ownerLocalAmount: Double,
@@ -79,6 +83,8 @@ data class GroupLockSettingsScreen(val chatId: String) : Screen {
         val json = remember { Json { ignoreUnknownKeys = true; isLenient = true } }
 
         var isLocked by remember { mutableStateOf(false) }
+        var billingType by remember { mutableStateOf("ONE_OFF") }
+        var billingInterval by remember { mutableStateOf("MONTHLY") }
         var localFeeInput by remember { mutableStateOf("0") }
         var questionsText by remember { mutableStateOf("") }
         var joinRequests by remember { mutableStateOf<List<JoinRequestItemDto>>(emptyList()) }
@@ -91,6 +97,8 @@ data class GroupLockSettingsScreen(val chatId: String) : Screen {
                 val settingsText = httpClient.get("${ApiConstants.CHAT}/$chatId/lock-settings").bodyAsText()
                 val dto = json.decodeFromString(GroupLockSettingsDto.serializer(), settingsText)
                 isLocked = dto.is_locked
+                billingType = dto.billing_type
+                billingInterval = dto.billing_interval
                 localFeeInput = if (dto.owner_local_amount > 0) dto.owner_local_amount.toString() else dto.entry_fee_kr.toString()
                 questionsText = dto.questions.joinToString("\n")
             } catch (_: Exception) {}
@@ -144,6 +152,39 @@ data class GroupLockSettingsScreen(val chatId: String) : Screen {
                     }
                 }
 
+                if (isLocked) {
+                    item {
+                        Surface(color = KrietivaColors.SurfaceVariant, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text("Billing Frequency", fontWeight = FontWeight.Bold, color = KrietivaColors.OnSurface)
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    FilterChip(
+                                        selected = billingType == "ONE_OFF",
+                                        onClick = { billingType = "ONE_OFF" },
+                                        label = { Text("One-Off") }
+                                    )
+                                    FilterChip(
+                                        selected = billingType == "RECURRING",
+                                        onClick = { billingType = "RECURRING" },
+                                        label = { Text("Recurring") }
+                                    )
+                                }
+                                if (billingType == "RECURRING") {
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        listOf("WEEKLY", "MONTHLY", "QUARTERLY").forEach { iv ->
+                                            FilterChip(
+                                                selected = billingInterval == iv,
+                                                onClick = { billingInterval = iv },
+                                                label = { Text(iv.lowercase().replaceFirstChar { it.uppercase() }) }
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
                 item {
                     OutlinedTextField(
                         value = localFeeInput,
@@ -155,6 +196,39 @@ data class GroupLockSettingsScreen(val chatId: String) : Screen {
                             Text("≈ ${KrCurrencyFormatter.formatKr(convertedKr)}  •  Fee (30%): ${KrCurrencyFormatter.formatKr(platformFeeKr)}  •  You get (70%): ${KrCurrencyFormatter.formatKr(ownerNetKr)}")
                         }
                     )
+                }
+
+                if (isLocked) {
+                    item {
+                        Surface(color = KrietivaColors.SurfaceVariant, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+                            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text("Billing Frequency", fontWeight = FontWeight.Bold, color = KrietivaColors.OnSurface)
+                                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    FilterChip(
+                                        selected = billingType == "ONE_OFF",
+                                        onClick = { billingType = "ONE_OFF" },
+                                        label = { Text("One-Off") }
+                                    )
+                                    FilterChip(
+                                        selected = billingType == "RECURRING",
+                                        onClick = { billingType = "RECURRING" },
+                                        label = { Text("Recurring") }
+                                    )
+                                }
+                                if (billingType == "RECURRING") {
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        listOf("WEEKLY", "MONTHLY", "QUARTERLY").forEach { iv ->
+                                            FilterChip(
+                                                selected = billingInterval == iv,
+                                                onClick = { billingInterval = iv },
+                                                label = { Text(iv.lowercase().replaceFirstChar { it.uppercase() }) }
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }
 
                 item {
@@ -183,6 +257,8 @@ data class GroupLockSettingsScreen(val chatId: String) : Screen {
                                         setBody(
                                             SaveGroupLockPayload(
                                                 isLocked = isLocked,
+                                                billingType = billingType,
+                                                billingInterval = billingInterval,
                                                 entryFeeKr = convertedKr,
                                                 ownerCurrency = currencyProvider.currencyCode,
                                                 ownerLocalAmount = localAmount,

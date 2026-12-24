@@ -50,6 +50,8 @@ router.get('/:chatId/lock-settings', async (req: AuthRequest, res: Response) => 
     res.status(200).json(settings ?? {
       chat_id: chatId,
       is_locked: false,
+      billing_type: 'ONE_OFF',
+      billing_interval: 'MONTHLY',
       entry_fee_kr: 0,
       owner_currency: 'KES',
       owner_local_amount: 0,
@@ -71,6 +73,10 @@ router.put('/:chatId/lock-settings', async (req: AuthRequest, res: Response) => 
       return;
     }
     const isLocked = Boolean(req.body.isLocked);
+    const billingType = req.body.billingType === 'RECURRING' ? 'RECURRING' : 'ONE_OFF';
+    const billingInterval = ['WEEKLY', 'MONTHLY', 'QUARTERLY'].includes(req.body.billingInterval)
+      ? req.body.billingInterval
+      : 'MONTHLY';
     const entryFeeKr = Math.max(0, Number(req.body.entryFeeKr) || 0);
     const ownerCurrency = String(req.body.ownerCurrency || 'KES').slice(0, 3).toUpperCase();
     const ownerLocalAmount = Math.max(0, Number(req.body.ownerLocalAmount) || 0);
@@ -80,8 +86,25 @@ router.put('/:chatId/lock-settings', async (req: AuthRequest, res: Response) => 
 
     const saved = await prisma.group_lock_settings.upsert({
       where: { chat_id: chatId },
-      update: { is_locked: isLocked, entry_fee_kr: entryFeeKr, owner_currency: ownerCurrency, owner_local_amount: ownerLocalAmount, questions },
-      create: { chat_id: chatId, is_locked: isLocked, entry_fee_kr: entryFeeKr, owner_currency: ownerCurrency, owner_local_amount: ownerLocalAmount, questions },
+      update: {
+        is_locked: isLocked,
+        billing_type: billingType,
+        billing_interval: billingInterval,
+        entry_fee_kr: entryFeeKr,
+        owner_currency: ownerCurrency,
+        owner_local_amount: ownerLocalAmount,
+        questions,
+      },
+      create: {
+        chat_id: chatId,
+        is_locked: isLocked,
+        billing_type: billingType,
+        billing_interval: billingInterval,
+        entry_fee_kr: entryFeeKr,
+        owner_currency: ownerCurrency,
+        owner_local_amount: ownerLocalAmount,
+        questions,
+      },
     });
     res.status(200).json(saved);
   } catch (e: any) {

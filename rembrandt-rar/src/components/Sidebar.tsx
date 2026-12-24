@@ -14,6 +14,7 @@ const navItems = [
   { href: '/users', label: 'Users', icon: Users, perm: 'users.view' },
   { href: '/content', label: 'Content', icon: Film, perm: 'content.view' },
   { href: '/sponsored', label: 'Sponsored Campaigns', icon: Megaphone, perm: 'content.view' },
+  { href: '/modules', label: 'Challenges, Gigs & Groups', icon: ShieldAlert, perm: 'analytics.view' },
   { href: '/ads', label: 'Ad Management', icon: DollarSign, superOnly: true },
   { href: '/locations', label: 'Locations', icon: MapPin, superOnly: true },
   { href: '/financials', label: 'Financials', icon: Wallet, perm: 'withdrawals.view' },

@@ -30,7 +30,7 @@ class GroupInfoViewModel(
         loadGroupInfo()
     }
 
-    private fun loadGroupInfo() {
+    fun loadGroupInfo() {
         screenModelScope.launch {
             _state.value = _state.value.copy(isLoading = true)
             when (val result = repository.getChatById(chatId)) {

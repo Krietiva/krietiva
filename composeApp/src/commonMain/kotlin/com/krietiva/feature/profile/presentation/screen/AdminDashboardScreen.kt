@@ -44,6 +44,7 @@ class AdminDashboardScreen : Screen {
         var isLoading by remember { mutableStateOf(true) }
         var statusText by remember { mutableStateOf<String?>(null) }
         var overview by remember { mutableStateOf<JsonObject?>(null) }
+        var modulesOverview by remember { mutableStateOf<JsonObject?>(null) }
 
         LaunchedEffect(Unit) {
             isLoading = true
@@ -52,9 +53,12 @@ class AdminDashboardScreen : Screen {
                 overview = json.decodeFromString(JsonObject.serializer(), body)
             } catch (e: Exception) {
                 statusText = e.message ?: "Unable to load admin overview"
-            } finally {
-                isLoading = false
             }
+            try {
+                val modBody = httpClient.get("${ApiConstants.BASE_URL}${ApiConstants.API_VERSION}/rar/platform-modules").bodyAsText()
+                modulesOverview = json.decodeFromString(JsonObject.serializer(), modBody)
+            } catch (_: Exception) {}
+            isLoading = false
         }
 
         Scaffold(
@@ -107,10 +111,25 @@ class AdminDashboardScreen : Screen {
                         item {
                             Surface(color = KrietivaColors.SurfaceVariant, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
                                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Text("Platform Metrics", fontWeight = FontWeight.Bold, color = KrietivaColors.OnSurface)
+                                    Text("Platform Metrics (RembrandtRAR)", fontWeight = FontWeight.Bold, color = KrietivaColors.OnSurface)
                                     data.entries.take(8).forEach { (k, v) ->
                                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                             Text(k.replace("_", " ").replaceFirstChar { it.uppercase() }, fontSize = 13.sp, color = KrietivaColors.OnSurfaceVariant)
+                                            Text(v.toString().trim('"'), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = KrietivaColors.Primary)
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    modulesOverview?.let { mod ->
+                        item {
+                            Surface(color = KrietivaColors.SurfaceVariant, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+                                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Text("Challenges, Gigs, Locked Groups & Dual Wallets", fontWeight = FontWeight.Bold, color = KrietivaColors.OnSurface)
+                                    mod.entries.forEach { (k, v) ->
+                                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                            Text(k.replace(Regex("([A-Z])"), " $1").trim().replaceFirstChar { it.uppercase() }, fontSize = 13.sp, color = KrietivaColors.OnSurfaceVariant)
                                             Text(v.toString().trim('"'), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = KrietivaColors.Primary)
                                         }
                                     }

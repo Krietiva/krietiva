@@ -30,7 +30,11 @@ import org.jetbrains.compose.resources.painterResource
 import Krietiva.composeapp.generated.resources.Res
 import Krietiva.composeapp.generated.resources.*
 import org.koin.core.parameter.parametersOf
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.http.contentType
 
 class GroupInfoScreen(private val chatId: String) : Screen {
     @OptIn(ExperimentalMaterial3Api::class)
@@ -40,6 +44,8 @@ class GroupInfoScreen(private val chatId: String) : Screen {
         val viewModel = koinScreenModel<GroupInfoViewModel> { parametersOf(chatId) }
         val state by viewModel.state.collectAsState()
         val tokenManager = org.koin.compose.koinInject<com.krietiva.com.core.security.TokenManager>()
+        val httpClientForMod = org.koin.compose.koinInject<io.ktor.client.HttpClient>()
+        val scopeForMod = rememberCoroutineScope()
         val currentUserId = runBlocking { tokenManager.getUserId() }
         
         var showEditDialog by remember { mutableStateOf(false) }
@@ -73,6 +79,9 @@ class GroupInfoScreen(private val chatId: String) : Screen {
                     actions = {
                         val isCreator = state.chat?.participants?.find { it.userId == currentUserId }?.role == "admin"
                         if (isCreator) {
+                            IconButton(onClick = { navigator.push(com.krietiva.feature.chat.presentation.settings.GroupSettingsScreen(chatId)) }) {
+                                Icon(Icons.Default.Settings, contentDescription = "Group Settings")
+                            }
                             IconButton(onClick = { showEditDialog = true }) {
                                 Icon(painterResource(Res.drawable.ic_edit), contentDescription = "Edit")
                             }
@@ -113,8 +122,23 @@ class GroupInfoScreen(private val chatId: String) : Screen {
                         )
                     }
                     
+                    val isAdminUser = state.chat?.participants?.find { it.userId == currentUserId }?.role == "admin"
                     items(state.chat!!.participants) { participant ->
-                        MemberItem(participant)
+                        MemberItem(
+                            participant = participant,
+                            canModerate = isAdminUser && participant.userId != currentUserId,
+                            onAction = { action ->
+                                scopeForMod.launch {
+                                    try {
+                                        httpClientForMod.post("${com.krietiva.com.core.network.ApiConstants.CHAT}/$chatId/manage-member") {
+                                            contentType(io.ktor.http.ContentType.Application.Json)
+                                            setBody(mapOf("userId" to participant.userId, "action" to action))
+                                        }
+                                        viewModel.loadGroupInfo()
+                                    } catch (_: Exception) {}
+                                }
+                            }
+                        )
                     }
                 }
             }
@@ -229,7 +253,12 @@ private fun DescriptionCard(description: String) {
 }
 
 @Composable
-private fun MemberItem(participant: ChatParticipant) {
+private fun MemberItem(
+    participant: ChatParticipant,
+    canModerate: Boolean = false,
+    onAction: (String) -> Unit = {}
+) {
+    var menuOpen by remember { mutableStateOf(false) }
     Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -284,6 +313,29 @@ private fun MemberItem(participant: ChatParticipant) {
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold
                 )
+            }
+        }
+        if (canModerate) {
+            Box {
+                IconButton(onClick = { menuOpen = true }) {
+                    Icon(Icons.Default.MoreVert, contentDescription = "Member actions")
+                }
+                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                    if (participant.role != "admin") {
+                        DropdownMenuItem(
+                            text = { Text("Make Admin") },
+                            onClick = { menuOpen = false; onAction("promote") }
+                        )
+                    }
+                    DropdownMenuItem(
+                        text = { Text("Remove from Group") },
+                        onClick = { menuOpen = false; onAction("remove") }
+                    )
+                    DropdownMenuItem(
+                        text = { Text("Ban (Block)", color = Color(0xFFE74C3C)) },
+                        onClick = { menuOpen = false; onAction("remove") }
+                    )
+                }
             }
         }
     }

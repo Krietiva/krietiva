@@ -757,4 +757,39 @@ router.get('/listing-fees/transactions', requirePermission('transactions.view') 
   } catch (e: any) { res.status(500).json({ error: e.message }); return; }
 });
 
+// ═══════════════════════════════════════════════════════════
+// PLATFORM MODULES (Challenges, Gigs, Locked Groups, Dual Wallets)
+// ═══════════════════════════════════════════════════════════
+router.get('/platform-modules', requirePermission('analytics.view') as any, async (_req: RarRequest, res: Response) => {
+  try {
+    const [
+      challengesCount,
+      gigsCount,
+      pendingGigSlots,
+      lockedGroupsCount,
+      pendingJoinRequests,
+      walletTotals,
+    ] = await Promise.all([
+      prisma.contest.count().catch(() => 0),
+      prisma.gig.count().catch(() => 0),
+      prisma.gig_slot.count({ where: { status: 'PENDING_ADMIN_CHECK' } }).catch(() => 0),
+      prisma.group_lock_settings.count({ where: { is_locked: true } }).catch(() => 0),
+      prisma.group_join_request.count({ where: { status: 'PENDING' } }).catch(() => 0),
+      prisma.wallets.aggregate({
+        _sum: { kr_balance: true, brand_ad_kr_balance: true },
+      }).catch(() => ({ _sum: { kr_balance: 0, brand_ad_kr_balance: 0 } })),
+    ]);
+
+    res.json({
+      challenges: challengesCount,
+      gigs: gigsCount,
+      pendingGigSlots,
+      lockedGroups: lockedGroupsCount,
+      pendingJoinRequests,
+      creatorWalletsTotalKr: Number(walletTotals._sum.kr_balance ?? 0),
+      brandAdWalletsTotalKr: Number(walletTotals._sum.brand_ad_kr_balance ?? 0),
+    }); return;
+  } catch (e: any) { res.status(500).json({ error: e.message }); return; }
+});
+
 export { router as rembrandtRarRoutes };

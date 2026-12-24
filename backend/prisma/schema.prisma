@@ -3519,6 +3519,8 @@ model profile_view {
 model group_lock_settings {
   chat_id            String   @id
   is_locked          Boolean  @default(false)
+  billing_type       String   @default("ONE_OFF") // ONE_OFF | RECURRING
+  billing_interval   String   @default("MONTHLY") // WEEKLY | MONTHLY | QUARTERLY
   entry_fee_kr       Float    @default(0)
   owner_currency     String   @default("KES") @db.VarChar(3)
   owner_local_amount Float    @default(0)
