@@ -88,6 +88,14 @@ class MarketplaceHomeScreen : Screen {
 private fun BusinessOptions(navigator: cafe.adriel.voyager.navigator.Navigator) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Business Tools", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+
+        MarketplaceCard(
+            emoji = "🏢",
+            title = "Brand Command Center",
+            subtitle = "Dual wallet, reinvest, analytics & judging",
+            gradient = listOf(Color(0xFF00ACC1), Color(0xFF007C91)),
+            onClick = { navigator.push(BrandCommandCenterScreen()) }
+        )
         
         MarketplaceCard(
             emoji = "🔍",

@@ -60,17 +60,18 @@ object ApiConstants {
     // Feed
     const val FEED = "$API_VERSION/feed"
 
-    // Campaigns (refactored from Contests)
-    const val CONTESTS = "$API_VERSION/contests"
-    const val CONTESTS_MY_CONTESTS = "$API_VERSION/contests/my-contests"
-    const val CONTESTS_MY_ENTRIES = "$API_VERSION/contests/my-entries"
-    const val CAMPAIGNS = "$API_VERSION/campaigns"
+    // Challenges (open competitions)
+    const val CONTESTS = "$API_VERSION/challenges"
+    const val CONTESTS_MY_CONTESTS = "$API_VERSION/challenges/my-contests"
+    const val CONTESTS_MY_ENTRIES = "$API_VERSION/challenges/my-entries"
+    const val CHALLENGES = "$API_VERSION/challenges"
 
-    // Boosts (Pay-Per-View media distribution)
-    const val BOOSTS = "$API_VERSION/boosts"
-
-    // Gigs (refactored from Marketplace Campaigns)
+    // Gigs (Pay-Per-View media distribution)
+    const val BOOSTS = "$API_VERSION/gigs"
     const val GIGS = "$API_VERSION/gigs"
+
+    // Campaigns (Custom UGC brand deals)
+    const val CAMPAIGNS = "$API_VERSION/campaigns"
 
     // Shop
     const val SHOP_PRODUCTS = "$API_VERSION/shop/products"

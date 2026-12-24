@@ -2947,12 +2947,13 @@ model vehicle_favorites {
 
 /// This model contains row level security and requires additional setup for migrations. Visit https://pris.ly/d/row-level-security for more info.
 model wallets {
-  id         String   @id
-  user_id    String   @unique
-  kr_balance Decimal  @default(0) @db.Decimal(18, 4)
-  created_at DateTime @default(now())
-  updated_at DateTime
-  user       user     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  id                  String   @id
+  user_id             String   @unique
+  kr_balance          Decimal  @default(0) @db.Decimal(18, 4) // Creator Earnings Wallet (withdrawable after 72h hold)
+  brand_ad_kr_balance Decimal  @default(0) @db.Decimal(18, 4) // Brand Ad Wallet (platform-spend only, non-withdrawable)
+  created_at          DateTime @default(now())
+  updated_at          DateTime
+  user                user     @relation(fields: [user_id], references: [id], onDelete: Cascade)
 }
 
 model withdrawal_limits {
@@ -3446,35 +3447,35 @@ enum WithdrawalStatus {
   FLAGGED
 }
 
-// ─── BOOSTS (PAY-PER-VIEW MEDIA DISTRIBUTION) ─────────────────────────
-model boost {
-  id                   String       @id
+// ─── GIGS (PAY-PER-VIEW MEDIA DISTRIBUTION — ex-Boosts) ───────────────
+model gig {
+  id                   String     @id
   brand_id             String
   title                String
   media_url            String
-  media_type           String       @default("video")
+  media_type           String     @default("video")
   mandatory_caption    String
   cta_link             String
-  niches               String[]     @default([])
+  niches               String[]   @default([])
   location             String
   gross_deposit_kr     Float
   platform_fee_kr      Float
   creator_pool_kr      Float
   remaining_pool_kr    Float
   max_concurrent_slots Int
-  status               String       @default("LIVE")
-  created_at           DateTime     @default(now())
-  updated_at           DateTime     @updatedAt
-  slots                boost_slot[]
+  status               String     @default("LIVE")
+  created_at           DateTime   @default(now())
+  updated_at           DateTime   @updatedAt
+  slots                gig_slot[]
 
   @@index([brand_id])
   @@index([status])
   @@index([created_at])
 }
 
-model boost_slot {
+model gig_slot {
   id                      String    @id
-  boost_id                String
+  gig_id                  String
   creator_id              String
   tracking_id             String    @unique
   reserved_kr             Float     @default(400)
@@ -3488,9 +3489,9 @@ model boost_slot {
   brand_review_note       String?
   brand_review_deadline   DateTime?
   clearance_release_at    DateTime?
-  boost                   boost     @relation(fields: [boost_id], references: [id], onDelete: Cascade)
+  gig                     gig       @relation(fields: [gig_id], references: [id], onDelete: Cascade)
 
-  @@index([boost_id])
+  @@index([gig_id])
   @@index([creator_id])
   @@index([status])
 }
@@ -3512,4 +3513,31 @@ model profile_view {
 
   @@index([target_user_id, viewed_at])
   @@index([viewer_id])
+}
+
+// ─── PAID LOCKED GROUPS & JOIN QUESTIONNAIRES ─────────────────────────
+model group_lock_settings {
+  chat_id            String   @id
+  is_locked          Boolean  @default(false)
+  entry_fee_kr       Float    @default(0)
+  owner_currency     String   @default("KES") @db.VarChar(3)
+  owner_local_amount Float    @default(0)
+  questions          String[] @default([])
+  updated_at         DateTime @updatedAt
+}
+
+model group_join_request {
+  id                String    @id
+  chat_id           String
+  user_id           String
+  answers           Json
+  paid_kr           Float     @default(0)
+  platform_fee_kr   Float     @default(0)
+  owner_credited_kr Float     @default(0)
+  status            String    @default("PENDING") // PENDING | APPROVED | DECLINED
+  created_at        DateTime  @default(now())
+  reviewed_at       DateTime?
+
+  @@index([chat_id, status])
+  @@index([user_id])
 }

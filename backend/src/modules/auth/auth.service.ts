@@ -166,6 +166,7 @@ export class AuthService {
         country: user.country,
         currency: user.currency,
         account_type: user.account_type,
+        is_admin: user.is_admin,
         is_verified: user.is_verified,
         is_wallet_unlocked: user.is_wallet_unlocked,
         createdAt: user.created_at.toISOString()
@@ -179,16 +180,17 @@ export class AuthService {
     let user = null;
     
     if (data.email) {
-      const emailLower = data.email.toLowerCase();
+      const cleanEmail = String(data.email).trim();
+      const emailLower = cleanEmail.toLowerCase();
       user = await prisma.user.findFirst({ where: { email: emailLower } });
       if (!user) {
-        // Fallback for insensitive check if database allows it or for differently cased registrations
-        user = await prisma.user.findFirst({ where: { email: { equals: data.email, mode: 'insensitive' } } }) || 
-               await prisma.user.findFirst({ where: { email: data.email } });
+        user = await prisma.user.findFirst({ where: { email: { equals: cleanEmail, mode: 'insensitive' } } }) ||
+               await prisma.user.findFirst({ where: { email: cleanEmail } });
       }
     } else if (data.username) {
-      user = await prisma.user.findFirst({ where: { username: { equals: data.username, mode: 'insensitive' } } }) ||
-             await prisma.user.findUnique({ where: { username: data.username } });
+      const cleanUsername = String(data.username).trim();
+      user = await prisma.user.findFirst({ where: { username: { equals: cleanUsername, mode: 'insensitive' } } }) ||
+             await prisma.user.findUnique({ where: { username: cleanUsername } });
     }
 
     if (!user || !user.password_hash) {
@@ -228,6 +230,7 @@ export class AuthService {
         country: user.country,
         currency: user.currency,
         account_type: user.account_type,
+        is_admin: user.is_admin,
         is_verified: user.is_verified,
         is_wallet_unlocked: user.is_wallet_unlocked,
         createdAt: user.created_at.toISOString()
@@ -321,6 +324,7 @@ export class AuthService {
         country: user.country,
         currency: user.currency,
         account_type: user.account_type,
+        is_admin: user.is_admin,
         is_verified: user.is_verified,
         is_wallet_unlocked: user.is_wallet_unlocked,
         createdAt: user.created_at.toISOString()

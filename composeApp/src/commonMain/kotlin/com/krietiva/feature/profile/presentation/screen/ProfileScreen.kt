@@ -41,6 +41,8 @@ import com.krietiva.feature.auth.presentation.screen.LoginScreen
 import androidx.compose.foundation.BorderStroke
 import org.koin.core.parameter.parametersOf
 import org.koin.compose.koinInject
+import io.ktor.client.request.get
+import io.ktor.client.statement.bodyAsText
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
@@ -366,6 +368,28 @@ internal fun ProfileScreenContent(
                                         onDismissRequest = { menuExpanded = false },
                                         modifier = Modifier.background(KrietivaColors.SurfaceVariant)
                                     ) {
+                                        val httpClientForAdmin = org.koin.compose.koinInject<io.ktor.client.HttpClient>()
+                                        var showAdminItem by remember { mutableStateOf(false) }
+                                        LaunchedEffect(profile.id) {
+                                            try {
+                                                val settingsText = httpClientForAdmin
+                                                    .get("${com.krietiva.com.core.network.ApiConstants.USERS_ME}/settings")
+                                                    .bodyAsText()
+                                                showAdminItem = settingsText.contains("\"email\":\"admin@krietiva.com\"", ignoreCase = true) ||
+                                                    settingsText.contains("\"isAdmin\":true")
+                                            } catch (_: Exception) {
+                                                showAdminItem = false
+                                            }
+                                        }
+                                        if (showAdminItem) {
+                                            DropdownMenuItem(
+                                                text = { Text("Admin", color = KrietivaColors.Primary, fontWeight = FontWeight.Bold) },
+                                                onClick = {
+                                                    menuExpanded = false
+                                                    navigator.push(AdminDashboardScreen())
+                                                }
+                                            )
+                                        }
                                         DropdownMenuItem(
                                             text = { Text("Profile Views", color = KrietivaColors.OnSurface) },
                                             onClick = {

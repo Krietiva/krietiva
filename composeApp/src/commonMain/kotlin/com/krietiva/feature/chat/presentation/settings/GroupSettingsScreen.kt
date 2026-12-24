@@ -169,6 +169,19 @@ data class GroupSettingsScreen(val chatId: String) : Screen {
 
                             item {
                                 ListItem(
+                                    headlineContent = { Text("Paid Lock & Join Form") },
+                                    supportingContent = { Text("Charge entry fee (30% fee) & ask join questions") },
+                                    leadingContent = {
+                                        Icon(Icons.Default.Lock, "Paid Lock")
+                                    },
+                                    modifier = Modifier.clickable {
+                                        navigator.push(GroupLockSettingsScreen(chatId))
+                                    }
+                                )
+                            }
+
+                            item {
+                                ListItem(
                                     headlineContent = { Text("Transfer Ownership") },
                                     leadingContent = {
                                         Icon(Icons.Default.SwapHoriz, "Transfer")

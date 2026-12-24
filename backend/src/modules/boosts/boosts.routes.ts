@@ -63,7 +63,7 @@ function serializeBoost(b: any) {
 function serializeSlot(s: any) {
   return {
     id: s.id,
-    boostId: s.boost_id,
+    gigId: s.gig_id,
     creatorId: s.creator_id,
     trackingId: s.tracking_id,
     reservedKr: s.reserved_kr,
@@ -80,25 +80,25 @@ function serializeSlot(s: any) {
   };
 }
 
-// GET /api/v1/boosts — List live Boosts from Postgres
+// GET /api/v1/gigs — List live Gigs from Postgres
 router.get('/', optionalAuth, async (_req: AuthRequest, res: Response) => {
   try {
-    const boosts = await (prisma as any).boost.findMany({
+    const gigs = await prisma.gig.findMany({
       include: { slots: true },
       orderBy: { created_at: 'desc' },
     });
-    res.status(200).json({ items: boosts.map(serializeBoost), rules: KRIETIVA_RULES });
+    res.status(200).json({ items: gigs.map(serializeBoost), rules: KRIETIVA_RULES });
   } catch (error: any) {
     res.status(500).json({ error: error.message || 'Failed to load Gigs' });
   }
 });
 
-// GET /api/v1/boosts/rules — Canonical rules for client sync
+// GET /api/v1/gigs/rules — Canonical rules for client sync
 router.get('/rules', (_req: AuthRequest, res: Response) => {
   res.status(200).json(KRIETIVA_RULES);
 });
 
-// POST /api/v1/boosts — Brand/Business or Admin only; Admin bypasses Kr balance check
+// POST /api/v1/gigs — Brand/Business or Admin only; deducts from Brand Ad Wallet (Admin bypasses Kr balance check)
 router.post('/', authMiddleware, async (req: AuthRequest, res: Response) => {
   try {
     const data = createBoostSchema.parse(req.body);
@@ -113,7 +113,12 @@ router.post('/', authMiddleware, async (req: AuthRequest, res: Response) => {
 
     const user = await prisma.user.findUnique({
       where: { id: req.userId! },
-      select: { id: true, account_type: true, is_admin: true, wallets: { select: { kr_balance: true } } },
+      select: {
+        id: true,
+        account_type: true,
+        is_admin: true,
+        wallets: { select: { kr_balance: true, brand_ad_kr_balance: true } },
+      },
     });
 
     if (!user) {
@@ -121,7 +126,7 @@ router.post('/', authMiddleware, async (req: AuthRequest, res: Response) => {
       return;
     }
 
-    // Role Matrix: only Brand/Business or Admin can launch Boosts
+    // Role Matrix: only Brand/Business or Admin can launch Gigs
     if (!user.is_admin && user.account_type !== 'BUSINESS') {
       res.status(403).json({
         error: 'Gigs are available only to Brand/Business accounts. Switch to Brand Mode in Settings.',
@@ -130,11 +135,11 @@ router.post('/', authMiddleware, async (req: AuthRequest, res: Response) => {
       return;
     }
 
-    // Wallet Balance: Admin can create with Kr. 0; all other accounts must have sufficient Kr
-    const balanceKr = Number(user.wallets?.kr_balance ?? 0);
-    if (!user.is_admin && balanceKr < data.grossDepositKr) {
+    // Dual Wallet: Brand accounts spend strictly from brand_ad_kr_balance; Admin can create with Kr. 0
+    const brandBalanceKr = Number(user.wallets?.brand_ad_kr_balance ?? 0);
+    if (!user.is_admin && brandBalanceKr < data.grossDepositKr) {
       res.status(402).json({
-        error: `Insufficient wallet balance (${balanceKr} Kr). Need ${data.grossDepositKr} Kr to launch this Gig.`,
+        error: `Insufficient Brand Ad Wallet balance (${brandBalanceKr} Kr). Need ${data.grossDepositKr} Kr to launch this Gig. Top up or reinvest Creator earnings.`,
         code: 'INSUFFICIENT_BALANCE',
       });
       return;
@@ -143,14 +148,14 @@ router.post('/', authMiddleware, async (req: AuthRequest, res: Response) => {
     const split = calculateEscrowSplit(data.grossDepositKr);
     const maxConcurrentSlots = calculateBoostMaxSlots(split.creatorPoolKr);
 
-    const created = await prisma.$transaction(async (tx: any) => {
+    const created = await prisma.$transaction(async (tx) => {
       if (!user.is_admin) {
         await tx.wallets.update({
           where: { user_id: user.id },
-          data: { kr_balance: { decrement: data.grossDepositKr } },
+          data: { brand_ad_kr_balance: { decrement: data.grossDepositKr } },
         });
       }
-      return tx.boost.create({
+      return tx.gig.create({
         data: {
           id: crypto.randomUUID(),
           brand_id: req.userId!,
@@ -178,23 +183,23 @@ router.post('/', authMiddleware, async (req: AuthRequest, res: Response) => {
   }
 });
 
-// POST /api/v1/boosts/:id/claim — Claim a 400 Kr slot (24h timer) atomically in Postgres
+// POST /api/v1/gigs/:id/claim — Claim a 400 Kr slot (24h timer) atomically in Postgres
 router.post('/:id/claim', authMiddleware, async (req: AuthRequest, res: Response) => {
   try {
-    const boostId = String(req.params.id);
+    const gigId = String(req.params.id);
     const userId = req.userId!;
 
-    const result = await prisma.$transaction(async (tx: any) => {
-      const boost = await tx.boost.findUnique({
-        where: { id: boostId },
+    const result = await prisma.$transaction(async (tx) => {
+      const gig = await tx.gig.findUnique({
+        where: { id: gigId },
         include: { slots: true },
       });
-      if (!boost) {
+      if (!gig) {
         throw Object.assign(new Error('Gig not found'), { status: 404 });
       }
 
-      // Hard Anti-Collusion Rule: block claiming a Boost funded by your own account
-      if (boost.brand_id === userId) {
+      // Hard Anti-Collusion Rule: block claiming a Gig funded by your own account
+      if (gig.brand_id === userId) {
         throw Object.assign(
           new Error('Anti-collusion policy: you cannot claim a Gig slot on your own Gig.'),
           { status: 403 }
@@ -203,9 +208,9 @@ router.post('/:id/claim', authMiddleware, async (req: AuthRequest, res: Response
 
       const now = new Date();
       let freedKr = 0;
-      for (const s of boost.slots) {
+      for (const s of gig.slots) {
         if (s.status === 'CLAIMED' && s.expires_at < now) {
-          await tx.boost_slot.update({
+          await tx.gig_slot.update({
             where: { id: s.id },
             data: { status: 'EXPIRED', reserved_kr: 0 },
           });
@@ -213,8 +218,8 @@ router.post('/:id/claim', authMiddleware, async (req: AuthRequest, res: Response
         }
       }
 
-      const remainingPool = boost.remaining_pool_kr + freedKr;
-      const activeSlot = boost.slots.find(
+      const remainingPool = gig.remaining_pool_kr + freedKr;
+      const activeSlot = gig.slots.find(
         (s: any) =>
           s.creator_id === userId &&
           !['EXPIRED', 'REJECTED'].includes(s.status) &&
@@ -228,13 +233,13 @@ router.post('/:id/claim', authMiddleware, async (req: AuthRequest, res: Response
         throw Object.assign(new Error('All slots are currently reserved. Please check back soon.'), { status: 409 });
       }
 
-      const trackingId = generateBoostTrackingId(boost.id, userId);
+      const trackingId = generateBoostTrackingId(gig.id, userId);
       const expiresAt = new Date(now.getTime() + KRIETIVA_RULES.BOOST_SLOT_CLAIM_HOURS * 3600 * 1000);
 
-      const slot = await tx.boost_slot.create({
+      const slot = await tx.gig_slot.create({
         data: {
           id: crypto.randomUUID(),
-          boost_id: boost.id,
+          gig_id: gig.id,
           creator_id: userId,
           tracking_id: trackingId,
           reserved_kr: KRIETIVA_RULES.BOOST_MAX_PAYOUT_PER_CREATOR_KR,
@@ -244,32 +249,32 @@ router.post('/:id/claim', authMiddleware, async (req: AuthRequest, res: Response
         },
       });
 
-      await tx.boost.update({
-        where: { id: boost.id },
+      await tx.gig.update({
+        where: { id: gig.id },
         data: { remaining_pool_kr: remainingPool - KRIETIVA_RULES.BOOST_MAX_PAYOUT_PER_CREATOR_KR },
       });
 
-      return { boost, slot };
+      return { gig, slot };
     });
 
     res.status(201).json({
       slot: serializeSlot(result.slot),
-      watermarkedCaption: `${result.boost.mandatory_caption} #${result.slot.tracking_id}`,
-      ctaLink: result.boost.cta_link,
-      mediaUrl: result.boost.media_url,
+      watermarkedCaption: `${result.gig.mandatory_caption} #${result.slot.tracking_id}`,
+      ctaLink: result.gig.cta_link,
+      mediaUrl: result.gig.media_url,
     });
   } catch (error: any) {
     res.status(error.status || 400).json({ error: error.message });
   }
 });
 
-// POST /api/v1/boosts/:id/slots/:slotId/submit-proof — Whitelisted platform check + 5s analytics recording
+// POST /api/v1/gigs/:id/slots/:slotId/submit-proof — Whitelisted platform check + 5s analytics recording
 router.post('/:id/slots/:slotId/submit-proof', authMiddleware, async (req: AuthRequest, res: Response) => {
   try {
-    const boostId = String(req.params.id);
+    const gigId = String(req.params.id);
     const slotId = String(req.params.slotId);
-    const slot = await (prisma as any).boost_slot.findFirst({
-      where: { id: slotId, boost_id: boostId, creator_id: req.userId! },
+    const slot = await prisma.gig_slot.findFirst({
+      where: { id: slotId, gig_id: gigId, creator_id: req.userId! },
     });
     if (!slot) {
       res.status(404).json({ error: 'Gig slot not found' });
@@ -290,7 +295,7 @@ router.post('/:id/slots/:slotId/submit-proof', authMiddleware, async (req: AuthR
       Date.now() + KRIETIVA_RULES.BOOST_BRAND_REVIEW_HOURS * 3600 * 1000
     );
 
-    const updated = await (prisma as any).boost_slot.update({
+    const updated = await prisma.gig_slot.update({
       where: { id: slot.id },
       data: {
         post_url: data.postUrl,
@@ -307,42 +312,42 @@ router.post('/:id/slots/:slotId/submit-proof', authMiddleware, async (req: AuthR
   }
 });
 
-// POST /api/v1/boosts/:id/slots/:slotId/review — Brand 72h Review (Approve / Flag Violation; NO revisions)
+// POST /api/v1/gigs/:id/slots/:slotId/review — Brand 72h Review (Approve / Flag Violation; NO revisions)
 router.post('/:id/slots/:slotId/review', authMiddleware, async (req: AuthRequest, res: Response) => {
   try {
-    const boostId = String(req.params.id);
+    const gigId = String(req.params.id);
     const slotId = String(req.params.slotId);
 
     if (req.body?.action === 'REQUEST_REVISION') {
       res.status(400).json({
         error: 'Brand revisions are not applicable on Gigs because the brand supplies the media.',
-        code: 'REVISIONS_DISABLED_FOR_BOOSTS',
+        code: 'REVISIONS_DISABLED_FOR_GIGS',
       });
       return;
     }
 
     const data = brandReviewSchema.parse(req.body);
 
-    const result = await prisma.$transaction(async (tx: any) => {
-      const boost = await tx.boost.findUnique({ where: { id: boostId } });
-      if (!boost || boost.brand_id !== req.userId!) {
+    const result = await prisma.$transaction(async (tx) => {
+      const gig = await tx.gig.findUnique({ where: { id: gigId } });
+      if (!gig || gig.brand_id !== req.userId!) {
         throw Object.assign(new Error('Only the brand owner can review this Gig submission'), { status: 403 });
       }
-      const slot = await tx.boost_slot.findFirst({ where: { id: slotId, boost_id: boostId } });
+      const slot = await tx.gig_slot.findFirst({ where: { id: slotId, gig_id: gigId } });
       if (!slot) {
         throw Object.assign(new Error('Slot not found'), { status: 404 });
       }
 
       if (data.action === 'FLAG_VIOLATION') {
-        const updatedSlot = await tx.boost_slot.update({
+        const updatedSlot = await tx.gig_slot.update({
           where: { id: slot.id },
           data: { status: 'REJECTED', brand_review_note: data.note, reserved_kr: 0 },
         });
-        const updatedBoost = await tx.boost.update({
-          where: { id: boost.id },
+        const updatedGig = await tx.gig.update({
+          where: { id: gig.id },
           data: { remaining_pool_kr: { increment: slot.reserved_kr } },
         });
-        return { slot: updatedSlot, payout: null, remainingPoolKr: updatedBoost.remaining_pool_kr };
+        return { slot: updatedSlot, payout: null, remainingPoolKr: updatedGig.remaining_pool_kr };
       }
 
       // APPROVE — strict 1,000-view block payout + 72h clearance hold
@@ -352,7 +357,7 @@ router.post('/:id/slots/:slotId/review', authMiddleware, async (req: AuthRequest
         Date.now() + KRIETIVA_RULES.CLEARANCE_HOLD_HOURS * 3600 * 1000
       );
 
-      const updatedSlot = await tx.boost_slot.update({
+      const updatedSlot = await tx.gig_slot.update({
         where: { id: slot.id },
         data: {
           verified_views: views,
@@ -364,12 +369,12 @@ router.post('/:id/slots/:slotId/review', authMiddleware, async (req: AuthRequest
         },
       });
 
-      const updatedBoost = await tx.boost.update({
-        where: { id: boost.id },
+      const updatedGig = await tx.gig.update({
+        where: { id: gig.id },
         data: { remaining_pool_kr: { increment: payout.unpaidReturnedKr } },
       });
 
-      return { slot: updatedSlot, payout, remainingPoolKr: updatedBoost.remaining_pool_kr };
+      return { slot: updatedSlot, payout, remainingPoolKr: updatedGig.remaining_pool_kr };
     });
 
     res.status(200).json({

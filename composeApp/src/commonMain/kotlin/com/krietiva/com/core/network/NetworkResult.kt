@@ -77,7 +77,17 @@ suspend inline fun <T> safeApiCall(crossinline block: suspend () -> T): NetworkR
         
         when (e.response.status.value) {
             400 -> NetworkResult.Error(400, errorMessage)
-            401 -> NetworkResult.Error(401, "Your session has expired. Please log in again.")
+            401 -> {
+                val msg = errorMessage.trim()
+                val isCredentialError = msg.isNotBlank() &&
+                    !msg.startsWith("Client request") &&
+                    !msg.contains("token", ignoreCase = true) &&
+                    !msg.contains("expired", ignoreCase = true)
+                NetworkResult.Error(
+                    401,
+                    if (isCredentialError) msg else "Your session has expired. Please log in again."
+                )
+            }
             403 -> NetworkResult.Error(403, "Access denied. You don't have permission to view this.")
             404 -> NetworkResult.Error(404, "The requested resource was not found.")
             429 -> NetworkResult.Error(

@@ -172,10 +172,8 @@ app.use('/api/v1/wallet', walletRoutes);
 app.use('/api/v1/payments', paymentRoutes);
 app.use('/api/v1/shorts', shortsRoutes);
 app.use('/api/v1/feed', feedRoutes);
-app.use('/api/v1/contests', contestsRoutes);     // Legacy alias
-app.use('/api/v1/challenges', contestsRoutes);   // Challenges (ex-Campaigns / ex-Contests)
-app.use('/api/v1/boosts', boostsRoutes);         // Legacy alias
-app.use('/api/v1/gigs', boostsRoutes);           // Gigs (Pay-Per-View distribution, ex-Boosts)
+app.use('/api/v1/challenges', contestsRoutes);   // Challenges (open competitions)
+app.use('/api/v1/gigs', boostsRoutes);           // Gigs (Pay-Per-View distribution)
 app.use('/api/v1/shop', shopRoutes);
 app.use('/api/v1/analytics', analyticsRoutes);
 app.use('/api/v1/ads', adsRoutes);

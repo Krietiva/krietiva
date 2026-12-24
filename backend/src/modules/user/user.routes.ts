@@ -107,7 +107,7 @@ router.get('/me/settings', authMiddleware, async (req: AuthRequest, res: Respons
     const [user, prefs] = await Promise.all([
       prisma.user.findUnique({
         where: { id: userId },
-        select: { account_type: true, is_admin: true },
+        select: { account_type: true, is_admin: true, email: true },
       }),
       prisma.user_preferences.findUnique({
         where: { user_id: userId },
@@ -119,6 +119,7 @@ router.get('/me/settings', authMiddleware, async (req: AuthRequest, res: Respons
       dataSaver: prefs?.data_saver ?? false,
       accountType: user?.account_type ?? 'CREATOR',
       isAdmin: user?.is_admin ?? false,
+      email: user?.email ?? null,
     });
   } catch (error: any) {
     res.status(500).json({ error: error.message });
@@ -182,18 +183,18 @@ router.patch('/me/settings', authMiddleware, async (req: AuthRequest, res: Respo
 router.get('/me/judging-access', authMiddleware, async (req: AuthRequest, res: Response) => {
   try {
     const userId = req.userId!;
-    const [user, ownedContests, invitedJudges, ownedBoosts] = await Promise.all([
+    const [user, ownedContests, invitedJudges, ownedGigs] = await Promise.all([
       prisma.user.findUnique({ where: { id: userId }, select: { is_admin: true, account_type: true } }),
       prisma.contest.count({ where: { creator_id: userId } }),
       prisma.contest_judges.count({ where: { user_id: userId } }),
-      (prisma as any).boost.count({ where: { brand_id: userId } }).catch(() => 0),
+      prisma.gig.count({ where: { brand_id: userId } }).catch(() => 0),
     ]);
-    const hasAccess = Boolean(user?.is_admin) || ownedContests > 0 || invitedJudges > 0 || ownedBoosts > 0;
+    const hasAccess = Boolean(user?.is_admin) || ownedContests > 0 || invitedJudges > 0 || ownedGigs > 0;
     res.status(200).json({
       hasAccess,
       isAdmin: Boolean(user?.is_admin),
       accountType: user?.account_type ?? 'CREATOR',
-      counts: { campaigns: ownedContests, invitedCampaigns: invitedJudges, boosts: ownedBoosts },
+      counts: { challenges: ownedContests, invitedChallenges: invitedJudges, gigs: ownedGigs },
     });
   } catch (error: any) {
     res.status(500).json({ error: error.message });
