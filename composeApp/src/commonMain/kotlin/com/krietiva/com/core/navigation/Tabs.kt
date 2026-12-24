@@ -321,10 +321,10 @@ class ExploreScreen : Screen {
                             ExploreCard(
                                 emoji = "🚀",
                                 title = "Gigs",
-                                subtitle = "Earn 200 Kr per 1K views",
+                                subtitle = "Amplify & Service Tasks",
                                 gradient = listOf(androidx.compose.ui.graphics.Color(0xFF00ACC1), androidx.compose.ui.graphics.Color(0xFF007C91)),
                                 modifier = Modifier.weight(1f),
-                                onClick = { navigator.push(com.krietiva.feature.boosts.presentation.screen.BoostsScreen()) }
+                                onClick = { navigator.push(com.krietiva.feature.boosts.presentation.screen.GigsHubScreen()) }
                             )
                         }
                         Spacer(Modifier.height(16.dp))

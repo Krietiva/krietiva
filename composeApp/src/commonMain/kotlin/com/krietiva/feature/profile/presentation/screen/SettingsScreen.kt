@@ -201,6 +201,19 @@ class SettingsScreen : Screen {
                 Surface(
                     shape = RoundedCornerShape(14.dp),
                     color = KrietivaColors.SurfaceVariant,
+                    modifier = Modifier.fillMaxWidth().clickable {
+                        navigator.push(com.krietiva.feature.chat.presentation.settings.ChatLockSettingsScreen())
+                    }
+                ) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text("Lock My Chat (Kr)", fontWeight = FontWeight.SemiBold, color = KrietivaColors.OnSurface)
+                        Text("Charge Kr to unlock direct chat (day/week/month/quarter/year)", fontSize = 12.sp, color = KrietivaColors.OnSurfaceVariant)
+                    }
+                }
+
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = KrietivaColors.SurfaceVariant,
                     modifier = Modifier.fillMaxWidth().clickable { navigator.push(EditProfileScreen()) }
                 ) {
                     Column(Modifier.padding(16.dp)) {

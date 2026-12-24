@@ -26,7 +26,6 @@ const navItems = [
   { href: '/auto-admire', label: 'Auto-Admire', icon: Users, superOnly: true },
   { href: '/announcements', label: 'Announcements', icon: Megaphone, perm: 'announcements.send' },
   { href: '/shops', label: 'Shop Moderation', icon: Store, perm: 'shops.view' },
-  { href: '/chamas', label: 'Chama Moderation', icon: ShieldAlert, perm: 'chamas.view' },
   { href: '/names', label: 'Name Rules', icon: ShieldBan, perm: 'names.manage' },
   { href: '/database', label: 'Database Monitor', icon: Database, superOnly: true },
   { href: '/settings', label: 'Settings', icon: Settings, superOnly: true },

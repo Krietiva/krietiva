@@ -15,6 +15,131 @@ router.use(requireAuth);
 
 router.get('/', ChatController.getChats);
 
+// ─── DIRECT CHAT LOCK WITH KR (must be before /:chatId) ───────────────
+function durationToMs(duration: string): number {
+  switch (duration) {
+    case 'DAY': return 24 * 3600 * 1000;
+    case 'WEEK': return 7 * 24 * 3600 * 1000;
+    case 'QUARTERLY': return 90 * 24 * 3600 * 1000;
+    case 'YEAR': return 365 * 24 * 3600 * 1000;
+    case 'MONTH':
+    default: return 30 * 24 * 3600 * 1000;
+  }
+}
+
+router.get('/lock-settings', async (req: AuthRequest, res: Response) => {
+  try {
+    const userId = typeof req.query.userId === 'string' ? req.query.userId : req.userId!;
+    const settings = await prisma.chat_lock_settings.findUnique({ where: { user_id: userId } });
+    res.status(200).json(settings ?? {
+      user_id: userId,
+      is_locked: false,
+      lock_amount_kr: 0,
+      duration: 'MONTH',
+      applies_to: 'ALL_USERS',
+      target_user_id: null,
+      target_account_type: 'ALL',
+    });
+  } catch (e: any) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
+router.put('/lock-settings', async (req: AuthRequest, res: Response) => {
+  try {
+    const isLocked = Boolean(req.body.isLocked);
+    const lockAmountKr = Math.max(0, Number(req.body.lockAmountKr) || 0);
+    const duration = ['DAY', 'WEEK', 'MONTH', 'QUARTERLY', 'YEAR'].includes(req.body.duration) ? req.body.duration : 'MONTH';
+    const appliesTo = req.body.appliesTo === 'ONE_USER' ? 'ONE_USER' : 'ALL_USERS';
+    const targetUserId = appliesTo === 'ONE_USER' && req.body.targetUserId ? String(req.body.targetUserId).trim() : null;
+    const targetAccountType = ['CREATOR', 'BUSINESS', 'ALL'].includes(req.body.targetAccountType) ? req.body.targetAccountType : 'ALL';
+
+    const saved = await prisma.chat_lock_settings.upsert({
+      where: { user_id: req.userId! },
+      update: {
+        is_locked: isLocked,
+        lock_amount_kr: lockAmountKr,
+        duration,
+        applies_to: appliesTo,
+        target_user_id: targetUserId,
+        target_account_type: targetAccountType,
+      },
+      create: {
+        user_id: req.userId!,
+        is_locked: isLocked,
+        lock_amount_kr: lockAmountKr,
+        duration,
+        applies_to: appliesTo,
+        target_user_id: targetUserId,
+        target_account_type: targetAccountType,
+      },
+    });
+    res.status(200).json(saved);
+  } catch (e: any) {
+    res.status(400).json({ error: e.message });
+  }
+});
+
+router.post('/lock-unlock', async (req: AuthRequest, res: Response) => {
+  try {
+    const ownerUserId = String(req.body.ownerUserId || '');
+    const payerUserId = req.userId!;
+    if (!ownerUserId || ownerUserId === payerUserId) {
+      res.status(400).json({ error: 'Invalid target user' });
+      return;
+    }
+
+    const settings = await prisma.chat_lock_settings.findUnique({ where: { user_id: ownerUserId } });
+    if (!settings || !settings.is_locked || settings.lock_amount_kr <= 0) {
+      res.status(200).json({ unlocked: true, message: 'Chat is not locked.' });
+      return;
+    }
+
+    const feeKr = settings.lock_amount_kr;
+    const platformFeeKr = Math.round(feeKr * 0.3 * 100) / 100;
+    const ownerNetKr = Math.round((feeKr - platformFeeKr) * 100) / 100;
+    const expiresAt = new Date(Date.now() + durationToMs(settings.duration));
+
+    const unlock = await prisma.$transaction(async (tx) => {
+      const payerWallet = await tx.wallets.findUnique({ where: { user_id: payerUserId } });
+      if (!payerWallet || Number(payerWallet.kr_balance) < feeKr) {
+        throw Object.assign(new Error(`Insufficient balance. Need ${feeKr} Kr to unlock this chat.`), { status: 402 });
+      }
+      await tx.wallets.update({
+        where: { user_id: payerUserId },
+        data: { kr_balance: { decrement: feeKr } },
+      });
+      const ownerUser = await tx.user.findUnique({ where: { id: ownerUserId }, select: { account_type: true } });
+      const creditField = ownerUser?.account_type === 'BUSINESS' ? 'brand_ad_kr_balance' : 'kr_balance';
+      await tx.wallets.upsert({
+        where: { user_id: ownerUserId },
+        update: { [creditField]: { increment: ownerNetKr }, updated_at: new Date() },
+        create: {
+          id: crypto.randomUUID(),
+          user_id: ownerUserId,
+          kr_balance: creditField === 'kr_balance' ? ownerNetKr : 0,
+          brand_ad_kr_balance: creditField === 'brand_ad_kr_balance' ? ownerNetKr : 0,
+          updated_at: new Date(),
+        },
+      });
+      return tx.chat_lock_unlock.create({
+        data: {
+          id: crypto.randomUUID(),
+          owner_user_id: ownerUserId,
+          payer_user_id: payerUserId,
+          paid_kr: feeKr,
+          duration: settings.duration,
+          expires_at: expiresAt,
+        },
+      });
+    });
+
+    res.status(201).json({ unlocked: true, unlock });
+  } catch (e: any) {
+    res.status(e.status || 400).json({ error: e.message });
+  }
+});
+
 // Search endpoints (must be before /:chatId to avoid route conflicts)
 router.get('/search/users', ChatController.searchUsers);
 router.get('/search/groups', ChatController.searchGroups);

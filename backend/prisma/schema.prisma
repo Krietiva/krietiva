@@ -3543,3 +3543,45 @@ model group_join_request {
   @@index([chat_id, status])
   @@index([user_id])
 }
+
+// ─── DIRECT CHAT LOCK WITH KR ─────────────────────────────────────────
+model chat_lock_settings {
+  user_id             String   @id
+  is_locked           Boolean  @default(false)
+  lock_amount_kr      Float    @default(0)
+  duration            String   @default("MONTH") // DAY | WEEK | MONTH | QUARTERLY | YEAR
+  applies_to          String   @default("ALL_USERS") // ONE_USER | ALL_USERS
+  target_user_id      String?
+  target_account_type String   @default("ALL") // CREATOR | BUSINESS | ALL
+  updated_at          DateTime @updatedAt
+}
+
+model chat_lock_unlock {
+  id            String   @id
+  owner_user_id String
+  payer_user_id String
+  paid_kr       Float
+  duration      String
+  unlocked_at   DateTime @default(now())
+  expires_at    DateTime
+
+  @@index([owner_user_id, payer_user_id])
+}
+
+// ─── GIGS HUB: USER SERVICE TASKS ("I can do X" / Hire Me) ───────────
+model service_task {
+  id          String   @id
+  creator_id  String
+  title       String
+  description String
+  category    String   @default("Events")
+  price_kr    Float
+  location    String   @default("Remote / Any")
+  is_active   Boolean  @default(true)
+  created_at  DateTime @default(now())
+  updated_at  DateTime @updatedAt
+
+  @@index([creator_id])
+  @@index([category])
+  @@index([is_active])
+}

@@ -66,9 +66,11 @@ object ApiConstants {
     const val CONTESTS_MY_ENTRIES = "$API_VERSION/challenges/my-entries"
     const val CHALLENGES = "$API_VERSION/challenges"
 
-    // Gigs (Pay-Per-View media distribution)
-    const val BOOSTS = "$API_VERSION/gigs"
+    // Amplify (Pay-Per-View media distribution under Gigs Hub)
+    const val AMPLIFY = "$API_VERSION/amplify"
+    const val BOOSTS = "$API_VERSION/amplify"
     const val GIGS = "$API_VERSION/gigs"
+    const val SERVICE_TASKS = "$API_VERSION/gigs/tasks"
 
     // Campaigns (Custom UGC brand deals)
     const val CAMPAIGNS = "$API_VERSION/campaigns"
