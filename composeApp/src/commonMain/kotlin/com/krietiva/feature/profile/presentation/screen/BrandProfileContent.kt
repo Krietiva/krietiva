@@ -8,7 +8,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.pager.VerticalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -108,6 +112,12 @@ internal fun BrandProfileContent(
     var switchingRole by remember { mutableStateOf(false) }
     var infoDialogTitle by remember { mutableStateOf<String?>(null) }
     var infoDialogBody by remember { mutableStateOf("") }
+    var fullScreenImageUrl by remember { mutableStateOf<String?>(null) }
+    var viewerStartIndex by remember { mutableStateOf<Int?>(null) }
+    // Brand Shorts must NOT leak shorts created under the user's personal Creator account.
+    val brandShorts = remember(userShorts) {
+        userShorts.filter { it.caption.contains("#brand", ignoreCase = true) || it.caption.contains("[Brand]", ignoreCase = true) }
+    }
 
     LaunchedEffect(profile.id) {
         try {
@@ -120,15 +130,17 @@ internal fun BrandProfileContent(
     val trust = brandSummary?.trustScorecard ?: BrandTrustScorecardDto()
     val opportunities = brandSummary?.opportunities ?: emptyList()
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(KrietivaColors.Background)
-            .verticalScroll(rememberScrollState())
-            .padding(bottom = if (applyBottomNavPadding) 96.dp else 28.dp)
-    ) {
-        // ── Cover Header & Top Bar ─────────────────────────────────────
-        Box(modifier = Modifier.fillMaxWidth().height(176.dp)) {
+    Box(modifier = Modifier.fillMaxSize().background(KrietivaColors.Background)) {
+        // ── Sticky Cover Banner (stays fixed while content scrolls over it) ──
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(210.dp)
+                .align(Alignment.TopCenter)
+                .clickable(enabled = profile.coverPhotoUrl != null) {
+                    fullScreenImageUrl = profile.coverPhotoUrl
+                }
+        ) {
             if (profile.coverPhotoUrl != null) {
                 AsyncImage(
                     model = profile.coverPhotoUrl,
@@ -148,88 +160,103 @@ internal fun BrandProfileContent(
             Box(
                 modifier = Modifier.fillMaxSize().background(
                     Brush.verticalGradient(
-                        colors = listOf(Color.Black.copy(alpha = 0.25f), KrietivaColors.Background)
+                        colors = listOf(Color.Black.copy(alpha = 0.25f), KrietivaColors.Background.copy(alpha = 0.92f))
                     )
                 )
             )
+        }
 
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 10.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                if (!isOwnProfile) {
-                    IconButton(onClick = { navigator.pop() }) {
-                        Icon(painterResource(Res.drawable.ic_arrow_back), "Back", tint = Color.White)
-                    }
-                } else {
-                    Spacer(Modifier.size(48.dp))
-                }
-
-                if (isOwnProfile) {
-                    Box {
-                        IconButton(onClick = { menuExpanded = true }) {
-                            Icon(painterResource(Res.drawable.ic_more_vert), "Menu", tint = Color.White)
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(bottom = if (applyBottomNavPadding) 96.dp else 28.dp)
+        ) {
+            // Spacer over sticky banner + top action buttons
+            Box(modifier = Modifier.fillMaxWidth().height(176.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (!isOwnProfile) {
+                        IconButton(onClick = { navigator.pop() }) {
+                            Icon(painterResource(Res.drawable.ic_arrow_back), "Back", tint = Color.White)
                         }
-                        DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
-                            DropdownMenuItem(
-                                text = { Text("Brand Command Center") },
-                                onClick = {
-                                    menuExpanded = false
-                                    navigator.push(BrandCommandCenterScreen())
-                                }
-                            )
-                            DropdownMenuItem(
-                                text = { Text("Judging Portal") },
-                                onClick = {
-                                    menuExpanded = false
-                                    navigator.push(JudgingPortalScreen())
-                                }
-                            )
-                            DropdownMenuItem(
-                                text = { Text("Brand Ad Wallet") },
-                                onClick = {
-                                    menuExpanded = false
-                                    navigator.push(WalletScreen())
-                                }
-                            )
-                            DropdownMenuItem(
-                                text = { Text("Settings") },
-                                onClick = {
-                                    menuExpanded = false
-                                    navigator.push(SettingsScreen())
-                                }
-                            )
-                            HorizontalDivider()
-                            DropdownMenuItem(
-                                text = { Text("Log Out", color = KrietivaColors.Error) },
-                                onClick = {
-                                    menuExpanded = false
-                                    profileViewModel.logout {
-                                        rootNavigator.replaceAll(LoginScreen())
+                    } else {
+                        Spacer(Modifier.size(48.dp))
+                    }
+
+                    if (isOwnProfile) {
+                        Box {
+                            IconButton(onClick = { menuExpanded = true }) {
+                                Icon(painterResource(Res.drawable.ic_more_vert), "Menu", tint = Color.White)
+                            }
+                            DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+                                DropdownMenuItem(
+                                    text = { Text("Brand Command Center") },
+                                    onClick = {
+                                        menuExpanded = false
+                                        navigator.push(BrandCommandCenterScreen())
                                     }
-                                }
-                            )
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("Judging Portal") },
+                                    onClick = {
+                                        menuExpanded = false
+                                        navigator.push(JudgingPortalScreen())
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("Ad Wallet") },
+                                    onClick = {
+                                        menuExpanded = false
+                                        navigator.push(WalletScreen())
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("Settings") },
+                                    onClick = {
+                                        menuExpanded = false
+                                        navigator.push(SettingsScreen())
+                                    }
+                                )
+                                HorizontalDivider()
+                                DropdownMenuItem(
+                                    text = { Text("Log Out", color = KrietivaColors.Error) },
+                                    onClick = {
+                                        menuExpanded = false
+                                        profileViewModel.logout {
+                                            rootNavigator.replaceAll(LoginScreen())
+                                        }
+                                    }
+                                )
+                            }
                         }
                     }
                 }
             }
-        }
 
-        // ── Top Header: Public Trust Identity ──────────────────────────
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Box(
+            // ── Top Header: Public Trust Identity ──────────────────────────
+            Column(
                 modifier = Modifier
-                    .size(92.dp)
-                    .offset(y = (-42).dp)
-                    .clip(RoundedCornerShape(22.dp))
-                    .background(KrietivaColors.SurfaceVariant)
-                    .border(3.dp, KrietivaColors.Primary, RoundedCornerShape(22.dp)),
-                contentAlignment = Alignment.Center
+                    .fillMaxWidth()
+                    .background(KrietivaColors.Background, RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
+                    .padding(horizontal = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
+                Box(
+                    modifier = Modifier
+                        .size(92.dp)
+                        .offset(y = (-42).dp)
+                        .clip(RoundedCornerShape(22.dp))
+                        .background(KrietivaColors.SurfaceVariant)
+                        .border(3.dp, KrietivaColors.Primary, RoundedCornerShape(22.dp))
+                        .clickable(enabled = profile.avatarUrl != null) {
+                            fullScreenImageUrl = profile.avatarUrl
+                        },
+                    contentAlignment = Alignment.Center
+                ) {
                 if (profile.avatarUrl != null) {
                     AsyncImage(
                         model = profile.avatarUrl,
@@ -392,7 +419,7 @@ internal fun BrandProfileContent(
                     Tab(
                         selected = selectedTab == 1,
                         onClick = { selectedTab = 1 },
-                        text = { Text("Brand Shorts (${userShorts.size})", fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+                        text = { Text("Brand Shorts (${brandShorts.size})", fontSize = 12.sp, fontWeight = FontWeight.Bold) }
                     )
                 }
 
@@ -454,13 +481,13 @@ internal fun BrandProfileContent(
                                             enabled = canApply,
                                             onClick = {
                                                 infoDialogTitle = opp.title
-                                                infoDialogBody = "Open Explore → ${if (opp.type == "GIG") "Gigs / Amplify" else "Challenges"} to submit your entry or claim a slot."
+                                                infoDialogBody = "Open Explore → ${if (opp.type == "AMPLIFY" || opp.type == "GIG") "Amplify" else "Challenges"} to submit your entry or claim a slot."
                                             },
                                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                                         ) {
                                             Text(
                                                 when (opp.type) {
-                                                    "GIG" -> "Claim"
+                                                    "AMPLIFY", "GIG" -> "Claim"
                                                     "CAMPAIGN" -> "Bid"
                                                     else -> "Join"
                                                 },
@@ -474,14 +501,14 @@ internal fun BrandProfileContent(
                         }
                     }
                 } else {
-                    if (userShorts.isEmpty()) {
+                    if (brandShorts.isEmpty()) {
                         Surface(
                             color = KrietivaColors.SurfaceVariant,
                             shape = RoundedCornerShape(12.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(
-                                "No brand shorts or winning entries yet.",
+                                "No brand shorts yet. Shorts created in your personal Creator account stay separate from your Business profile.",
                                 fontSize = 13.sp,
                                 color = KrietivaColors.OnSurfaceVariant,
                                 modifier = Modifier.padding(16.dp)
@@ -489,9 +516,10 @@ internal fun BrandProfileContent(
                         }
                     } else {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                            userShorts.chunked(3).forEach { rowItems ->
+                            brandShorts.chunked(3).forEachIndexed { rowIndex, rowItems ->
                                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
-                                    rowItems.forEach { short ->
+                                    rowItems.forEachIndexed { colIndex, short ->
+                                        val globalIndex = rowIndex * 3 + colIndex
                                         AsyncImage(
                                             model = short.thumbnailUrl ?: short.videoUrl,
                                             contentDescription = short.caption,
@@ -501,6 +529,7 @@ internal fun BrandProfileContent(
                                                 .aspectRatio(9f / 16f)
                                                 .clip(RoundedCornerShape(8.dp))
                                                 .background(KrietivaColors.SurfaceVariant)
+                                                .clickable { viewerStartIndex = globalIndex }
                                         )
                                     }
                                     repeat(3 - rowItems.size) { Spacer(Modifier.weight(1f)) }
@@ -529,7 +558,7 @@ internal fun BrandProfileContent(
                         Column {
                             BrandShortcutRow(
                                 icon = Icons.Default.AddCircleOutline,
-                                title = "Launch Challenge / Gig / Campaign",
+                                title = "Launch Challenge / Amplify / Campaign",
                                 subtitle = "Open the 3-mode creation wizard"
                             ) { navigator.push(CreateModeWizardScreen(CreationMode.BOOST)) }
                             HorizontalDivider()
@@ -587,6 +616,77 @@ internal fun BrandProfileContent(
                         fontSize = 11.sp,
                         color = KrietivaColors.OnSurfaceVariant
                     )
+                }
+            }
+        }
+        }
+    }
+
+    if (fullScreenImageUrl != null) {
+        Dialog(
+            onDismissRequest = { fullScreenImageUrl = null },
+            properties = DialogProperties(usePlatformDefaultWidth = false)
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black)
+                    .clickable { fullScreenImageUrl = null },
+                contentAlignment = Alignment.Center
+            ) {
+                AsyncImage(
+                    model = fullScreenImageUrl,
+                    contentDescription = "Full screen image",
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxSize()
+                )
+                IconButton(
+                    onClick = { fullScreenImageUrl = null },
+                    modifier = Modifier.align(Alignment.TopEnd).padding(16.dp)
+                ) {
+                    Icon(Icons.Default.Close, "Close", tint = Color.White)
+                }
+            }
+        }
+    }
+
+    if (viewerStartIndex != null && brandShorts.isNotEmpty()) {
+        val pagerState = rememberPagerState(initialPage = viewerStartIndex!!.coerceIn(0, brandShorts.lastIndex)) {
+            brandShorts.size
+        }
+        Dialog(
+            onDismissRequest = { viewerStartIndex = null },
+            properties = DialogProperties(usePlatformDefaultWidth = false)
+        ) {
+            Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
+                VerticalPager(state = pagerState, modifier = Modifier.fillMaxSize()) { page ->
+                    val s = brandShorts[page]
+                    Box(modifier = Modifier.fillMaxSize()) {
+                        com.krietiva.com.core.ui.components.VideoPlayer(
+                            url = s.videoUrl,
+                            isPlaying = pagerState.currentPage == page,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                        Column(
+                            modifier = Modifier.align(Alignment.BottomStart).padding(16.dp)
+                        ) {
+                            Text(
+                                "@${profile.username}",
+                                color = Color.White,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 14.sp
+                            )
+                            if (s.caption.isNotBlank()) {
+                                Text(s.caption, color = Color.White.copy(alpha = 0.9f), fontSize = 13.sp)
+                            }
+                        }
+                    }
+                }
+                IconButton(
+                    onClick = { viewerStartIndex = null },
+                    modifier = Modifier.align(Alignment.TopEnd).padding(16.dp)
+                ) {
+                    Icon(Icons.Default.Close, "Close", tint = Color.White)
                 }
             }
         }

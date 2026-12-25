@@ -52,6 +52,7 @@ data class GroupSettingsScreen(val chatId: String) : Screen {
         var showLeaveConfirm by remember { mutableStateOf(false) }
         var showReportDialog by remember { mutableStateOf(false) }
         var showAddMemberDialog by remember { mutableStateOf(false) }
+        var removeReasonTarget by remember { mutableStateOf<Pair<ChatParticipant, String>?>(null) }
         var inviteLinkText by remember { mutableStateOf<String?>(null) }
         var inviteCopied by remember { mutableStateOf(false) }
         val clipboardManager = LocalClipboardManager.current
@@ -456,8 +457,60 @@ data class GroupSettingsScreen(val chatId: String) : Screen {
                     showMemberOptions = null
                 },
                 onKick = {
-                    viewModel.kickMember(member.userId)
+                    removeReasonTarget = member to "REMOVE"
                     showMemberOptions = null
+                }
+            )
+        }
+
+        removeReasonTarget?.let { (target, modAction) ->
+            var reason by remember { mutableStateOf("") }
+            var submitting by remember { mutableStateOf(false) }
+            AlertDialog(
+                onDismissRequest = { if (!submitting) removeReasonTarget = null },
+                title = { Text(if (modAction == "BAN") "Ban Member" else "Remove Member") },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text("Provide a reason for removing ${target.user?.displayName ?: "this member"}. They may appeal once.")
+                        OutlinedTextField(
+                            value = reason,
+                            onValueChange = { reason = it },
+                            label = { Text("Reason (optional)") },
+                            minLines = 2
+                        )
+                    }
+                },
+                confirmButton = {
+                    Button(
+                        enabled = !submitting,
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+                        onClick = {
+                            submitting = true
+                            scopeForReport.launch {
+                                try {
+                                    httpClientForReport.post("${com.krietiva.com.core.network.ApiConstants.CHAT}/$chatId/ban-or-remove") {
+                                        contentType(io.ktor.http.ContentType.Application.Json)
+                                        setBody(
+                                            mapOf(
+                                                "userId" to target.userId,
+                                                "action" to modAction,
+                                                "reason" to reason.trim()
+                                            )
+                                        )
+                                    }
+                                    removeReasonTarget = null
+                                    viewModel.loadChat()
+                                } catch (_: Exception) {
+                                    removeReasonTarget = null
+                                } finally {
+                                    submitting = false
+                                }
+                            }
+                        }
+                    ) { Text(if (submitting) "Removing…" else "Remove") }
+                },
+                dismissButton = {
+                    TextButton(enabled = !submitting, onClick = { removeReasonTarget = null }) { Text("Cancel") }
                 }
             )
         }

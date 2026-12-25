@@ -149,12 +149,13 @@ export class ChatController {
     try {
       const userId = req.userId!;
       const chatId = String(req.params.chatId);
-      const { name, description, avatar_url } = req.body;
+      const { name, description, avatar_url, avatarUrl } = req.body;
+      const resolvedAvatarUrl = avatarUrl !== undefined ? avatarUrl : avatar_url;
 
       const chat = await ChatService.updateGroupChat(userId, chatId, {
         name,
         description,
-        avatarUrl: avatar_url,
+        avatarUrl: resolvedAvatarUrl,
       });
 
       res.json({ success: true, chat });
@@ -167,7 +168,8 @@ export class ChatController {
     try {
       const userId = req.userId!;
       const chatId = String(req.params.chatId);
-      const { user_id: targetUserId, action } = req.body;
+      const targetUserId = String(req.body.user_id ?? req.body.userId);
+      const { action } = req.body;
 
       const result = await ChatService.manageMember(userId, chatId, targetUserId, action);
       res.json(result);

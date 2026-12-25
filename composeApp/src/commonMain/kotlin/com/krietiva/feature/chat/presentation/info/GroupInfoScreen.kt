@@ -1,6 +1,7 @@
 package com.krietiva.feature.chat.presentation.info
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -33,6 +34,7 @@ import org.koin.core.parameter.parametersOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import io.ktor.client.request.post
+import io.ktor.client.request.put
 import io.ktor.client.request.setBody
 import io.ktor.http.contentType
 
@@ -45,7 +47,9 @@ class GroupInfoScreen(private val chatId: String) : Screen {
         val state by viewModel.state.collectAsState()
         val tokenManager = org.koin.compose.koinInject<com.krietiva.com.core.security.TokenManager>()
         val httpClientForMod = org.koin.compose.koinInject<io.ktor.client.HttpClient>()
+        val uploadApi = org.koin.compose.koinInject<com.krietiva.com.core.upload.UploadApi>()
         val scopeForMod = rememberCoroutineScope()
+        val groupImagePicker = remember { com.krietiva.com.core.util.ImagePicker() }
         var currentUserId by remember { mutableStateOf<String?>(null) }
         LaunchedEffect(Unit) {
             currentUserId = tokenManager.getUserId()
@@ -58,6 +62,29 @@ class GroupInfoScreen(private val chatId: String) : Screen {
         var modDialogTarget by remember { mutableStateOf<Pair<ChatParticipant, String>?>(null) }
         
         val snackbarHostState = remember { SnackbarHostState() }
+        groupImagePicker.registerPicker { imageBytes ->
+            scopeForMod.launch {
+                try {
+                    val tempFile = com.krietiva.com.core.util.FileStreamer.saveTempFile(imageBytes, "group_info_photo.jpg")
+                    when (val uploaded = uploadApi.uploadImage(tempFile, com.krietiva.com.core.upload.CloudinaryFolders.CHAT_GROUP_AVATAR_IMAGES)) {
+                        is com.krietiva.com.core.network.NetworkResult.Success -> {
+                            httpClientForMod.put("${com.krietiva.com.core.network.ApiConstants.CHAT}/$chatId") {
+                                contentType(io.ktor.http.ContentType.Application.Json)
+                                setBody(mapOf("avatarUrl" to uploaded.data))
+                            }
+                            snackbarHostState.showSnackbar("Group photo updated")
+                            viewModel.loadGroupInfo()
+                        }
+                        is com.krietiva.com.core.network.NetworkResult.Error -> {
+                            snackbarHostState.showSnackbar(uploaded.message)
+                        }
+                        else -> {}
+                    }
+                } catch (e: Exception) {
+                    snackbarHostState.showSnackbar(e.message ?: "Failed to update group photo")
+                }
+            }
+        }
         LaunchedEffect(state.error, state.successMessage) {
             val msg = state.successMessage ?: state.error
             if (msg != null) {
@@ -110,7 +137,26 @@ class GroupInfoScreen(private val chatId: String) : Screen {
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     item {
-                        GroupHeader(state.chat!!)
+                        val isCreatorOwner = state.chat?.participants?.find { it.userId == currentUserId }?.role == "admin"
+                        GroupHeader(
+                            chat = state.chat!!,
+                            isAdmin = isCreatorOwner,
+                            onChangePhoto = { groupImagePicker.pickImage() },
+                            onRemovePhoto = {
+                                scopeForMod.launch {
+                                    try {
+                                        httpClientForMod.put("${com.krietiva.com.core.network.ApiConstants.CHAT}/$chatId") {
+                                            contentType(io.ktor.http.ContentType.Application.Json)
+                                            setBody(mapOf("avatarUrl" to null))
+                                        }
+                                        snackbarHostState.showSnackbar("Group photo removed")
+                                        viewModel.loadGroupInfo()
+                                    } catch (e: Exception) {
+                                        snackbarHostState.showSnackbar(e.message ?: "Failed to remove photo")
+                                    }
+                                }
+                            }
+                        )
                     }
                     
                     if (!state.chat!!.description.isNullOrBlank()) {
@@ -323,7 +369,12 @@ class GroupInfoScreen(private val chatId: String) : Screen {
 }
 
 @Composable
-private fun GroupHeader(chat: Chat) {
+private fun GroupHeader(
+    chat: Chat,
+    isAdmin: Boolean = false,
+    onChangePhoto: () -> Unit = {},
+    onRemovePhoto: () -> Unit = {}
+) {
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -332,7 +383,8 @@ private fun GroupHeader(chat: Chat) {
             modifier = Modifier
                 .size(100.dp)
                 .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.secondaryContainer),
+                .background(MaterialTheme.colorScheme.secondaryContainer)
+                .clickable(enabled = isAdmin) { onChangePhoto() },
             contentAlignment = Alignment.Center
         ) {
             if (chat.avatarUrl != null) {
@@ -346,8 +398,21 @@ private fun GroupHeader(chat: Chat) {
                 Text("👥", fontSize = 48.sp)
             }
         }
+        if (isAdmin) {
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TextButton(onClick = onChangePhoto) {
+                    Text(if (chat.avatarUrl != null) "Change Photo" else "Add Photo")
+                }
+                if (chat.avatarUrl != null) {
+                    TextButton(onClick = onRemovePhoto) {
+                        Text("Remove", color = Color(0xFFE74C3C))
+                    }
+                }
+            }
+        }
         
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(12.dp))
         
         Text(
             text = chat.name ?: "Group Chat",

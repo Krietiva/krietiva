@@ -27,7 +27,10 @@ import io.ktor.client.call.body
 import io.ktor.client.request.delete
 import io.ktor.client.request.get
 import io.ktor.client.request.patch
+import io.ktor.client.request.post
 import io.ktor.client.request.setBody
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.isSuccess
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import kotlinx.coroutines.launch
@@ -72,6 +75,7 @@ class SettingsScreen : Screen {
         var accountType by remember { mutableStateOf("CREATOR") }
         var isAdmin by remember { mutableStateOf(false) }
         var showDeleteConfirm by remember { mutableStateOf(false) }
+        var showChangePasswordDialog by remember { mutableStateOf(false) }
         var isDeleting by remember { mutableStateOf(false) }
         var statusMessage by remember { mutableStateOf<String?>(null) }
 
@@ -226,6 +230,17 @@ class SettingsScreen : Screen {
 
                 Surface(
                     shape = RoundedCornerShape(14.dp),
+                    color = KrietivaColors.SurfaceVariant,
+                    modifier = Modifier.fillMaxWidth().clickable { showChangePasswordDialog = true }
+                ) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text("Change Password", fontWeight = FontWeight.SemiBold, color = KrietivaColors.OnSurface)
+                        Text("Update your account password (Creator & Business)", fontSize = 12.sp, color = KrietivaColors.OnSurfaceVariant)
+                    }
+                }
+
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
                     color = Color(0xFF3A1616),
                     modifier = Modifier.fillMaxWidth().clickable(enabled = !isDeleting) { showDeleteConfirm = true }
                 ) {
@@ -243,6 +258,87 @@ class SettingsScreen : Screen {
                     Text(statusMessage!!, color = KrietivaColors.Primary, fontSize = 13.sp)
                 }
             }
+        }
+
+        if (showChangePasswordDialog) {
+            var currentPassword by remember { mutableStateOf("") }
+            var newPassword by remember { mutableStateOf("") }
+            var confirmPassword by remember { mutableStateOf("") }
+            var pwError by remember { mutableStateOf<String?>(null) }
+            var isUpdatingPw by remember { mutableStateOf(false) }
+
+            AlertDialog(
+                onDismissRequest = { if (!isUpdatingPw) showChangePasswordDialog = false },
+                title = { Text("Change Password") },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedTextField(
+                            value = currentPassword,
+                            onValueChange = { currentPassword = it },
+                            label = { Text("Current Password") },
+                            singleLine = true,
+                            visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation()
+                        )
+                        OutlinedTextField(
+                            value = newPassword,
+                            onValueChange = { newPassword = it },
+                            label = { Text("New Password (min 8 chars)") },
+                            singleLine = true,
+                            visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation()
+                        )
+                        OutlinedTextField(
+                            value = confirmPassword,
+                            onValueChange = { confirmPassword = it },
+                            label = { Text("Confirm New Password") },
+                            singleLine = true,
+                            visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation()
+                        )
+                        if (pwError != null) {
+                            Text(pwError!!, color = KrietivaColors.Error, fontSize = 12.sp)
+                        }
+                    }
+                },
+                confirmButton = {
+                    Button(
+                        enabled = !isUpdatingPw,
+                        onClick = {
+                            if (currentPassword.isBlank() || newPassword.length < 8) {
+                                pwError = "Enter current password and a new password of at least 8 characters."
+                                return@Button
+                            }
+                            if (newPassword != confirmPassword) {
+                                pwError = "New passwords do not match."
+                                return@Button
+                            }
+                            isUpdatingPw = true
+                            pwError = null
+                            scope.launch {
+                                try {
+                                    val resp = httpClient.post("${ApiConstants.BASE_URL}${ApiConstants.API_VERSION}/auth/change-password") {
+                                        contentType(ContentType.Application.Json)
+                                        setBody(mapOf("currentPassword" to currentPassword, "newPassword" to newPassword))
+                                    }
+                                    if (resp.status.isSuccess()) {
+                                        statusMessage = "Password changed successfully"
+                                        showChangePasswordDialog = false
+                                    } else {
+                                        pwError = resp.bodyAsText().ifBlank { "Failed to change password" }
+                                    }
+                                } catch (e: Exception) {
+                                    pwError = e.message ?: "Failed to change password"
+                                } finally {
+                                    isUpdatingPw = false
+                                }
+                            }
+                        }
+                    ) { Text(if (isUpdatingPw) "Saving…" else "Update") }
+                },
+                dismissButton = {
+                    TextButton(enabled = !isUpdatingPw, onClick = { showChangePasswordDialog = false }) {
+                        Text("Cancel")
+                    }
+                }
+            )
         }
 
         if (showDeleteConfirm) {

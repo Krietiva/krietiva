@@ -97,7 +97,12 @@ class WalletScreen : Screen {
         Scaffold(
             topBar = {
                 TopAppBar(
-                    title = { Text("Wallet") },
+                    title = { Text(if (isBrandMode) "Ad Wallet" else "Wallet") },
+                    navigationIcon = {
+                        IconButton(onClick = { navigator.pop() }) {
+                            Icon(painterResource(Res.drawable.ic_arrow_back), contentDescription = "Back")
+                        }
+                    },
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = MaterialTheme.colorScheme.background
                     )
@@ -161,7 +166,7 @@ class WalletScreen : Screen {
                                     ) {
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             Text(
-                                                if (isBrandMode) "Brand Ad Wallet (Non-Withdrawable)" else "Creator Earnings Wallet",
+                                                if (isBrandMode) "Ad Wallet (Non-Withdrawable)" else "Creator Earnings Wallet",
                                                 style = MaterialTheme.typography.titleMedium,
                                                 color = Color.White.copy(alpha = 0.8f)
                                             )
@@ -229,7 +234,7 @@ class WalletScreen : Screen {
                                                 )
                                                 WalletActionButton(
                                                     icon = painterResource(Res.drawable.ic_trending_up),
-                                                    label = "Brand Hub",
+                                                    label = "Command Center",
                                                     onClick = { navigator.push(com.krietiva.feature.marketplace.presentation.screen.BrandCommandCenterScreen()) }
                                                 )
                                             } else {

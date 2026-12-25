@@ -137,9 +137,9 @@ class BrandCommandCenterScreen : Screen {
                     Surface(color = KrietivaColors.PrimaryContainer, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text("Dual Wallet Ledger", fontWeight = FontWeight.Bold, color = KrietivaColors.OnPrimaryContainer)
-                            Text("Brand Ad Wallet (non-withdrawable): ${KrCurrencyFormatter.formatKr(wallet.brandAdKrBalance)}", fontWeight = FontWeight.Bold, color = KrietivaColors.OnPrimaryContainer)
+                            Text("Ad Wallet (non-withdrawable): ${KrCurrencyFormatter.formatKr(wallet.brandAdKrBalance)}", fontWeight = FontWeight.Bold, color = KrietivaColors.OnPrimaryContainer)
                             Text("Creator Earnings Wallet (untouched): ${KrCurrencyFormatter.formatKr(wallet.creatorKrBalance)}", fontSize = 12.sp, color = KrietivaColors.OnPrimaryContainer.copy(alpha = 0.85f))
-                            Text("Brand Mode funds can only be spent on Challenges, Gigs, Campaigns, and ads — never withdrawn as cash.", fontSize = 11.sp, color = KrietivaColors.OnPrimaryContainer.copy(alpha = 0.8f))
+                            Text("Ad Wallet funds can only be spent on Challenges, Amplify, Campaigns, and ads — never withdrawn as cash.", fontSize = 11.sp, color = KrietivaColors.OnPrimaryContainer.copy(alpha = 0.8f))
                         }
                     }
                 }
@@ -147,7 +147,7 @@ class BrandCommandCenterScreen : Screen {
                 item {
                     Surface(color = KrietivaColors.SurfaceVariant, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("One-Way Reinvest (Creator → Brand Ad Wallet)", fontWeight = FontWeight.Bold, color = KrietivaColors.OnSurface)
+                            Text("One-Way Reinvest (Creator → Ad Wallet)", fontWeight = FontWeight.Bold, color = KrietivaColors.OnSurface)
                             OutlinedTextField(
                                 value = reinvestInput,
                                 onValueChange = { reinvestInput = it },
@@ -167,7 +167,7 @@ class BrandCommandCenterScreen : Screen {
                                                     setBody(ReinvestPayload(amt))
                                                 }
                                                 reinvestInput = ""
-                                                message = "Reinvested ${KrCurrencyFormatter.formatKr(amt)} into Brand Ad Wallet."
+                                                message = "Reinvested ${KrCurrencyFormatter.formatKr(amt)} into Ad Wallet."
                                                 loadWallet()
                                             } catch (e: Exception) {
                                                 message = e.message ?: "Transfer failed"
@@ -175,7 +175,7 @@ class BrandCommandCenterScreen : Screen {
                                         }
                                     }
                                 }
-                            ) { Text("Transfer to Brand Ad Wallet", color = Color.Black, fontWeight = FontWeight.Bold) }
+                            ) { Text("Transfer to Ad Wallet", color = Color.Black, fontWeight = FontWeight.Bold) }
                         }
                     }
                 }
@@ -214,7 +214,7 @@ class BrandCommandCenterScreen : Screen {
                     Button(
                         onClick = { navigator.push(CreateModeWizardScreen(CreationMode.BOOST)) },
                         modifier = Modifier.fillMaxWidth().height(48.dp)
-                    ) { Text("+ Launch Challenge / Gig / Campaign", color = Color.Black, fontWeight = FontWeight.Bold) }
+                    ) { Text("+ Launch Challenge / Amplify / Campaign", color = Color.Black, fontWeight = FontWeight.Bold) }
                 }
 
                 item {

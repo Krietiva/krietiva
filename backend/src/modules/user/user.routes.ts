@@ -404,7 +404,7 @@ router.get('/:id/brand-profile', async (req: AuthRequest, res: Response) => {
       })),
       ...(activeGigs as any[]).map((g: any) => ({
         id: g.id,
-        type: 'GIG',
+        type: 'AMPLIFY',
         title: g.title,
         rewardKr: Number(g.remaining_pool_kr ?? g.creator_pool_kr ?? 0),
         category: 'Amplify',

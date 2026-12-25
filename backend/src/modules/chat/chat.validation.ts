@@ -68,13 +68,18 @@ export const updateGroupChatSchema = z.object({
     name: z.string().min(1).max(100).optional(),
     description: z.string().optional(),
     avatar_url: z.string().url().optional().nullable(),
+    avatarUrl: z.string().url().optional().nullable(),
   }),
 });
 
 export const manageMemberSchema = z.object({
   body: z.object({
-    user_id: z.string().uuid('Invalid user ID'),
+    user_id: z.string().uuid('Invalid user ID').optional(),
+    userId: z.string().uuid('Invalid user ID').optional(),
     action: z.enum(['promote', 'demote', 'kick']),
+  }).refine((d) => Boolean(d.user_id ?? d.userId), {
+    message: 'user_id is required',
+    path: ['user_id'],
   }),
 });
 
