@@ -93,7 +93,6 @@ async function main() {
         data: {
           id: crypto.randomUUID(),
           product_id: productId,
-          model: 'KM-USB1',
           warranty_months: 12,
         } as any,
       });
