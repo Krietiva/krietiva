@@ -30,16 +30,41 @@ function durationToMs(duration: string): number {
 router.get('/lock-settings', async (req: AuthRequest, res: Response) => {
   try {
     const userId = typeof req.query.userId === 'string' ? req.query.userId : req.userId!;
+    const callerId = req.userId!;
     const settings = await prisma.chat_lock_settings.findUnique({ where: { user_id: userId } });
-    res.status(200).json(settings ?? {
-      user_id: userId,
-      is_locked: false,
-      lock_amount_kr: 0,
-      duration: 'MONTH',
-      applies_to: 'ALL_USERS',
-      target_user_id: null,
-      target_account_type: 'ALL',
-    });
+    if (!settings) {
+      res.status(200).json({
+        user_id: userId,
+        is_locked: false,
+        lock_amount_kr: 0,
+        duration: 'MONTH',
+        applies_to: 'ALL_USERS',
+        target_user_id: null,
+        target_account_type: 'ALL',
+        is_unlocked_for_caller: true,
+      });
+      return;
+    }
+
+    let isUnlockedForCaller = true;
+    if (settings.is_locked && settings.lock_amount_kr > 0 && callerId !== userId) {
+      const callerUser = await prisma.user.findUnique({ where: { id: callerId }, select: { account_type: true } });
+      const appliesToCaller =
+        (settings.applies_to === 'ALL_USERS' || settings.target_user_id === callerId) &&
+        (settings.target_account_type === 'ALL' || settings.target_account_type === callerUser?.account_type);
+      if (appliesToCaller) {
+        const activeUnlock = await prisma.chat_lock_unlock.findFirst({
+          where: {
+            owner_user_id: userId,
+            payer_user_id: callerId,
+            expires_at: { gt: new Date() },
+          },
+        });
+        isUnlockedForCaller = Boolean(activeUnlock);
+      }
+    }
+
+    res.status(200).json({ ...settings, is_unlocked_for_caller: isUnlockedForCaller });
   } catch (e: any) {
     res.status(500).json({ error: e.message });
   }

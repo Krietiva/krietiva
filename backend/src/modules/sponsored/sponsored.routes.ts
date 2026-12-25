@@ -19,9 +19,13 @@ router.post('/campaigns', authMiddleware, async (req: AuthRequest, res: Response
 router.get('/feed', authMiddleware, async (req: AuthRequest, res: Response) => {
   try {
     const { contentType = 'SHORT' } = req.query;
+    const rawType = String(contentType || 'SHORT').toUpperCase();
+    const validType = (Object.values(SponsoredContentType) as string[]).includes(rawType)
+      ? (rawType as SponsoredContentType)
+      : SponsoredContentType.SHORT;
     const sponsored = await SponsoredContentService.getSponsoredContentForUser(
       req.userId!,
-      contentType as SponsoredContentType
+      validType
     );
     res.json(sponsored);
   } catch (error: any) {

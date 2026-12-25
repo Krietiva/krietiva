@@ -545,6 +545,26 @@ export class ShopService {
 
 // ─── HELPERS ────────────────────────────────────────────
 
+function toSnakeCaseKey(key: string): string {
+  return key.replace(/([A-Z])/g, '_$1').toLowerCase();
+}
+
+function toSnakeCaseKeys(obj: Record<string, any>): Record<string, any> {
+  const result: Record<string, any> = {};
+  for (const [k, v] of Object.entries(obj)) {
+    if (v === undefined) continue;
+    const snakeKey = toSnakeCaseKey(k);
+    if (snakeKey === 'expiry_date' && v) {
+      result[snakeKey] = new Date(v);
+    } else if (snakeKey === 'file_size_mb' && v !== null && v !== '') {
+      result[snakeKey] = new Prisma.Decimal(v);
+    } else {
+      result[snakeKey] = v;
+    }
+  }
+  return result;
+}
+
 async function createCategoryDetail(tx: any, product_id: string, category: string, details: any) {
   const map: Record<string, string> = {
     VEHICLES: 'vehicle_details', SPARE_PARTS: 'spare_part_details',
@@ -554,12 +574,9 @@ async function createCategoryDetail(tx: any, product_id: string, category: strin
     DIGITAL_PRODUCTS: 'digital_product_details', SERVICES: 'service_details',
   };
   const model = map[category];
-  if (!model) return;
+  if (!model || !details) return;
 
-  const data = { id: crypto.randomUUID(), product_id, ...details };
-  if (details.expiryDate) data.expiryDate = new Date(details.expiryDate);
-  if (details.fileSizeMb) data.fileSizeMb = new Prisma.Decimal(details.fileSizeMb);
-
+  const data = { id: crypto.randomUUID(), product_id, ...toSnakeCaseKeys(details) };
   await (tx as any)[model].create({ data });
 }
 
@@ -572,12 +589,10 @@ async function upsertCategoryDetail(tx: any, product_id: string, category: strin
     DIGITAL_PRODUCTS: 'digital_product_details', SERVICES: 'service_details',
   };
   const model = map[category];
-  if (!model) return;
+  if (!model || !details) return;
 
   const existing = await (tx as any)[model].findUnique({ where: { product_id } });
-  const data = { ...details };
-  if (details.expiryDate) data.expiryDate = new Date(details.expiryDate);
-  if (details.fileSizeMb) data.fileSizeMb = new Prisma.Decimal(details.fileSizeMb);
+  const data = toSnakeCaseKeys(details);
 
   if (existing) {
     await (tx as any)[model].update({ where: { product_id }, data });

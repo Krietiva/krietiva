@@ -2,6 +2,7 @@ package com.krietiva.feature.boosts.presentation.screen
 
 import Krietiva.composeapp.generated.resources.Res
 import Krietiva.composeapp.generated.resources.ic_arrow_back
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -144,7 +145,15 @@ class ServiceTasksScreen : Screen {
                 } else {
                     items(tasks, key = { it.id }) { task ->
                         val localPrice = currencyProvider.krToFiat(task.priceKr)
-                        Surface(color = KrietivaColors.SurfaceVariant, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+                        Surface(
+                            color = KrietivaColors.SurfaceVariant,
+                            shape = RoundedCornerShape(16.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    navigator.push(ServiceTaskDetailScreen(task))
+                                }
+                        ) {
                             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
                                     Column(Modifier.weight(1f)) {
@@ -235,6 +244,184 @@ class ServiceTasksScreen : Screen {
                     TextButton(onClick = { showCreateDialog = false }) { Text("Cancel") }
                 }
             )
+        }
+    }
+}
+
+private class ServiceTaskDetailScreen(private val task: ServiceTaskDto) : Screen {
+    @OptIn(ExperimentalMaterial3Api::class)
+    @Composable
+    override fun Content() {
+        val navigator = LocalNavigator.currentOrThrow
+        val httpClient = koinInject<HttpClient>()
+        val currencyProvider = koinInject<UserCurrencyProvider>()
+        val scope = rememberCoroutineScope()
+        val json = remember { Json { ignoreUnknownKeys = true; isLenient = true } }
+
+        var proposedKrInput by remember { mutableStateOf(task.priceKr.toInt().toString()) }
+        var notes by remember { mutableStateOf("") }
+        var isBusy by remember { mutableStateOf(false) }
+        var statusMessage by remember { mutableStateOf<String?>(null) }
+        var needsTopUp by remember { mutableStateOf(false) }
+        var openedChatId by remember { mutableStateOf<String?>(null) }
+
+        val proposedKr = proposedKrInput.toDoubleOrNull() ?: task.priceKr
+        val localEquiv = currencyProvider.krToFiat(proposedKr)
+        val platformFeeKr = proposedKr * 0.30
+        val creatorNetKr = proposedKr - platformFeeKr
+
+        Scaffold(
+            containerColor = KrietivaColors.Background,
+            topBar = {
+                TopAppBar(
+                    title = { Text("Task Details", fontWeight = FontWeight.Bold) },
+                    navigationIcon = {
+                        IconButton(onClick = { navigator.pop() }) {
+                            Icon(painterResource(Res.drawable.ic_arrow_back), "Back")
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = KrietivaColors.BackgroundElevated,
+                        titleContentColor = KrietivaColors.OnSurface,
+                        navigationIconContentColor = KrietivaColors.OnSurface
+                    )
+                )
+            }
+        ) { padding ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Surface(color = KrietivaColors.SurfaceVariant, shape = RoundedCornerShape(16.dp), modifier = Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(task.category.uppercase(), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = KrietivaColors.Primary)
+                        Text(task.title, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = KrietivaColors.OnSurface)
+                        Text("by ${task.creatorName} (@${task.creatorUsername}) • ${task.location}", fontSize = 12.sp, color = KrietivaColors.OnSurfaceVariant)
+                        Spacer(Modifier.height(4.dp))
+                        Text(task.description, fontSize = 14.sp, color = KrietivaColors.OnSurface)
+                        Spacer(Modifier.height(6.dp))
+                        Text(KrCurrencyFormatter.formatKr(task.priceKr), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = KrietivaColors.Primary)
+                        Text("≈ ${currencyProvider.currencyCode} ${currencyProvider.krToFiat(task.priceKr).toInt()}", fontSize = 12.sp, color = KrietivaColors.OnSurfaceVariant)
+                    }
+                }
+
+                Text("Negotiate & Request Task", fontWeight = FontWeight.Bold, fontSize = 15.sp, color = KrietivaColors.OnSurface)
+
+                OutlinedTextField(
+                    value = proposedKrInput,
+                    onValueChange = { proposedKrInput = it },
+                    label = { Text("Agreed / Proposed Price (Kr)") },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    supportingText = {
+                        Text("≈ ${currencyProvider.currencyCode} ${localEquiv.toInt()} • 30% fee: ${KrCurrencyFormatter.formatKr(platformFeeKr)} • Creator gets: ${KrCurrencyFormatter.formatKr(creatorNetKr)}")
+                    }
+                )
+
+                OutlinedTextField(
+                    value = notes,
+                    onValueChange = { notes = it },
+                    label = { Text("Details / Brief for Creator") },
+                    placeholder = { Text("Date, venue, expectations...") },
+                    minLines = 2,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                statusMessage?.let { msg ->
+                    Text(msg, color = if (needsTopUp) KrietivaColors.Error else KrietivaColors.Primary, fontSize = 13.sp)
+                }
+
+                if (needsTopUp) {
+                    Button(
+                        onClick = { navigator.push(com.krietiva.feature.wallet.presentation.screen.WalletScreen()) },
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = ButtonDefaults.buttonColors(containerColor = KrietivaColors.Error)
+                    ) {
+                        Text("Top Up Wallet (48h Window)", color = Color.White, fontWeight = FontWeight.Bold)
+                    }
+                }
+
+                Button(
+                    enabled = !isBusy && proposedKr > 0,
+                    onClick = {
+                        scope.launch {
+                            isBusy = true
+                            needsTopUp = false
+                            try {
+                                val reqBody = "{\"proposedKr\":$proposedKr,\"notes\":${kotlinx.serialization.json.JsonPrimitive(notes.trim())}}"
+                                val resp = httpClient.post("${ApiConstants.SERVICE_TASKS}/${task.id}/request") {
+                                    contentType(ContentType.Application.Json)
+                                    setBody(reqBody)
+                                }
+                                val text = resp.bodyAsText()
+                                val obj = json.parseToJsonElement(text) as? kotlinx.serialization.json.JsonObject
+                                val chatId = (obj?.get("chatId") as? kotlinx.serialization.json.JsonPrimitive)?.content
+                                if (!chatId.isNullOrBlank()) {
+                                    openedChatId = chatId
+                                    statusMessage = "Request sent! Opening in-task chat..."
+                                    navigator.push(
+                                        com.krietiva.feature.chat.presentation.room.ChatRoomScreen(
+                                            chatId = chatId,
+                                            chatTitle = task.creatorName
+                                        )
+                                    )
+                                } else {
+                                    statusMessage = "Request sent to ${task.creatorName}."
+                                }
+                            } catch (e: Exception) {
+                                statusMessage = e.message ?: "Failed to send request."
+                            } finally {
+                                isBusy = false
+                            }
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.buttonColors(containerColor = KrietivaColors.Primary)
+                ) {
+                    Text(if (isBusy) "Sending..." else "Request Task & Open Chat", color = Color.Black, fontWeight = FontWeight.Bold)
+                }
+
+                OutlinedButton(
+                    enabled = !isBusy && proposedKr > 0,
+                    onClick = {
+                        scope.launch {
+                            isBusy = true
+                            needsTopUp = false
+                            try {
+                                val payBody = "{\"agreedKr\":$proposedKr}"
+                                val resp = httpClient.post("${ApiConstants.SERVICE_TASKS}/${task.id}/accept-pay") {
+                                    contentType(ContentType.Application.Json)
+                                    setBody(payBody)
+                                }
+                                val text = resp.bodyAsText()
+                                val obj = json.parseToJsonElement(text) as? kotlinx.serialization.json.JsonObject
+                                if (resp.status.value == 402) {
+                                    needsTopUp = true
+                                    statusMessage = (obj?.get("error") as? kotlinx.serialization.json.JsonPrimitive)?.content
+                                        ?: "Insufficient Kr balance. Top up within 48h to proceed."
+                                } else if (resp.status.value in 200..299) {
+                                    statusMessage = (obj?.get("message") as? kotlinx.serialization.json.JsonPrimitive)?.content
+                                        ?: "Paid upfront! Deal closed."
+                                } else {
+                                    statusMessage = (obj?.get("error") as? kotlinx.serialization.json.JsonPrimitive)?.content
+                                        ?: "Payment failed."
+                                }
+                            } catch (e: Exception) {
+                                statusMessage = e.message ?: "Payment failed."
+                            } finally {
+                                isBusy = false
+                            }
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Accept & Pay ${KrCurrencyFormatter.formatKr(proposedKr)} Upfront", fontWeight = FontWeight.Bold)
+                }
+            }
         }
     }
 }

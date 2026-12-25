@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -248,18 +249,70 @@ private fun ProfileShortPage(
         onDispose { isPlaying = false }
     }
 
-    val isPhoto = short.mediaType == "PHOTO" || short.mediaType == "IMAGE"
+    val imageUrls = remember(short.id, short.mediaType, short.mediaUrls, short.videoUrl) {
+        val fromMedia = short.mediaUrls.filter { it.isNotBlank() }
+        val isImgType = short.mediaType.equals("PHOTO", true) ||
+            short.mediaType.equals("IMAGE", true) ||
+            short.mediaType.equals("CAROUSEL", true)
+        fun looksLikeImage(url: String): Boolean {
+            val clean = url.substringBefore("?").lowercase()
+            return clean.endsWith(".jpg") || clean.endsWith(".jpeg") || clean.endsWith(".png") ||
+                clean.endsWith(".webp") || clean.endsWith(".gif") || clean.endsWith(".heic")
+        }
+        when {
+            fromMedia.isNotEmpty() && (isImgType || fromMedia.any { looksLikeImage(it) }) -> fromMedia
+            isImgType && short.videoUrl.isNotBlank() -> listOf(short.videoUrl)
+            short.videoUrl.isNotBlank() && looksLikeImage(short.videoUrl) ->
+                short.videoUrl.split(",").map { it.trim() }.filter { it.isNotBlank() }
+            else -> emptyList()
+        }
+    }
+    val isPhoto = imageUrls.isNotEmpty()
     val isLandscape = (short.aspectRatio ?: 0f) > 1.1f
 
     Box(modifier = Modifier.fillMaxSize()) {
         if (isPhoto) {
-            val imageUrl = short.mediaUrls.firstOrNull() ?: short.thumbnailUrl ?: short.videoUrl
-            AsyncImage(
-                model = imageUrl,
-                contentDescription = short.caption,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = if (isLandscape) ContentScale.Fit else ContentScale.Crop
+            val pagerState = androidx.compose.foundation.pager.rememberPagerState(
+                initialPage = 0,
+                pageCount = { imageUrls.size }
             )
+            androidx.compose.foundation.pager.HorizontalPager(
+                state = pagerState,
+                modifier = Modifier.fillMaxSize()
+            ) { page ->
+                val imgUrl = imageUrls[page]
+                Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
+                    AsyncImage(
+                        model = imgUrl,
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize().blur(28.dp),
+                        contentScale = ContentScale.Crop
+                    )
+                    Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f)))
+                    AsyncImage(
+                        model = imgUrl,
+                        contentDescription = short.caption,
+                        modifier = Modifier.fillMaxSize(),
+                        contentScale = ContentScale.Fit
+                    )
+                }
+            }
+            if (imageUrls.size > 1) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(top = 64.dp, end = 16.dp)
+                        .background(Color.Black.copy(alpha = 0.6f), RoundedCornerShape(12.dp))
+                        .padding(horizontal = 10.dp, vertical = 4.dp)
+                ) {
+                    Text(
+                        text = "${pagerState.currentPage + 1}/${imageUrls.size}",
+                        color = Color.White,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
         } else {
             if (isLandscape) {
                 AsyncImage(

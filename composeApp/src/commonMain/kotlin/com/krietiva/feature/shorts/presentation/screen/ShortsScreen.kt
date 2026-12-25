@@ -622,55 +622,138 @@ class ShortsScreen(private val feedType: ShortsFeedType = ShortsFeedType.DISCOVE
             if (showPlayPauseIcon) { delay(1500); showPlayPauseIcon = false }
         }
 
+        val imageUrls = remember(short.id, short.mediaType, short.mediaUrls, short.videoUrl) {
+            val fromMedia = short.mediaUrls.filter { it.isNotBlank() }
+            val isImgType = short.mediaType.equals("PHOTO", true) ||
+                short.mediaType.equals("IMAGE", true) ||
+                short.mediaType.equals("CAROUSEL", true)
+            fun looksLikeImage(url: String): Boolean {
+                val clean = url.substringBefore("?").lowercase()
+                return clean.endsWith(".jpg") || clean.endsWith(".jpeg") || clean.endsWith(".png") ||
+                    clean.endsWith(".webp") || clean.endsWith(".gif") || clean.endsWith(".heic")
+            }
+            when {
+                fromMedia.isNotEmpty() && (isImgType || fromMedia.any { looksLikeImage(it) }) -> fromMedia
+                isImgType && short.videoUrl.isNotBlank() -> listOf(short.videoUrl)
+                short.videoUrl.isNotBlank() && looksLikeImage(short.videoUrl) ->
+                    short.videoUrl.split(",").map { it.trim() }.filter { it.isNotBlank() }
+                else -> emptyList()
+            }
+        }
+        val isPhotoShort = imageUrls.isNotEmpty()
         val isLandscape = (short.aspectRatio ?: 0f) > 1.1f
 
         Box(modifier = Modifier.fillMaxSize()) {
-            if (isLandscape) {
-                AsyncImage(
-                    model = short.thumbnailUrl ?: short.videoUrl,
-                    contentDescription = null,
-                    modifier = Modifier.fillMaxSize().blur(24.dp),
-                    contentScale = ContentScale.Crop
+            if (isPhotoShort) {
+                val pagerState = androidx.compose.foundation.pager.rememberPagerState(
+                    initialPage = 0,
+                    pageCount = { imageUrls.size }
                 )
-                Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.4f)))
-            }
-
-            VideoPlayer(
-                url = short.videoUrl,
-                isPlaying = isPlaying,
-                modifier = if (isLandscape && short.aspectRatio != null)
-                    Modifier.fillMaxWidth().aspectRatio(short.aspectRatio).align(Alignment.Center)
-                else
-                    Modifier.fillMaxSize(),
-                onPlaybackStateChanged = { playing -> isPlaying = playing },
-                onProgressUpdate = { pos, dur -> currentPosition = pos; duration = dur },
-                seekToPosition = seekToPosition
-            )
-
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .clickable(
-                        indication = null,
-                        interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-                    ) { isPlaying = !isPlaying; showPlayPauseIcon = true },
-                contentAlignment = Alignment.Center
-            ) {
-                // Only show play/pause icon, don't block touches on UI elements
-                AnimatedVisibility(visible = showPlayPauseIcon, enter = fadeIn(), exit = fadeOut()) {
+                androidx.compose.foundation.pager.HorizontalPager(
+                    state = pagerState,
+                    modifier = Modifier.fillMaxSize()
+                ) { page ->
+                    val imgUrl = imageUrls[page]
+                    Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
+                        AsyncImage(
+                            model = imgUrl,
+                            contentDescription = null,
+                            modifier = Modifier.fillMaxSize().blur(28.dp),
+                            contentScale = ContentScale.Crop
+                        )
+                        Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f)))
+                        AsyncImage(
+                            model = imgUrl,
+                            contentDescription = short.caption,
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Fit
+                        )
+                    }
+                }
+                if (imageUrls.size > 1) {
+                    // 1/N pill badge in top-right corner
                     Box(
                         modifier = Modifier
-                            .size(72.dp)
-                            .background(Color.Black.copy(alpha = 0.5f), CircleShape),
-                        contentAlignment = Alignment.Center
+                            .align(Alignment.TopEnd)
+                            .padding(top = 88.dp, end = 16.dp)
+                            .background(Color.Black.copy(alpha = 0.6f), RoundedCornerShape(12.dp))
+                            .padding(horizontal = 10.dp, vertical = 4.dp)
                     ) {
-                        Icon(
-                            painter = if (isPlaying) painterResource(Res.drawable.ic_pause)
-                                      else painterResource(Res.drawable.ic_play_arrow),
-                            contentDescription = null,
-                            tint = Color.White,
-                            modifier = Modifier.size(40.dp)
+                        Text(
+                            text = "${pagerState.currentPage + 1}/${imageUrls.size}",
+                            color = Color.White,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold
                         )
+                    }
+                    // Page indicator dots underneath
+                    Row(
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(bottom = 112.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        repeat(imageUrls.size) { index ->
+                            val selected = pagerState.currentPage == index
+                            Box(
+                                modifier = Modifier
+                                    .size(if (selected) 8.dp else 6.dp)
+                                    .background(
+                                        if (selected) Color.White else Color.White.copy(alpha = 0.45f),
+                                        CircleShape
+                                    )
+                            )
+                        }
+                    }
+                }
+            } else {
+                if (isLandscape) {
+                    AsyncImage(
+                        model = short.thumbnailUrl ?: short.videoUrl,
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize().blur(24.dp),
+                        contentScale = ContentScale.Crop
+                    )
+                    Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.4f)))
+                }
+
+                VideoPlayer(
+                    url = short.videoUrl,
+                    isPlaying = isPlaying,
+                    modifier = if (isLandscape && short.aspectRatio != null)
+                        Modifier.fillMaxWidth().aspectRatio(short.aspectRatio).align(Alignment.Center)
+                    else
+                        Modifier.fillMaxSize(),
+                    onPlaybackStateChanged = { playing -> isPlaying = playing },
+                    onProgressUpdate = { pos, dur -> currentPosition = pos; duration = dur },
+                    seekToPosition = seekToPosition
+                )
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clickable(
+                            indication = null,
+                            interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+                        ) { isPlaying = !isPlaying; showPlayPauseIcon = true },
+                    contentAlignment = Alignment.Center
+                ) {
+                    // Only show play/pause icon, don't block touches on UI elements
+                    AnimatedVisibility(visible = showPlayPauseIcon, enter = fadeIn(), exit = fadeOut()) {
+                        Box(
+                            modifier = Modifier
+                                .size(72.dp)
+                                .background(Color.Black.copy(alpha = 0.5f), CircleShape),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                painter = if (isPlaying) painterResource(Res.drawable.ic_pause)
+                                          else painterResource(Res.drawable.ic_play_arrow),
+                                contentDescription = null,
+                                tint = Color.White,
+                                modifier = Modifier.size(40.dp)
+                            )
+                        }
                     }
                 }
             }

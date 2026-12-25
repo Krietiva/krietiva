@@ -131,49 +131,50 @@ internal fun BrandProfileContent(
     val opportunities = brandSummary?.opportunities ?: emptyList()
 
     Box(modifier = Modifier.fillMaxSize().background(KrietivaColors.Background)) {
-        // ── Sticky Cover Banner (stays fixed while content scrolls over it) ──
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(210.dp)
-                .align(Alignment.TopCenter)
-                .clickable(enabled = profile.coverPhotoUrl != null) {
-                    fullScreenImageUrl = profile.coverPhotoUrl
-                }
-        ) {
-            if (profile.coverPhotoUrl != null) {
-                AsyncImage(
-                    model = profile.coverPhotoUrl,
-                    contentDescription = "Brand Cover",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
-                )
-            } else {
-                Box(
-                    modifier = Modifier.fillMaxSize().background(
-                        Brush.verticalGradient(
-                            colors = listOf(Color(0xFF1E293B), KrietivaColors.Background)
-                        )
-                    )
-                )
-            }
-            Box(
-                modifier = Modifier.fillMaxSize().background(
-                    Brush.verticalGradient(
-                        colors = listOf(Color.Black.copy(alpha = 0.25f), KrietivaColors.Background.copy(alpha = 0.92f))
-                    )
-                )
-            )
-        }
-
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(bottom = if (applyBottomNavPadding) 96.dp else 28.dp)
         ) {
-            // Spacer over sticky banner + top action buttons
-            Box(modifier = Modifier.fillMaxWidth().height(176.dp)) {
+            // ── Non-Sticky Cover Banner (scrolls naturally with page, clear & vibrant) ──
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(220.dp)
+                    .clickable(enabled = profile.coverPhotoUrl != null) {
+                        fullScreenImageUrl = profile.coverPhotoUrl
+                    }
+            ) {
+                if (profile.coverPhotoUrl != null) {
+                    AsyncImage(
+                        model = profile.coverPhotoUrl,
+                        contentDescription = "Brand Cover",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                } else {
+                    Box(
+                        modifier = Modifier.fillMaxSize().background(
+                            Brush.verticalGradient(
+                                colors = listOf(Color(0xFF1E3A5F), Color(0xFF0F172A))
+                            )
+                        )
+                    )
+                }
+                // Subtle bottom-only vignette so banner stays vivid and stands out
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp)
+                        .align(Alignment.BottomCenter)
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(Color.Transparent, KrietivaColors.Background.copy(alpha = 0.55f))
+                            )
+                        )
+                )
+
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 10.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -480,8 +481,16 @@ internal fun BrandProfileContent(
                                         Button(
                                             enabled = canApply,
                                             onClick = {
-                                                infoDialogTitle = opp.title
-                                                infoDialogBody = "Open Explore → ${if (opp.type == "AMPLIFY" || opp.type == "GIG") "Amplify" else "Challenges"} to submit your entry or claim a slot."
+                                                when (opp.type.uppercase()) {
+                                                    "CHALLENGE", "CONTEST" -> {
+                                                        navigator.push(
+                                                            com.krietiva.feature.contests.presentation.screen.ContestDetailScreen(opp.id)
+                                                        )
+                                                    }
+                                                    else -> {
+                                                        navigator.push(com.krietiva.feature.boosts.presentation.screen.GigsHubScreen())
+                                                    }
+                                                }
                                             },
                                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                                         ) {

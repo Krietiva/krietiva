@@ -86,6 +86,7 @@ internal fun ProfileScreenContent(
     applyBottomNavPadding: Boolean = false
 ) {
         val navigator = LocalNavigator.currentOrThrow
+        com.krietiva.com.core.ui.components.HideSystemStatusBar()
         // Find root navigator by traversing up the hierarchy
         var rootNavigator = navigator
         while (rootNavigator.parent != null) {

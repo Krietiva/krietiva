@@ -37,7 +37,8 @@ export class ContentDistributionService {
         content_id: contentId,
         content_type: contentType,
         distribution_tier: 'TEST',
-        target_audience_size: TEST_AUDIENCE_CONFIG.totalSize
+        target_audience_size: TEST_AUDIENCE_CONFIG.totalSize,
+        updated_at: new Date(),
       }
     } as any);
 

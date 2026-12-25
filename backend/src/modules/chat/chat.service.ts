@@ -85,14 +85,23 @@ export class ChatService {
     // }
 
     // Check if a direct chat already exists between these two users (or self-chat)
+    const isSelfChat = userId === recipient_id;
     const existingChat = await prisma.chat.findFirst({
-      where: {
-        type: 'DIRECT',
-        AND: [
-          { chat_participant: { some: { user_id: userId } } },
-          { chat_participant: { some: { user_id: recipient_id } } },
-        ],
-      },
+      where: isSelfChat
+        ? {
+            type: 'DIRECT',
+            AND: [
+              { chat_participant: { some: { user_id: userId } } },
+              { chat_participant: { every: { user_id: userId } } },
+            ],
+          }
+        : {
+            type: 'DIRECT',
+            AND: [
+              { chat_participant: { some: { user_id: userId } } },
+              { chat_participant: { some: { user_id: recipient_id } } },
+            ],
+          },
       include: {
         chat_participant: { include: { user: { select: { id: true, username: true, display_name: true, avatar_url: true } } } },
         messages: { orderBy: { created_at: 'desc' }, take: 1 },
@@ -602,9 +611,14 @@ export class ChatService {
     }
 
     // Update chat
+    const prismaData: any = { updated_at: new Date() };
+    if (updates.name !== undefined) prismaData.name = updates.name;
+    if (updates.description !== undefined) prismaData.description = updates.description;
+    if (updates.avatarUrl !== undefined) prismaData.avatar_url = updates.avatarUrl;
+
     const updatedChat = await prisma.chat.update({
       where: { id: chat_id },
-      data: updates,
+      data: prismaData,
       include: {
         chat_participant: { include: { user: { select: { id: true, username: true, display_name: true, avatar_url: true } } } },
       },
@@ -645,6 +659,15 @@ export class ChatService {
     const target = chat.chat_participant.find(p => p.user_id === targetUserId);
     if (!target) {
       throw new Error('User is not a member of this group');
+    }
+
+    // Protect the group owner (earliest-joined admin) from being kicked or demoted by another admin
+    const adminsSorted = chat.chat_participant
+      .filter(p => p.role === 'admin')
+      .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
+    const owner = adminsSorted[0];
+    if (owner && targetUserId === owner.user_id && userId !== owner.user_id) {
+      throw new Error('Admins cannot remove or demote the group owner');
     }
 
     if (action === 'kick') {

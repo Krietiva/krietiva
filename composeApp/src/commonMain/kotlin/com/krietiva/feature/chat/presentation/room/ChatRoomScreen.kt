@@ -37,6 +37,12 @@ import com.krietiva.feature.chat.presentation.media.MediaPreviewDialog
 import com.krietiva.feature.chat.presentation.media.rememberImagePicker
 import com.krietiva.feature.chat.presentation.media.rememberVideoPicker
 import com.krietiva.feature.chat.presentation.media.rememberDocumentPicker
+import io.ktor.client.request.get
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.ContentType
+import io.ktor.http.contentType
 import org.koin.core.parameter.parametersOf
 
 class ChatRoomScreen(private val chatId: String, private val chatTitle: String) : Screen {
@@ -89,6 +95,35 @@ class ChatRoomScreen(private val chatId: String, private val chatTitle: String) 
                 it.userId != state.currentUserId && it.user?.id != state.currentUserId
             }
         } else null
+
+        val otherUserId = otherParticipant?.user?.id ?: otherParticipant?.userId
+        val httpClient = org.koin.compose.koinInject<io.ktor.client.HttpClient>()
+        val currencyProvider = org.koin.compose.koinInject<com.krietiva.com.core.location.UserCurrencyProvider>()
+        val lockJson = remember { kotlinx.serialization.json.Json { ignoreUnknownKeys = true; isLenient = true } }
+        var chatLockRequired by remember { mutableStateOf(false) }
+        var chatLockAmountKr by remember { mutableStateOf(0.0) }
+        var chatLockDuration by remember { mutableStateOf("MONTH") }
+        var chatLockBusy by remember { mutableStateOf(false) }
+        var chatLockError by remember { mutableStateOf<String?>(null) }
+
+        LaunchedEffect(otherUserId, state.currentUserId) {
+            if (otherUserId != null && otherUserId != state.currentUserId) {
+                try {
+                    val raw = httpClient.get(
+                        "${com.krietiva.com.core.network.ApiConstants.BASE_URL}${com.krietiva.com.core.network.ApiConstants.API_VERSION}/chat/lock-settings?userId=$otherUserId"
+                    ).bodyAsText()
+                    val obj = lockJson.parseToJsonElement(raw) as? kotlinx.serialization.json.JsonObject
+                    val isLocked = (obj?.get("is_locked") as? kotlinx.serialization.json.JsonPrimitive)?.content?.toBoolean() ?: false
+                    val amount = (obj?.get("lock_amount_kr") as? kotlinx.serialization.json.JsonPrimitive)?.content?.toDoubleOrNull() ?: 0.0
+                    val unlockedForCaller = (obj?.get("is_unlocked_for_caller") as? kotlinx.serialization.json.JsonPrimitive)?.content?.toBoolean() ?: true
+                    val duration = (obj?.get("duration") as? kotlinx.serialization.json.JsonPrimitive)?.content ?: "MONTH"
+                    chatLockAmountKr = amount
+                    chatLockDuration = duration
+                    chatLockRequired = isLocked && amount > 0.0 && !unlockedForCaller
+                } catch (_: Exception) {
+                }
+            }
+        }
 
         val displayTitle = if (state.chatType == com.krietiva.feature.chat.domain.model.ChatType.DIRECT && otherParticipant?.user != null) {
             otherParticipant.user.displayName.ifBlank { otherParticipant.user.username }
@@ -226,19 +261,96 @@ class ChatRoomScreen(private val chatId: String, private val chatTitle: String) 
                         }
                     }
                     
-                    ChatInputBar(
-                        text = messageText,
-                        onTextChange = { 
-                            messageText = it
-                            viewModel.onTextChanged(it)
-                        },
-                        onSend = { 
-                            viewModel.sendMessage(messageText)
-                            messageText = "" 
-                        },
-                        onAttachClick = { showMediaPicker = true },
-                        enabled = true
-                    )
+                    if (chatLockRequired && otherUserId != null) {
+                        val localText = currencyProvider.formatLocalCurrency(currencyProvider.krToFiat(chatLockAmountKr))
+                        Surface(
+                            color = MaterialTheme.colorScheme.surfaceVariant,
+                            tonalElevation = 4.dp,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(
+                                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Text(
+                                    text = "🔒 This chat is locked",
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 15.sp,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = "Pay ${com.krietiva.com.core.util.KrCurrencyFormatter.formatKr(chatLockAmountKr)} to unlock ($chatLockDuration)",
+                                    fontWeight = FontWeight.SemiBold,
+                                    fontSize = 14.sp,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                                Text(
+                                    text = "≈ $localText",
+                                    fontSize = 12.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                Text(
+                                    text = "30% platform fee • 70% goes to the creator",
+                                    fontSize = 11.sp,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                                chatLockError?.let { err ->
+                                    Text(err, color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
+                                }
+                                Button(
+                                    enabled = !chatLockBusy,
+                                    onClick = {
+                                        coroutineScope.launch {
+                                            chatLockBusy = true
+                                            chatLockError = null
+                                            try {
+                                                val resp = httpClient.post(
+                                                    "${com.krietiva.com.core.network.ApiConstants.BASE_URL}${com.krietiva.com.core.network.ApiConstants.API_VERSION}/chat/lock-unlock"
+                                                ) {
+                                                    contentType(ContentType.Application.Json)
+                                                    setBody("{\"ownerUserId\":\"$otherUserId\"}")
+                                                }
+                                                if (resp.status.value in 200..299) {
+                                                    chatLockRequired = false
+                                                } else {
+                                                    chatLockError = "Payment failed. Check your Kr balance or top up."
+                                                }
+                                            } catch (e: Exception) {
+                                                chatLockError = e.message ?: "Unable to unlock chat."
+                                            } finally {
+                                                chatLockBusy = false
+                                            }
+                                        }
+                                    },
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    if (chatLockBusy) {
+                                        CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                                    } else {
+                                        Text(
+                                            "Pay ${com.krietiva.com.core.util.KrCurrencyFormatter.formatKr(chatLockAmountKr)} to Unlock",
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    } else {
+                        ChatInputBar(
+                            text = messageText,
+                            onTextChange = {
+                                messageText = it
+                                viewModel.onTextChanged(it)
+                            },
+                            onSend = {
+                                viewModel.sendMessage(messageText)
+                                messageText = ""
+                            },
+                            onAttachClick = { showMediaPicker = true },
+                            enabled = true
+                        )
+                    }
                 }
             }
         ) { padding ->
