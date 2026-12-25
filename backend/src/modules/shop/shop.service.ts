@@ -556,7 +556,7 @@ async function createCategoryDetail(tx: any, product_id: string, category: strin
   const model = map[category];
   if (!model) return;
 
-  const data = { product_id, ...details };
+  const data = { id: crypto.randomUUID(), product_id, ...details };
   if (details.expiryDate) data.expiryDate = new Date(details.expiryDate);
   if (details.fileSizeMb) data.fileSizeMb = new Prisma.Decimal(details.fileSizeMb);
 
@@ -582,7 +582,7 @@ async function upsertCategoryDetail(tx: any, product_id: string, category: strin
   if (existing) {
     await (tx as any)[model].update({ where: { product_id }, data });
   } else {
-    await (tx as any)[model].create({ data: { product_id, ...data } });
+    await (tx as any)[model].create({ data: { id: crypto.randomUUID(), product_id, ...data } });
   }
 }
 

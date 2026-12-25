@@ -25,11 +25,18 @@ import coil3.compose.AsyncImage
 import com.krietiva.com.core.util.ImagePicker
 import com.krietiva.feature.chat.domain.model.ChatParticipant
 import org.koin.core.parameter.parametersOf
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
+import io.ktor.client.request.get
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.contentType
 import kotlinx.coroutines.launch
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 
 data class GroupSettingsScreen(val chatId: String) : Screen {
     @OptIn(ExperimentalMaterial3Api::class)
@@ -44,7 +51,10 @@ data class GroupSettingsScreen(val chatId: String) : Screen {
         var showTransferOwnership by remember { mutableStateOf(false) }
         var showLeaveConfirm by remember { mutableStateOf(false) }
         var showReportDialog by remember { mutableStateOf(false) }
+        var showAddMemberDialog by remember { mutableStateOf(false) }
         var inviteLinkText by remember { mutableStateOf<String?>(null) }
+        var inviteCopied by remember { mutableStateOf(false) }
+        val clipboardManager = LocalClipboardManager.current
         val httpClientForReport = org.koin.compose.koinInject<io.ktor.client.HttpClient>()
         val scopeForReport = rememberCoroutineScope()
         val imagePicker = remember { ImagePicker() }
@@ -144,11 +154,21 @@ data class GroupSettingsScreen(val chatId: String) : Screen {
 
                         // Members Section
                         item {
-                            Text(
-                                text = "${state.chat?.participants?.size ?: 0} members",
-                                style = MaterialTheme.typography.titleMedium,
-                                modifier = Modifier.padding(vertical = 8.dp)
-                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = "${state.chat?.participants?.size ?: 0} members",
+                                    style = MaterialTheme.typography.titleMedium
+                                )
+                                if (state.isAdmin) {
+                                    IconButton(onClick = { showAddMemberDialog = true }) {
+                                        Icon(Icons.Default.PersonAdd, contentDescription = "Add Members")
+                                    }
+                                }
+                            }
                         }
 
                         // Member List
@@ -179,18 +199,51 @@ data class GroupSettingsScreen(val chatId: String) : Screen {
                             item {
                                 ListItem(
                                     headlineContent = { Text("Share Invite Link") },
-                                    supportingContent = { Text(inviteLinkText ?: "Generate a shareable link with group preview card") },
+                                    supportingContent = {
+                                        Text(
+                                            when {
+                                                inviteCopied && inviteLinkText != null -> "Copied: $inviteLinkText"
+                                                inviteLinkText != null -> inviteLinkText!!
+                                                else -> "Generate a shareable link with group preview card"
+                                            }
+                                        )
+                                    },
                                     leadingContent = {
                                         Icon(Icons.Default.Share, "Share Invite Link")
                                     },
+                                    trailingContent = if (inviteLinkText != null && inviteLinkText!!.startsWith("http")) {
+                                        {
+                                            IconButton(onClick = {
+                                                clipboardManager.setText(AnnotatedString(inviteLinkText!!))
+                                                inviteCopied = true
+                                            }) {
+                                                Icon(
+                                                    if (inviteCopied) Icons.Default.Check else Icons.Default.ContentCopy,
+                                                    contentDescription = "Copy invite link"
+                                                )
+                                            }
+                                        }
+                                    } else null,
                                     modifier = Modifier.clickable {
-                                        scopeForReport.launch {
-                                            try {
-                                                val body = httpClientForReport.post("${com.krietiva.com.core.network.ApiConstants.CHAT}/$chatId/invite-link").bodyAsText()
-                                                val match = Regex("\"inviteUrl\":\"([^\"]+)\"").find(body)
-                                                inviteLinkText = match?.groupValues?.getOrNull(1) ?: "Invite link created"
-                                            } catch (e: Exception) {
-                                                inviteLinkText = e.message ?: "Failed to generate link"
+                                        if (inviteLinkText != null && inviteLinkText!!.startsWith("http")) {
+                                            clipboardManager.setText(AnnotatedString(inviteLinkText!!))
+                                            inviteCopied = true
+                                        } else {
+                                            scopeForReport.launch {
+                                                try {
+                                                    val body = httpClientForReport.post("${com.krietiva.com.core.network.ApiConstants.CHAT}/$chatId/invite-link").bodyAsText()
+                                                    val match = Regex("\"inviteUrl\":\"([^\"]+)\"").find(body)
+                                                    val generated = match?.groupValues?.getOrNull(1)
+                                                    if (generated != null) {
+                                                        inviteLinkText = generated
+                                                        clipboardManager.setText(AnnotatedString(generated))
+                                                        inviteCopied = true
+                                                    } else {
+                                                        inviteLinkText = "Invite link created"
+                                                    }
+                                                } catch (e: Exception) {
+                                                    inviteLinkText = e.message ?: "Failed to generate link"
+                                                }
                                             }
                                         }
                                     }
@@ -276,6 +329,116 @@ data class GroupSettingsScreen(val chatId: String) : Screen {
                 onSave = { name, description ->
                     viewModel.updateGroupDetails(name, description, state.chat?.avatarUrl)
                     showEditDialog = false
+                }
+            )
+        }
+
+        if (showAddMemberDialog) {
+            var searchQuery by remember { mutableStateOf("") }
+            var searchResults by remember { mutableStateOf<List<Triple<String, String, String>>>(emptyList()) }
+            var selectedUserIds by remember { mutableStateOf<Set<String>>(emptySet()) }
+            var isSearching by remember { mutableStateOf(false) }
+            var isAdding by remember { mutableStateOf(false) }
+            val existingIds = state.chat?.participants?.map { it.userId }?.toSet() ?: emptySet()
+
+            AlertDialog(
+                onDismissRequest = { showAddMemberDialog = false },
+                title = { Text("Add Members") },
+                text = {
+                    Column(modifier = Modifier.fillMaxWidth()) {
+                        OutlinedTextField(
+                            value = searchQuery,
+                            onValueChange = { q ->
+                                searchQuery = q
+                                if (q.trim().length >= 2) {
+                                    scopeForReport.launch {
+                                        isSearching = true
+                                        try {
+                                            val raw = httpClientForReport.get("${com.krietiva.com.core.network.ApiConstants.CHAT}/search/users?q=${q.trim()}").bodyAsText()
+                                            val root = Json.parseToJsonElement(raw).jsonObject
+                                            val arr = root["users"]?.jsonArray ?: root["data"]?.jsonArray ?: kotlinx.serialization.json.JsonArray(emptyList())
+                                            searchResults = arr.mapNotNull { el ->
+                                                val obj = el.jsonObject
+                                                val id = obj["id"]?.jsonPrimitive?.content ?: return@mapNotNull null
+                                                if (id in existingIds) return@mapNotNull null
+                                                val uname = obj["username"]?.jsonPrimitive?.content ?: ""
+                                                val dname = obj["displayName"]?.jsonPrimitive?.content
+                                                    ?: obj["display_name"]?.jsonPrimitive?.content
+                                                    ?: uname
+                                                Triple(id, dname, uname)
+                                            }
+                                        } catch (_: Exception) {
+                                            searchResults = emptyList()
+                                        } finally {
+                                            isSearching = false
+                                        }
+                                    }
+                                } else {
+                                    searchResults = emptyList()
+                                }
+                            },
+                            label = { Text("Search users by name or @username") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        if (isSearching) {
+                            CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally).size(24.dp))
+                        } else if (searchResults.isEmpty() && searchQuery.trim().length >= 2) {
+                            Text("No matching users found", style = MaterialTheme.typography.bodySmall)
+                        } else {
+                            LazyColumn(modifier = Modifier.heightIn(max = 220.dp)) {
+                                items(searchResults) { (uid, dname, uname) ->
+                                    val checked = uid in selectedUserIds
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth().clickable {
+                                            selectedUserIds = if (checked) selectedUserIds - uid else selectedUserIds + uid
+                                        }.padding(vertical = 6.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Checkbox(
+                                            checked = checked,
+                                            onCheckedChange = {
+                                                selectedUserIds = if (it) selectedUserIds + uid else selectedUserIds - uid
+                                            }
+                                        )
+                                        Column {
+                                            Text(dname, style = MaterialTheme.typography.bodyMedium)
+                                            if (uname.isNotBlank()) {
+                                                Text("@$uname", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                confirmButton = {
+                    Button(
+                        enabled = selectedUserIds.isNotEmpty() && !isAdding,
+                        onClick = {
+                            isAdding = true
+                            scopeForReport.launch {
+                                try {
+                                    httpClientForReport.post("${com.krietiva.com.core.network.ApiConstants.CHAT}/$chatId/add-members") {
+                                        contentType(io.ktor.http.ContentType.Application.Json)
+                                        setBody(mapOf("userIds" to selectedUserIds.toList()))
+                                    }
+                                    viewModel.loadChat()
+                                    showAddMemberDialog = false
+                                } catch (_: Exception) {
+                                } finally {
+                                    isAdding = false
+                                }
+                            }
+                        }
+                    ) {
+                        Text(if (isAdding) "Adding…" else "Add (${selectedUserIds.size})")
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showAddMemberDialog = false }) { Text("Cancel") }
                 }
             )
         }

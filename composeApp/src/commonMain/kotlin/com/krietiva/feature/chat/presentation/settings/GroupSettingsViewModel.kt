@@ -46,6 +46,9 @@ class GroupSettingsViewModel(
     fun loadChat() {
         screenModelScope.launch {
             _state.update { it.copy(isLoading = true) }
+            if (currentUserId == null) {
+                currentUserId = tokenManager.getUserId()
+            }
             when (val result = repository.getChats()) {
                 is NetworkResult.Success -> {
                     val chat = result.data.find { it.id == chatId }

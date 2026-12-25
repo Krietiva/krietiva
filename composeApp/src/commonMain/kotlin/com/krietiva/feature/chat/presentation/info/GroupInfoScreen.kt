@@ -46,7 +46,10 @@ class GroupInfoScreen(private val chatId: String) : Screen {
         val tokenManager = org.koin.compose.koinInject<com.krietiva.com.core.security.TokenManager>()
         val httpClientForMod = org.koin.compose.koinInject<io.ktor.client.HttpClient>()
         val scopeForMod = rememberCoroutineScope()
-        val currentUserId = runBlocking { tokenManager.getUserId() }
+        var currentUserId by remember { mutableStateOf<String?>(null) }
+        LaunchedEffect(Unit) {
+            currentUserId = tokenManager.getUserId()
+        }
         
         var showEditDialog by remember { mutableStateOf(false) }
         var showDeleteDialog by remember { mutableStateOf(false) }

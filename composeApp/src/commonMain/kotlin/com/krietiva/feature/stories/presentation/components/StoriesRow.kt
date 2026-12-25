@@ -72,14 +72,46 @@ fun MyStoryItem(
                 .border(2.dp, Color(0xFFFFCC00), CircleShape)
                 .padding(4.dp)
                 .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .background(MaterialTheme.colorScheme.surfaceVariant),
+            contentAlignment = Alignment.Center
         ) {
-            AsyncImage(
-                model = myStories.creator.avatarUrl ?: "https://api.dicebear.com/7.x/avataaars/svg?seed=${myStories.creator.username}",
-                contentDescription = "My Avatar",
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
+            val latestStory = myStories.stories.lastOrNull()
+            when {
+                latestStory?.mediaType == "text" -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(Color(0xFF1E293B)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = (latestStory.text ?: "").take(24),
+                            fontSize = 8.sp,
+                            lineHeight = 9.sp,
+                            color = Color.White,
+                            maxLines = 3,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(4.dp)
+                        )
+                    }
+                }
+                !latestStory?.mediaUrl.isNullOrBlank() -> {
+                    AsyncImage(
+                        model = latestStory!!.mediaUrl,
+                        contentDescription = "My Story Preview",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+                else -> {
+                    AsyncImage(
+                        model = myStories.creator.avatarUrl ?: "https://api.dicebear.com/7.x/avataaars/svg?seed=${myStories.creator.username}",
+                        contentDescription = "My Avatar",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+            }
             
             // Add story indicator
             Box(
@@ -133,14 +165,46 @@ fun StoryAvatarItem(
                 .border(2.dp, borderColor, CircleShape)
                 .padding(4.dp) // Gap between border and image
                 .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surfaceVariant)
+                .background(MaterialTheme.colorScheme.surfaceVariant),
+            contentAlignment = Alignment.Center
         ) {
-            AsyncImage(
-                model = group.creator.avatarUrl ?: "https://api.dicebear.com/7.x/avataaars/svg?seed=${group.creator.username}",
-                contentDescription = "Avatar",
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
+            val latestStory = group.stories.lastOrNull()
+            when {
+                latestStory?.mediaType == "text" -> {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(Color(0xFF1E293B)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = (latestStory.text ?: "").take(24),
+                            fontSize = 8.sp,
+                            lineHeight = 9.sp,
+                            color = Color.White,
+                            maxLines = 3,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(4.dp)
+                        )
+                    }
+                }
+                !latestStory?.mediaUrl.isNullOrBlank() -> {
+                    AsyncImage(
+                        model = latestStory!!.mediaUrl,
+                        contentDescription = "Story Preview",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+                else -> {
+                    AsyncImage(
+                        model = group.creator.avatarUrl ?: "https://api.dicebear.com/7.x/avataaars/svg?seed=${group.creator.username}",
+                        contentDescription = "Avatar",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxSize()
+                    )
+                }
+            }
         }
 
         Spacer(modifier = Modifier.height(4.dp))

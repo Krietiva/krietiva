@@ -27,6 +27,7 @@ import cafe.adriel.voyager.navigator.currentOrThrow
 import cafe.adriel.voyager.koin.koinScreenModel
 import com.krietiva.feature.shorts.presentation.viewmodel.CreateShortViewModel
 import io.github.vinceglb.filekit.compose.rememberFilePickerLauncher
+import io.github.vinceglb.filekit.core.PickerMode
 import io.github.vinceglb.filekit.core.PickerType
 import kotlinx.coroutines.launch
 
@@ -54,6 +55,15 @@ class CreateShortScreen : Screen {
         ) { file ->
             file?.let {
                 viewModel.setVideo(it)
+            }
+        }
+
+        val imageLauncher = rememberFilePickerLauncher(
+            type = PickerType.Image,
+            mode = PickerMode.Multiple(maxItems = 10)
+        ) { files ->
+            if (!files.isNullOrEmpty()) {
+                viewModel.addImages(files)
             }
         }
 
@@ -88,16 +98,39 @@ class CreateShortScreen : Screen {
 
                 Spacer(modifier = Modifier.height(32.dp))
 
-                Button(onClick = { launcher.launch() }, modifier = Modifier.fillMaxWidth()) {
-                    Text("Select Video from Gallery")
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Button(
+                        onClick = { launcher.launch() },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("Select Video")
+                    }
+                    OutlinedButton(
+                        onClick = { imageLauncher.launch() },
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("Select Image(s)")
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    "Maximum file size: 500 MB (videos are compressed and uploaded in 8 MB chunks)",
+                    "Video max 500 MB (8 MB chunks) • Images: up to 10 photos (max 5 MB each)",
                     fontSize = 12.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+
+                if (state.imageFiles.isNotEmpty()) {
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Text(
+                        "${state.imageFiles.size} image(s) selected",
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
 
                 Spacer(modifier = Modifier.height(16.dp))
 

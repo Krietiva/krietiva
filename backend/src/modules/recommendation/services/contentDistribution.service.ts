@@ -33,6 +33,7 @@ export class ContentDistributionService {
     // Create distribution record
     const distribution = await prisma.content_distribution.create({
       data: {
+        id: crypto.randomUUID(),
         content_id: contentId,
         content_type: contentType,
         distribution_tier: 'TEST',

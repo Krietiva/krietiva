@@ -65,6 +65,18 @@ export class WalletService {
       throw new Error("You cannot tip yourself");
     }
 
+    // Enforce Creator-only tipping: neither Creator nor Business accounts may tip a Business/Brand account.
+    const recipientUser = await prisma.user.findUnique({
+      where: { id: recipientId },
+      select: { id: true, account_type: true }
+    });
+    if (!recipientUser) {
+      throw new Error("Recipient account not found");
+    }
+    if (recipientUser.account_type === 'BUSINESS') {
+      throw new Error("Tips can only be sent to creator accounts");
+    }
+
     // Minimum tip: 5 Kr (aligned with financialSecurity.ts)
     if (typeof senderKrAmount !== 'number' || senderKrAmount < 5 || !isFinite(senderKrAmount)) {
       throw new Error("Tip amount must be at least 5 Kr.");

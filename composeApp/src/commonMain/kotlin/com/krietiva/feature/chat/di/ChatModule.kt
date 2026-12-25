@@ -8,6 +8,7 @@ import com.krietiva.feature.chat.data.remote.ChatApi
 import com.krietiva.feature.chat.data.repository.ChatRepositoryImpl
 import com.krietiva.feature.chat.domain.repository.ChatRepository
 import com.krietiva.feature.chat.domain.ChatEventBus
+import com.krietiva.feature.chat.presentation.info.GroupInfoViewModel
 import com.krietiva.feature.chat.presentation.list.ChatListViewModel
 import com.krietiva.feature.chat.presentation.room.ChatRoomViewModel
 import com.krietiva.feature.chat.presentation.settings.GroupSettingsViewModel
@@ -33,6 +34,7 @@ val chatModule = module {
     factory { ChatListViewModel(get(), get(), get(), get()) }
     factory { (chatId: String) -> ChatRoomViewModel(chatId, get(), get(), get(), get(), get()) }
     factory { (chatId: String) -> GroupSettingsViewModel(chatId, get(), get(), get()) }
+    factory { (chatId: String) -> GroupInfoViewModel(chatId, get()) }
     factory { UserSearchViewModel(get()) }
     factory { CreateGroupViewModel(get(), get()) }
 }

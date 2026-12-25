@@ -14,6 +14,7 @@ import kotlinx.coroutines.launch
 data class CreateShortState(
     val caption: String = "",
     val videoFile: io.github.vinceglb.filekit.core.PlatformFile? = null,
+    val imageFiles: List<io.github.vinceglb.filekit.core.PlatformFile> = emptyList(),
     val isLocked: Boolean = false,
     val unlockPriceLocal: String = "",
     val unlockPriceKr: Double? = null,
@@ -37,7 +38,20 @@ class CreateShortViewModel(
     }
 
     fun setVideo(file: io.github.vinceglb.filekit.core.PlatformFile) {
-        _state.value = _state.value.copy(videoFile = file)
+        _state.value = _state.value.copy(videoFile = file, imageFiles = emptyList(), error = null)
+    }
+
+    fun addImages(files: List<io.github.vinceglb.filekit.core.PlatformFile>) {
+        if (files.isEmpty()) return
+        val combined = (_state.value.imageFiles + files).take(10)
+        _state.value = _state.value.copy(imageFiles = combined, videoFile = null, error = null)
+    }
+
+    fun removeImageAt(index: Int) {
+        val updated = _state.value.imageFiles.toMutableList().apply {
+            if (index in indices) removeAt(index)
+        }
+        _state.value = _state.value.copy(imageFiles = updated)
     }
 
     fun toggleLock(isLocked: Boolean) {
@@ -60,13 +74,65 @@ class CreateShortViewModel(
 
     fun post() {
         val currentState = _state.value
-        if (currentState.videoFile == null) {
-            _state.value = currentState.copy(error = "Please select a video")
+        if (currentState.videoFile == null && currentState.imageFiles.isEmpty()) {
+            _state.value = currentState.copy(error = "Please select a video or image(s)")
             return
         }
 
         if (currentState.isLocked && currentState.unlockPriceKr == null) {
             _state.value = currentState.copy(error = "Please enter a valid unlock price")
+            return
+        }
+
+        if (currentState.imageFiles.isNotEmpty()) {
+            val firstPath = com.krietiva.com.core.util.FileStreamer.getFilePathOrUri(currentState.imageFiles.first())
+            screenModelScope.launch {
+                _state.value = currentState.copy(
+                    isPosting = true,
+                    error = null,
+                    uploadProgressPercent = 10,
+                    uploadStatusText = "Uploading ${currentState.imageFiles.size} image(s)…"
+                )
+                try {
+                    val urls = mutableListOf<String>()
+                    for (img in currentState.imageFiles) {
+                        val imgPath = com.krietiva.com.core.util.FileStreamer.getFilePathOrUri(img)
+                        when (val res = r2MediaUploader.uploadMedia(ApiConstants.StorageFolders.SHORTS_PHOTO, imgPath, isVideo = false)) {
+                            is NetworkResult.Success -> urls.add(res.data)
+                            is NetworkResult.Error -> throw Exception(res.message)
+                            is NetworkResult.Loading -> {}
+                        }
+                    }
+                    when (val createRes = repository.createShort(
+                        videoUrl = urls.joinToString(","),
+                        caption = currentState.caption,
+                        isLocked = currentState.isLocked,
+                        unlockAmountKr = currentState.unlockPriceKr
+                    )) {
+                        is NetworkResult.Success -> {
+                            _state.value = _state.value.copy(
+                                isPosting = false,
+                                uploadStatusText = "Short posted!",
+                                success = true
+                            )
+                        }
+                        is NetworkResult.Error -> {
+                            _state.value = _state.value.copy(
+                                isPosting = false,
+                                uploadStatusText = "",
+                                error = createRes.message
+                            )
+                        }
+                        is NetworkResult.Loading -> {}
+                    }
+                } catch (e: Exception) {
+                    _state.value = _state.value.copy(
+                        isPosting = false,
+                        uploadStatusText = "",
+                        error = "Failed to upload images: ${e.message ?: firstPath}"
+                    )
+                }
+            }
             return
         }
 

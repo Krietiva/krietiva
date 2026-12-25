@@ -182,6 +182,50 @@ router.post('/messages/:messageId/forward', ChatController.forwardMessage);
 router.post('/:chatId/tip', blockDirectChatTips, ChatController.sendTip);
 router.put('/:chatId', validateRequest(updateGroupChatSchema), ChatController.updateGroupChat);
 router.post('/:chatId/manage-member', validateRequest(manageMemberSchema), ChatController.manageMember);
+
+// POST /api/v1/chat/:chatId/add-members — Group owner/admin adds one or more users directly
+router.post('/:chatId/add-members', async (req: AuthRequest, res: Response) => {
+  try {
+    const chatId = String(req.params.chatId);
+    const userIds: string[] = Array.isArray(req.body.userIds)
+      ? req.body.userIds.map((id: any) => String(id).trim()).filter(Boolean)
+      : req.body.userId
+        ? [String(req.body.userId).trim()]
+        : [];
+
+    if (userIds.length === 0) {
+      res.status(400).json({ error: 'Please provide at least one userId to add.' });
+      return;
+    }
+
+    const actor = await prisma.chat_participant.findFirst({
+      where: { chat_id: chatId, user_id: req.userId! },
+    });
+    if (!actor || actor.role !== 'admin') {
+      res.status(403).json({ error: 'Only group owners/admins can add members.' });
+      return;
+    }
+
+    const added: string[] = [];
+    for (const uid of userIds) {
+      await prisma.chat_participant.upsert({
+        where: { chat_id_user_id: { chat_id: chatId, user_id: uid } },
+        update: {},
+        create: {
+          id: crypto.randomUUID(),
+          chat_id: chatId,
+          user_id: uid,
+          role: 'member',
+        },
+      });
+      added.push(uid);
+    }
+
+    res.status(200).json({ success: true, addedCount: added.length, userIds: added });
+  } catch (e: any) {
+    res.status(400).json({ error: e.message || 'Failed to add members' });
+  }
+});
 router.post('/:chatId/transfer-ownership', validateRequest(transferOwnershipSchema), ChatController.transferOwnership);
 router.post('/:chatId/leave', ChatController.leaveGroup);
 

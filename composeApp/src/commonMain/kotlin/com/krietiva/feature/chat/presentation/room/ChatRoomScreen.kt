@@ -454,6 +454,36 @@ fun ChatBubble(
                             fontStyle = androidx.compose.ui.text.font.FontStyle.Italic
                         )
                     }
+
+                    // Timestamp + delivery/read receipt indicator
+                    Spacer(modifier = Modifier.height(3.dp))
+                    Row(
+                        modifier = Modifier.align(Alignment.End),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        val timeText = message.createdAt.toString().substringAfter('T', "").take(5)
+                        if (timeText.isNotEmpty()) {
+                            Text(
+                                text = timeText,
+                                fontSize = 10.sp,
+                                color = textColor.copy(alpha = 0.7f)
+                            )
+                        }
+                        if (isMine) {
+                            val (statusSymbol, statusColor) = when (message.status.lowercase()) {
+                                "read" -> "✓✓" to Color(0xFF90CAF9)
+                                "delivered" -> "✓✓" to textColor.copy(alpha = 0.85f)
+                                else -> "✓" to textColor.copy(alpha = 0.7f)
+                            }
+                            Text(
+                                text = statusSymbol,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = statusColor
+                            )
+                        }
+                    }
                 }
             }
             
