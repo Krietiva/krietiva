@@ -38,6 +38,13 @@ import com.krietiva.feature.wallet.domain.model.Transaction
 import com.krietiva.feature.wallet.domain.model.TransactionType
 import com.krietiva.feature.wallet.presentation.viewmodel.WalletState
 import com.krietiva.feature.wallet.presentation.viewmodel.WalletViewModel
+import io.ktor.client.HttpClient
+import io.ktor.client.request.get
+import io.ktor.client.statement.bodyAsText
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.doubleOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import org.koin.compose.koinInject
 
 class WalletScreen : Screen {
@@ -49,9 +56,24 @@ class WalletScreen : Screen {
         val state by viewModel.state.collectAsState()
         val locationProvider = koinInject<LocationProvider>()
         val currencyProvider = koinInject<UserCurrencyProvider>()
+        val httpClient = koinInject<HttpClient>()
         val exchangeRate by currencyProvider.exchangeRate.collectAsState()
         
         var isBalanceHidden by remember { mutableStateOf(false) }
+        var isBrandMode by remember { mutableStateOf(false) }
+        var brandAdKrBalance by remember { mutableStateOf(0.0) }
+        var creatorKrBalance by remember { mutableStateOf(0.0) }
+        var showRefundDialog by remember { mutableStateOf(false) }
+
+        LaunchedEffect(Unit) {
+            try {
+                val raw = httpClient.get("${com.krietiva.com.core.network.ApiConstants.BASE_URL}${com.krietiva.com.core.network.ApiConstants.API_VERSION}/wallet/dual").bodyAsText()
+                val obj = Json.parseToJsonElement(raw).jsonObject
+                isBrandMode = obj["accountType"]?.jsonPrimitive?.content == "BUSINESS"
+                brandAdKrBalance = obj["brandAdKrBalance"]?.jsonPrimitive?.doubleOrNull ?: 0.0
+                creatorKrBalance = obj["creatorKrBalance"]?.jsonPrimitive?.doubleOrNull ?: 0.0
+            } catch (_: Exception) {}
+        }
         
         val countryCode = remember { locationProvider.getCurrentCountry() }
         LaunchedEffect(countryCode) {
@@ -139,7 +161,7 @@ class WalletScreen : Screen {
                                     ) {
                                         Row(verticalAlignment = Alignment.CenterVertically) {
                                             Text(
-                                                "Total Balance", 
+                                                if (isBrandMode) "Brand Ad Wallet (Non-Withdrawable)" else "Creator Earnings Wallet",
                                                 style = MaterialTheme.typography.titleMedium,
                                                 color = Color.White.copy(alpha = 0.8f)
                                             )
@@ -158,22 +180,34 @@ class WalletScreen : Screen {
                                         Spacer(modifier = Modifier.height(12.dp))
                                         
                                         // Golden Kr Amount
+                                        val displayedKr = if (isBrandMode) brandAdKrBalance else currentState.balance.krBalance
                                         Text(
-                                            text = if (isBalanceHidden) "Kr ****" else KrCurrencyFormatter.formatKr(currentState.balance.krBalance),
+                                            text = if (isBalanceHidden) "Kr ****" else KrCurrencyFormatter.formatKr(displayedKr),
                                             style = MaterialTheme.typography.displayMedium,
                                             color = KrietivaColors.KrGold
                                         )
                                         Spacer(modifier = Modifier.height(4.dp))
                                         
                                         // Real-time fiat equivalent based on detected location
+                                        val displayedFiat = if (isBrandMode) currencyProvider.krToFiat(displayedKr) else currentState.balance.fiatEquivalent
                                         Text(
                                             text = if (isBalanceHidden) "~ $**.**" else "~ " + KrCurrencyFormatter.formatFiat(
-                                                currentState.balance.fiatEquivalent,
+                                                displayedFiat,
                                                 currentState.balance.currency
                                             ),
                                             style = MaterialTheme.typography.bodyLarge,
                                             color = Color.White.copy(alpha = 0.6f)
                                         )
+
+                                        if (isBrandMode) {
+                                            Spacer(modifier = Modifier.height(6.dp))
+                                            Text(
+                                                text = "Ad spend only • Creator Earnings (${KrCurrencyFormatter.formatKr(creatorKrBalance)}) stay untouched",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                color = Color.White.copy(alpha = 0.65f),
+                                                textAlign = TextAlign.Center
+                                            )
+                                        }
 
                                         Spacer(modifier = Modifier.height(32.dp))
                                         
@@ -187,11 +221,24 @@ class WalletScreen : Screen {
                                                 label = "Top Up", 
                                                 onClick = { navigator.push(TopupScreen()) }
                                             )
-                                            WalletActionButton(
-                                                icon = painterResource(Res.drawable.ic_arrow_downward), 
-                                                label = "Withdraw", 
-                                                onClick = { navigator.push(WithdrawScreen()) }
-                                            )
+                                            if (isBrandMode) {
+                                                WalletActionButton(
+                                                    icon = painterResource(Res.drawable.ic_arrow_downward),
+                                                    label = "Refund",
+                                                    onClick = { showRefundDialog = true }
+                                                )
+                                                WalletActionButton(
+                                                    icon = painterResource(Res.drawable.ic_trending_up),
+                                                    label = "Brand Hub",
+                                                    onClick = { navigator.push(com.krietiva.feature.marketplace.presentation.screen.BrandCommandCenterScreen()) }
+                                                )
+                                            } else {
+                                                WalletActionButton(
+                                                    icon = painterResource(Res.drawable.ic_arrow_downward), 
+                                                    label = "Withdraw", 
+                                                    onClick = { navigator.push(WithdrawScreen()) }
+                                                )
+                                            }
                                         }
                                     }
                                 }
@@ -225,6 +272,19 @@ class WalletScreen : Screen {
                     }
                 }
             }
+        }
+
+        if (showRefundDialog) {
+            AlertDialog(
+                onDismissRequest = { showRefundDialog = false },
+                title = { Text("Request Escrow Refund") },
+                text = {
+                    Text("Brand / Business wallets cannot be withdrawn as cash. Unused or expired escrow deposits may only be refunded back to the original payment source (T&Cs apply). Switch to Creator Mode to withdraw creator earnings.")
+                },
+                confirmButton = {
+                    TextButton(onClick = { showRefundDialog = false }) { Text("Got It") }
+                }
+            )
         }
     }
 

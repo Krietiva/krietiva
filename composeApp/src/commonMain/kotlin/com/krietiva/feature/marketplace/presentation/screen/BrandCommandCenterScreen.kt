@@ -49,6 +49,38 @@ private data class DualWalletDto(
 @Serializable
 private data class ReinvestPayload(val amountKr: Double)
 
+@Serializable
+private data class BrandFunnelDto(val claimed: Int = 0, val submitted: Int = 0, val approved: Int = 0)
+
+@Serializable
+private data class BrandTier1Dto(
+    val activeOpportunities: Int = 0,
+    val lockedEscrowKr: Double = 0.0,
+    val totalKrSpent: Double = 0.0,
+    val totalVerifiedViews: Int = 0,
+    val unpaidViews: Int = 0,
+    val effectiveCpmKr: Double = 0.0,
+    val funnel: BrandFunnelDto = BrandFunnelDto()
+)
+
+@Serializable
+private data class BrandTier3Dto(
+    val unlocked: Boolean = false,
+    val fraudBlockedSubmissions: Int = 0,
+    val fraudSavingsKr: Double = 0.0
+)
+
+@Serializable
+private data class BrandAnalyticsDto(
+    val tier1: BrandTier1Dto = BrandTier1Dto(),
+    val tier3: BrandTier3Dto = BrandTier3Dto()
+)
+
+@Serializable
+private data class BrandCommandProfileDto(
+    val analytics: BrandAnalyticsDto = BrandAnalyticsDto()
+)
+
 class BrandCommandCenterScreen : Screen {
     @OptIn(ExperimentalMaterial3Api::class)
     @Composable
@@ -59,6 +91,7 @@ class BrandCommandCenterScreen : Screen {
         val json = remember { Json { ignoreUnknownKeys = true; isLenient = true } }
 
         var wallet by remember { mutableStateOf(DualWalletDto()) }
+        var analytics by remember { mutableStateOf(BrandAnalyticsDto()) }
         var reinvestInput by remember { mutableStateOf("") }
         var message by remember { mutableStateOf<String?>(null) }
 
@@ -69,6 +102,10 @@ class BrandCommandCenterScreen : Screen {
             } catch (e: Exception) {
                 message = e.message
             }
+            try {
+                val profileRaw = httpClient.get("${ApiConstants.BASE_URL}${ApiConstants.API_VERSION}/users/me/brand-profile").bodyAsText()
+                analytics = json.decodeFromString(BrandCommandProfileDto.serializer(), profileRaw).analytics
+            } catch (_: Exception) {}
         }
 
         LaunchedEffect(Unit) { loadWallet() }
@@ -148,10 +185,27 @@ class BrandCommandCenterScreen : Screen {
                 item {
                     Surface(color = KrietivaColors.SurfaceVariant, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("Analytics Tiers", fontWeight = FontWeight.Bold, color = KrietivaColors.OnSurface)
-                            Text("• Tier 1 (Basic Real-Time): Total verified + unpaid views, escrow burn, eCPM, participation funnel.", fontSize = 12.sp, color = KrietivaColors.OnSurfaceVariant)
-                            Text("• Tier 2 (Intermediate): Platform split (TikTok / IG / YT / FB / X / WhatsApp), CTR, top creators leaderboard.", fontSize = 12.sp, color = KrietivaColors.OnSurfaceVariant)
-                            Text("• Tier 3 (Advanced 15,000+ Kr): Geo/niche heatmap, fraud savings, creative hook ROI, reusable UGC asset library.", fontSize = 12.sp, color = KrietivaColors.OnSurfaceVariant)
+                            Text("Tier 1 • Live Real-Time Analytics", fontWeight = FontWeight.Bold, color = KrietivaColors.OnSurface)
+                            Text("Active Opportunities: ${analytics.tier1.activeOpportunities}  •  Locked Escrow: ${KrCurrencyFormatter.formatKr(analytics.tier1.lockedEscrowKr)}", fontSize = 12.sp, color = KrietivaColors.Primary, fontWeight = FontWeight.SemiBold)
+                            Text("Verified Views: ${analytics.tier1.totalVerifiedViews}  •  Unpaid Views: ${analytics.tier1.unpaidViews}  •  eCPM: ${KrCurrencyFormatter.formatKr(analytics.tier1.effectiveCpmKr)}", fontSize = 12.sp, color = KrietivaColors.OnSurfaceVariant)
+                            Text("Funnel: ${analytics.tier1.funnel.claimed} Claimed → ${analytics.tier1.funnel.submitted} Submitted → ${analytics.tier1.funnel.approved} Approved", fontSize = 12.sp, color = KrietivaColors.OnSurfaceVariant)
+                        }
+                    }
+                }
+
+                item {
+                    Surface(color = KrietivaColors.SurfaceVariant, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text("Tier 2 & 3 • Platform & Fraud Protection", fontWeight = FontWeight.Bold, color = KrietivaColors.OnSurface)
+                            Text("• Tier 2: Platform split across TikTok, Reels, Shorts, Status Updates, FB/X & CTA clicks.", fontSize = 12.sp, color = KrietivaColors.OnSurfaceVariant)
+                            Text(
+                                if (analytics.tier3.unlocked)
+                                    "• Tier 3 Unlocked: ${analytics.tier3.fraudBlockedSubmissions} fake/sub-1k posts blocked (${KrCurrencyFormatter.formatKr(analytics.tier3.fraudSavingsKr)} saved)."
+                                else
+                                    "• Tier 3 unlocks automatically at 15,000+ Kr total budget or 3+ campaigns.",
+                                fontSize = 12.sp,
+                                color = if (analytics.tier3.unlocked) KrietivaColors.Primary else KrietivaColors.OnSurfaceVariant
+                            )
                         }
                     }
                 }

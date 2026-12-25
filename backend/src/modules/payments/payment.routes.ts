@@ -317,6 +317,19 @@ router.post('/withdraw',
     const userId = req.userId!;
     const reference = `withdraw_${userId}_${Date.now()}`;
 
+    // Brand / Business accounts cannot withdraw Kr as cash (prevents card-to-cash cycling).
+    const account = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { account_type: true },
+    });
+    if (account?.account_type === 'BUSINESS') {
+      res.status(403).json({
+        error: 'Brand / Business accounts cannot withdraw Kr as cash. Unused escrow may only be refunded to the original deposit source or spent on platform campaigns. Switch to Creator Mode to withdraw creator earnings.',
+        code: 'BRAND_WITHDRAWAL_BLOCKED',
+      });
+      return;
+    }
+
     // Check wallet balance
     const wallet = await prisma.wallets.findUnique({ where: { user_id: userId } });
     if (!wallet || wallet.kr_balance.lessThan(data.krAmount)) {

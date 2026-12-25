@@ -188,6 +188,17 @@ internal fun ProfileScreenContent(
                 }
             }
         } else if (profile != null) {
+            if (profile.accountType == com.krietiva.feature.profile.domain.model.AccountType.BUSINESS) {
+                BrandProfileContent(
+                    profile = profile,
+                    userShorts = userShorts,
+                    isOwnProfile = isOwnProfile,
+                    viewerIsBrandMode = false,
+                    profileViewModel = profileViewModel,
+                    applyBottomNavPadding = applyBottomNavPadding
+                )
+                return@ProfileScreenContent
+            }
             val snackbarHostState = remember { SnackbarHostState() }
             val scrollState = rememberScrollState()
             var pullOffset by remember { mutableStateOf(0f) }
