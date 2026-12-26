@@ -7,9 +7,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -25,13 +28,18 @@ private val tabs = listOf("Campaigns", "Discover", "Lovers", "Admiring")
 class HomeScreen : Screen {
     @Composable
     override fun Content() {
-        var selectedTab by remember { mutableStateOf(1) } // Default: Discover
+        val pagerState = rememberPagerState(initialPage = 1, pageCount = { tabs.size }) // Default: Discover
+        val scope = rememberCoroutineScope()
 
         // fillMaxSize with no inset padding so 9:16 content bleeds edge-to-edge behind
         // the status bar and nav bar, while 1:1 / 4:4 / 16:9 fit cleanly inside VideoPlayer.
         Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
-            key(selectedTab) {
-                when (selectedTab) {
+            HorizontalPager(
+                state = pagerState,
+                modifier = Modifier.fillMaxSize(),
+                beyondViewportPageCount = 0
+            ) { page ->
+                when (page) {
                     0 -> com.krietiva.feature.contests.presentation.screen
                         .ContestSubmissionFeedScreen().Content()
                     1 -> com.krietiva.feature.shorts.presentation.screen
@@ -44,8 +52,10 @@ class HomeScreen : Screen {
             }
 
             HomeTabBar(
-                selectedTab = selectedTab,
-                onTabSelected = { selectedTab = it },
+                selectedTab = pagerState.currentPage,
+                onTabSelected = { index ->
+                    scope.launch { pagerState.animateScrollToPage(index) }
+                },
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .fillMaxWidth()

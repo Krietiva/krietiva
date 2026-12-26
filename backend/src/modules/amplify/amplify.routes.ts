@@ -15,15 +15,32 @@ import {
 
 const router = Router();
 
+const normalizeUrl = (val: unknown) => {
+  if (typeof val !== 'string') return val;
+  const trimmed = val.trim();
+  if (!trimmed) return trimmed;
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return `https://${trimmed}`;
+};
+
 const createBoostSchema = z.object({
   title: z.string().min(3).max(120),
-  mediaUrl: z.string().url(),
+  mediaUrl: z.preprocess(normalizeUrl, z.string().url()),
   mediaType: z.enum(['video', 'image', 'audio']).default('video'),
   mandatoryCaption: z.string().min(5).max(500),
-  ctaLink: z.string().url(),
+  ctaLink: z.preprocess(normalizeUrl, z.string().url()),
   niches: z.array(z.string()).default([]),
-  location: z.string().min(2).max(100),
+  location: z.string().min(2).max(200),
   grossDepositKr: z.number().min(KRIETIVA_RULES.BOOST_MIN_DEPOSIT_KR),
+  // Hyper-local & demographic targeting (foreground approximate ~500m-1km only; no continuous house-level GPS)
+  targetCountries: z.array(z.string()).default([]),
+  targetCities: z.array(z.string()).default([]),
+  targetTowns: z.array(z.string()).default([]),
+  targetPinLabel: z.string().max(160).optional(),
+  targetRadiusKm: z.number().min(0).max(5000).optional(),
+  targetAgeMin: z.number().int().min(13).max(99).optional(),
+  targetAgeMax: z.number().int().min(13).max(99).optional(),
+  targetGender: z.enum(['ALL', 'FEMALE', 'MALE', 'NON_BINARY']).default('ALL'),
 });
 
 const submitProofSchema = z.object({

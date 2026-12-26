@@ -218,6 +218,11 @@ class ShortsScreen(private val feedType: ShortsFeedType = ShortsFeedType.DISCOVE
                             },
                             onViewTracked = { watchDuration, totalDuration ->
                                 viewModel.trackView(short.id, watchDuration, totalDuration)
+                            },
+                            onAutoAdvance = {
+                                if (page + 1 < state.items.size) {
+                                    scope.launch { pagerState.animateScrollToPage(page + 1) }
+                                }
                             }
                         )
 
@@ -306,7 +311,8 @@ class ShortsScreen(private val feedType: ShortsFeedType = ShortsFeedType.DISCOVE
         onBookmark: () -> Unit,
         onShare: () -> Unit,
         onWatchTimeUpdate: (Int) -> Unit = {},
-        onViewTracked: (Long, Long) -> Unit = { _, _ -> }
+        onViewTracked: (Long, Long) -> Unit = { _, _ -> },
+        onAutoAdvance: () -> Unit = {}
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
 
@@ -324,7 +330,8 @@ class ShortsScreen(private val feedType: ShortsFeedType = ShortsFeedType.DISCOVE
                     isTipModalOpen = isTipModalOpen,
                     isCommentsOpen = isCommentsOpen,
                     onWatchTimeUpdate = onWatchTimeUpdate,
-                    onViewTracked = onViewTracked
+                    onViewTracked = onViewTracked,
+                    onAutoAdvance = onAutoAdvance
                 )
             }
 
@@ -577,7 +584,8 @@ class ShortsScreen(private val feedType: ShortsFeedType = ShortsFeedType.DISCOVE
         isTipModalOpen: Boolean,
         isCommentsOpen: Boolean,
         onWatchTimeUpdate: (Int) -> Unit,
-        onViewTracked: (Long, Long) -> Unit
+        onViewTracked: (Long, Long) -> Unit,
+        onAutoAdvance: () -> Unit = {}
     ) {
         var isPlaying by remember { mutableStateOf(isActive) }
         var showPlayPauseIcon by remember { mutableStateOf(false) }
@@ -585,6 +593,21 @@ class ShortsScreen(private val feedType: ShortsFeedType = ShortsFeedType.DISCOVE
         var currentPosition by remember { mutableStateOf(0L) }
         var duration by remember { mutableStateOf(0L) }
         var seekToPosition by remember { mutableStateOf<Long?>(null) }
+        var videoLoopCount by remember(short.id) { mutableStateOf(0) }
+        var prevPosition by remember(short.id) { mutableStateOf(0L) }
+
+        // Video repeats only once, then auto-advances to the next short
+        LaunchedEffect(currentPosition, duration, isActive) {
+            if (isActive && duration > 1500L) {
+                if (prevPosition > (duration * 0.75).toLong() && currentPosition < 1200L) {
+                    videoLoopCount++
+                    if (videoLoopCount >= 2) {
+                        onAutoAdvance()
+                    }
+                }
+                prevPosition = currentPosition
+            }
+        }
 
         LaunchedEffect(isPlaying, isActive) {
             if (isPlaying && isActive) {
@@ -649,6 +672,20 @@ class ShortsScreen(private val feedType: ShortsFeedType = ShortsFeedType.DISCOVE
                     initialPage = 0,
                     pageCount = { imageUrls.size }
                 )
+                // Auto-advance images every 3.5s; after the last image, move to the next short/challenge
+                LaunchedEffect(isActive, isPlaying, isCommentsOpen, isTipModalOpen, imageUrls.size) {
+                    if (isActive && isPlaying && !isCommentsOpen && !isTipModalOpen) {
+                        while (true) {
+                            delay(3500)
+                            if (pagerState.currentPage + 1 < imageUrls.size) {
+                                pagerState.animateScrollToPage(pagerState.currentPage + 1)
+                            } else {
+                                onAutoAdvance()
+                                break
+                            }
+                        }
+                    }
+                }
                 androidx.compose.foundation.pager.VerticalPager(
                     state = pagerState,
                     modifier = Modifier

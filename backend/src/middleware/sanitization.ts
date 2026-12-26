@@ -454,18 +454,19 @@ export function preventCommandInjection(
   res: Response,
   next: NextFunction
 ): void {
-  const dangerousChars = ['|', '&', ';', '$', '`', '\n', '\r'];
-  
+  // Only check query/params for shell metacharacters, never block normal prose/newlines/URLs in JSON bodies.
+  const shellInjectionPattern = /(\$\(|`[^`]+`|\|\||&&|;\s*(rm|cat|wget|curl|sh|bash|nc|python|node|perl)\b)/i;
+
   const checkValue = (value: any): boolean => {
     if (typeof value === 'string') {
-      return dangerousChars.some(char => value.includes(char));
+      return shellInjectionPattern.test(value);
     }
     if (typeof value === 'object' && value !== null) {
       return Object.values(value).some(checkValue);
     }
     return false;
   };
-  
+
   if (checkValue(req.body) || checkValue(req.query) || checkValue(req.params)) {
     res.status(400).json({
       error: 'Invalid input detected',
@@ -473,6 +474,6 @@ export function preventCommandInjection(
     });
     return;
   }
-  
+
   next();
 }

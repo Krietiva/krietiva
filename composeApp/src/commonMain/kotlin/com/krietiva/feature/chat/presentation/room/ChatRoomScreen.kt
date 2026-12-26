@@ -116,9 +116,29 @@ class ChatRoomScreen(private val chatId: String, private val chatTitle: String) 
         var chatLockError by remember { mutableStateOf<String?>(null) }
         var chatLockNeedsTopUp by remember { mutableStateOf(false) }
 
-        LaunchedEffect(otherUserId, state.currentUserId, isDealScopedChat) {
+        LaunchedEffect(otherUserId, state.currentUserId, isDealScopedChat, state.chatType, chatId) {
             // Deal-scoped chats (Gigs, Amplify, Service Tasks, Campaigns, Challenges) bypass personal chat lock
-            if (!isDealScopedChat && otherUserId != null && otherUserId != state.currentUserId) {
+            if (isDealScopedChat) return@LaunchedEffect
+            if (state.chatType == com.krietiva.feature.chat.domain.model.ChatType.GROUP) {
+                try {
+                    val raw = httpClient.get(
+                        "${com.krietiva.com.core.network.ApiConstants.BASE_URL}${com.krietiva.com.core.network.ApiConstants.API_VERSION}/chat/$chatId/lock-settings"
+                    ).bodyAsText()
+                    val obj = lockJson.parseToJsonElement(raw) as? kotlinx.serialization.json.JsonObject
+                    val isLocked = (obj?.get("is_locked") as? kotlinx.serialization.json.JsonPrimitive)?.content?.toBoolean() ?: false
+                    val amount = (obj?.get("entry_fee_kr") as? kotlinx.serialization.json.JsonPrimitive)?.content?.toDoubleOrNull() ?: 0.0
+                    val billing = (obj?.get("billing_type") as? kotlinx.serialization.json.JsonPrimitive)?.content ?: "ONE_OFF"
+                    // Only enforce lock gate if the current user is NOT the group admin/owner
+                    val myRole = state.chat?.participants?.firstOrNull { it.userId == state.currentUserId }?.role
+                    val isAdmin = myRole.equals("admin", ignoreCase = true)
+                    if (isLocked && amount > 0.0 && !isAdmin) {
+                        chatLockAmountKr = amount
+                        chatLockDuration = billing
+                        chatLockRequired = true
+                    }
+                } catch (_: Exception) {
+                }
+            } else if (otherUserId != null && otherUserId != state.currentUserId) {
                 try {
                     val raw = httpClient.get(
                         "${com.krietiva.com.core.network.ApiConstants.BASE_URL}${com.krietiva.com.core.network.ApiConstants.API_VERSION}/chat/lock-settings?userId=$otherUserId"
@@ -272,7 +292,8 @@ class ChatRoomScreen(private val chatId: String, private val chatTitle: String) 
                         }
                     }
                     
-                    if (chatLockRequired && otherUserId != null) {
+                    if (chatLockRequired) {
+                        val isGroupLock = state.chatType == com.krietiva.feature.chat.domain.model.ChatType.GROUP
                         val localText = currencyProvider.formatLocalCurrency(currencyProvider.krToFiat(chatLockAmountKr))
                         Surface(
                             color = MaterialTheme.colorScheme.surfaceVariant,
@@ -285,13 +306,13 @@ class ChatRoomScreen(private val chatId: String, private val chatTitle: String) 
                                 verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 Text(
-                                    text = "🔒 This chat is locked",
+                                    text = if (isGroupLock) "🔒 This group is locked" else "🔒 This chat is locked",
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 15.sp,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
                                 Text(
-                                    text = "Pay ${com.krietiva.com.core.util.KrCurrencyFormatter.formatKr(chatLockAmountKr)} to unlock ($chatLockDuration)",
+                                    text = "Pay ${com.krietiva.com.core.util.KrCurrencyFormatter.formatKr(chatLockAmountKr)} to ${if (isGroupLock) "join" else "unlock"} ($chatLockDuration)",
                                     fontWeight = FontWeight.SemiBold,
                                     fontSize = 14.sp,
                                     color = MaterialTheme.colorScheme.primary
@@ -302,7 +323,7 @@ class ChatRoomScreen(private val chatId: String, private val chatTitle: String) 
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 Text(
-                                    text = "30% platform fee • 70% goes to the creator",
+                                    text = if (isGroupLock) "30% platform fee • 70% goes to the group owner" else "30% platform fee • 70% goes to the creator",
                                     fontSize = 11.sp,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -311,7 +332,7 @@ class ChatRoomScreen(private val chatId: String, private val chatTitle: String) 
                                 }
                                 if (chatLockNeedsTopUp) {
                                     OutlinedButton(
-                                        onClick = { navigator.push(com.krietiva.feature.wallet.presentation.screen.WalletScreen()) },
+                                        onClick = { navigator.push(com.krietiva.feature.wallet.presentation.screen.TopupScreen()) },
                                         modifier = Modifier.fillMaxWidth()
                                     ) {
                                         Text("Top Up Wallet", fontWeight = FontWeight.Bold)
@@ -325,22 +346,31 @@ class ChatRoomScreen(private val chatId: String, private val chatTitle: String) 
                                             chatLockError = null
                                             chatLockNeedsTopUp = false
                                             try {
-                                                val resp = httpClient.post(
-                                                    "${com.krietiva.com.core.network.ApiConstants.BASE_URL}${com.krietiva.com.core.network.ApiConstants.API_VERSION}/chat/lock-unlock"
-                                                ) {
-                                                    contentType(ContentType.Application.Json)
-                                                    setBody("{\"ownerUserId\":\"$otherUserId\"}")
+                                                val resp = if (isGroupLock) {
+                                                    httpClient.post(
+                                                        "${com.krietiva.com.core.network.ApiConstants.BASE_URL}${com.krietiva.com.core.network.ApiConstants.API_VERSION}/chat/$chatId/join-request"
+                                                    ) {
+                                                        contentType(ContentType.Application.Json)
+                                                        setBody("{\"answers\":[]}")
+                                                    }
+                                                } else {
+                                                    httpClient.post(
+                                                        "${com.krietiva.com.core.network.ApiConstants.BASE_URL}${com.krietiva.com.core.network.ApiConstants.API_VERSION}/chat/lock-unlock"
+                                                    ) {
+                                                        contentType(ContentType.Application.Json)
+                                                        setBody("{\"ownerUserId\":\"$otherUserId\"}")
+                                                    }
                                                 }
                                                 if (resp.status.value in 200..299) {
                                                     chatLockRequired = false
                                                 } else if (resp.status.value == 402) {
                                                     chatLockNeedsTopUp = true
-                                                    chatLockError = "Insufficient Kr balance. Top up your wallet to unlock this chat."
+                                                    chatLockError = "Insufficient Kr balance. Top up your wallet to ${if (isGroupLock) "join this group" else "unlock this chat"}."
                                                 } else {
                                                     chatLockError = "Payment failed. Please try again."
                                                 }
                                             } catch (e: Exception) {
-                                                chatLockError = e.message ?: "Unable to unlock chat."
+                                                chatLockError = e.message ?: "Unable to unlock."
                                             } finally {
                                                 chatLockBusy = false
                                             }
@@ -352,7 +382,7 @@ class ChatRoomScreen(private val chatId: String, private val chatTitle: String) 
                                         CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
                                     } else {
                                         Text(
-                                            "Pay ${com.krietiva.com.core.util.KrCurrencyFormatter.formatKr(chatLockAmountKr)} to Unlock",
+                                            "Pay ${com.krietiva.com.core.util.KrCurrencyFormatter.formatKr(chatLockAmountKr)} to ${if (isGroupLock) "Join" else "Unlock"}",
                                             fontWeight = FontWeight.Bold
                                         )
                                     }
@@ -379,6 +409,25 @@ class ChatRoomScreen(private val chatId: String, private val chatTitle: String) 
         ) { padding ->
             val errorMsg = state.error
             when {
+                chatLockRequired -> {
+                    Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("🔒", fontSize = 44.sp)
+                            Text(
+                                text = if (state.chatType == com.krietiva.feature.chat.domain.model.ChatType.GROUP)
+                                    "Pay to join this locked group"
+                                else "Pay to unlock this chat",
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = "Messages remain hidden until payment is completed.",
+                                fontSize = 13.sp,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
                 errorMsg != null -> {
                     Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
                         Text(errorMsg, color = MaterialTheme.colorScheme.error)
@@ -622,8 +671,8 @@ fun ChatBubble(
                         }
                         if (isMine) {
                             val (statusSymbol, statusColor) = when (message.status.lowercase()) {
-                                "read" -> "✓✓" to Color(0xFF90CAF9)
-                                "delivered" -> "✓✓" to textColor.copy(alpha = 0.85f)
+                                "read" -> "✓✓ Read" to Color(0xFF64B5F6)
+                                "delivered" -> "✓✓" to Color(0xFFFFCC00)
                                 else -> "✓" to textColor.copy(alpha = 0.7f)
                             }
                             Text(

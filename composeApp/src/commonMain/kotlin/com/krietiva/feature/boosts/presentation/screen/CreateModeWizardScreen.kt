@@ -68,7 +68,15 @@ private data class CreateBoostPayload(
     val ctaLink: String,
     val niches: List<String> = emptyList(),
     val location: String,
-    val grossDepositKr: Double
+    val grossDepositKr: Double,
+    val targetCountries: List<String> = emptyList(),
+    val targetCities: List<String> = emptyList(),
+    val targetTowns: List<String> = emptyList(),
+    val targetPinLabel: String? = null,
+    val targetRadiusKm: Double? = null,
+    val targetAgeMin: Int? = null,
+    val targetAgeMax: Int? = null,
+    val targetGender: String = "ALL"
 )
 
 class CreateModeWizardScreen(
@@ -101,6 +109,14 @@ class CreateModeWizardScreen(
         var mediaUrl by remember { mutableStateOf("") }
         var ctaLink by remember { mutableStateOf("") }
         var location by remember { mutableStateOf("Kenya") }
+        var targetCountries by remember { mutableStateOf("Kenya") }
+        var targetCities by remember { mutableStateOf("") }
+        var targetTowns by remember { mutableStateOf("") }
+        var targetPinLabel by remember { mutableStateOf("") }
+        var targetRadius by remember { mutableStateOf("5 km") }
+        var targetAgeMin by remember { mutableStateOf("18") }
+        var targetAgeMax by remember { mutableStateOf("45") }
+        var targetGender by remember { mutableStateOf("ALL") }
         var niche by remember { mutableStateOf("General") }
         var localDepositInput by remember {
             mutableStateOf(currencyProvider.krToFiat(initialMode.minKr).toInt().coerceAtLeast(initialMode.minKr.toInt()).toString())
@@ -193,10 +209,44 @@ class CreateModeWizardScreen(
                             modifier = Modifier.fillMaxWidth(),
                             minLines = 3
                         )
-                        OutlinedTextField(value = ctaLink, onValueChange = { ctaLink = it; error = null }, label = { Text("CTA Link (Shop / WhatsApp / Website)") }, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(value = ctaLink, onValueChange = { ctaLink = it; error = null }, label = { Text("CTA Link (Shop / Website / App)") }, placeholder = { Text("https://stokika.com") }, modifier = Modifier.fillMaxWidth())
                         OutlinedTextField(value = mediaUrl, onValueChange = { mediaUrl = it; error = null }, label = { Text(if (mode == CreationMode.BOOST) "Promo Media URL (R2 video/flyer/audio)" else "Example Media URL (optional)") }, modifier = Modifier.fillMaxWidth())
-                        OutlinedTextField(value = location, onValueChange = { location = it }, label = { Text("Target City / Country") }, modifier = Modifier.fillMaxWidth())
                         OutlinedTextField(value = niche, onValueChange = { niche = it }, label = { Text("Target Niche") }, modifier = Modifier.fillMaxWidth())
+
+                        Text("Hyper-Local & Demographic Targeting", fontWeight = FontWeight.Bold, color = KrietivaColors.OnSurface, fontSize = 14.sp)
+                        OutlinedTextField(value = targetCountries, onValueChange = { targetCountries = it; location = it.ifBlank { "Global" } }, label = { Text("Countries (comma-separated)") }, placeholder = { Text("Kenya, Uganda, Nigeria, UK") }, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(value = targetCities, onValueChange = { targetCities = it }, label = { Text("Cities (comma-separated)") }, placeholder = { Text("Nairobi, Mombasa, Kampala") }, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(value = targetTowns, onValueChange = { targetTowns = it }, label = { Text("Towns / Estates (comma-separated)") }, placeholder = { Text("Kilimani, Ongata Rongai, Westlands") }, modifier = Modifier.fillMaxWidth())
+                        OutlinedTextField(
+                            value = targetPinLabel,
+                            onValueChange = { targetPinLabel = it },
+                            label = { Text("Street / Estate Center-Pin (optional)") },
+                            placeholder = { Text("e.g. Galana Road, Kilimani") },
+                            supportingText = { Text("Matches viewers by foreground approximate (~500m–1km) area + profile demographics. No continuous house-level GPS tracking.") },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            listOf("1 km", "3 km", "5 km", "10 km", "City", "Country").forEach { r ->
+                                FilterChip(
+                                    selected = targetRadius == r,
+                                    onClick = { targetRadius = r },
+                                    label = { Text(r, fontSize = 11.sp) }
+                                )
+                            }
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedTextField(value = targetAgeMin, onValueChange = { targetAgeMin = it }, label = { Text("Min Age") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f))
+                            OutlinedTextField(value = targetAgeMax, onValueChange = { targetAgeMax = it }, label = { Text("Max Age") }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.weight(1f))
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            listOf("ALL" to "All", "FEMALE" to "Women", "MALE" to "Men").forEach { (code, label) ->
+                                FilterChip(
+                                    selected = targetGender == code,
+                                    onClick = { targetGender = code },
+                                    label = { Text(label) }
+                                )
+                            }
+                        }
 
                         if (complianceError != null) {
                             Surface(color = Color(0xFF3A1616), shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
@@ -303,10 +353,32 @@ class CreateModeWizardScreen(
                                                             title = title.trim(),
                                                             mediaUrl = mediaUrl.ifBlank { "https://media.stokika.com/boosts/placeholder.mp4" },
                                                             mandatoryCaption = brief.trim(),
-                                                            ctaLink = ctaLink.ifBlank { "https://krietiva.com" },
+                                                            ctaLink = ctaLink.trim().let {
+                                                                if (it.isBlank()) "https://krietiva.com"
+                                                                else if (it.startsWith("http://", true) || it.startsWith("https://", true)) it
+                                                                else "https://$it"
+                                                            },
                                                             niches = listOf(niche.trim()).filter { it.isNotBlank() },
-                                                            location = location.trim(),
-                                                            grossDepositKr = grossDepositKr
+                                                            location = listOf(targetPinLabel, targetTowns, targetCities, targetCountries)
+                                                                .filter { it.isNotBlank() }
+                                                                .joinToString(", ")
+                                                                .ifBlank { location.trim().ifBlank { "Global" } },
+                                                            grossDepositKr = grossDepositKr,
+                                                            targetCountries = targetCountries.split(",").map { it.trim() }.filter { it.isNotBlank() },
+                                                            targetCities = targetCities.split(",").map { it.trim() }.filter { it.isNotBlank() },
+                                                            targetTowns = targetTowns.split(",").map { it.trim() }.filter { it.isNotBlank() },
+                                                            targetPinLabel = targetPinLabel.trim().ifBlank { null },
+                                                            targetRadiusKm = when (targetRadius) {
+                                                                "1 km" -> 1.0
+                                                                "3 km" -> 3.0
+                                                                "5 km" -> 5.0
+                                                                "10 km" -> 10.0
+                                                                "City" -> 50.0
+                                                                else -> 500.0
+                                                            },
+                                                            targetAgeMin = targetAgeMin.toIntOrNull(),
+                                                            targetAgeMax = targetAgeMax.toIntOrNull(),
+                                                            targetGender = targetGender
                                                         )
                                                     )
                                                 }

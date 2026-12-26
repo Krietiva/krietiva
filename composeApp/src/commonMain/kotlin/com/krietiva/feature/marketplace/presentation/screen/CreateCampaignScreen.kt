@@ -101,8 +101,13 @@ private fun SponsoredContentCampaignForm(onSuccess: () -> Unit) {
     var budgetFiat by remember { mutableStateOf("") }
     var pricingModel by remember { mutableStateOf("CPM") }
     var bidAmountFiat by remember { mutableStateOf("") }
-    var ageMin by remember { mutableStateOf("") }
-    var ageMax by remember { mutableStateOf("") }
+    var ageMin by remember { mutableStateOf("18") }
+    var ageMax by remember { mutableStateOf("45") }
+    var targetGender by remember { mutableStateOf("ALL") }
+    var targetCountries by remember { mutableStateOf("") }
+    var targetCities by remember { mutableStateOf("") }
+    var targetPinLabel by remember { mutableStateOf("") }
+    var targetRadius by remember { mutableStateOf("5 km") }
     var isCreating by remember { mutableStateOf(false) }
     var errorMessage by remember { mutableStateOf<String?>(null) }
 
@@ -199,7 +204,7 @@ private fun SponsoredContentCampaignForm(onSuccess: () -> Unit) {
             }
         )
 
-        Text("Targeting (Optional)", fontWeight = FontWeight.SemiBold)
+        Text("Hyper-Local & Demographic Targeting", fontWeight = FontWeight.SemiBold)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(
                 value = ageMin,
@@ -213,6 +218,46 @@ private fun SponsoredContentCampaignForm(onSuccess: () -> Unit) {
                 label = { Text("Max Age") },
                 modifier = Modifier.weight(1f)
             )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("ALL" to "All", "FEMALE" to "Women", "MALE" to "Men").forEach { (code, label) ->
+                FilterChip(
+                    selected = targetGender == code,
+                    onClick = { targetGender = code },
+                    label = { Text(label) }
+                )
+            }
+        }
+        OutlinedTextField(
+            value = targetCountries,
+            onValueChange = { targetCountries = it },
+            label = { Text("Countries (comma-separated)") },
+            placeholder = { Text("Kenya, Uganda, Nigeria, UK") },
+            modifier = Modifier.fillMaxWidth()
+        )
+        OutlinedTextField(
+            value = targetCities,
+            onValueChange = { targetCities = it },
+            label = { Text("Cities / Towns (comma-separated)") },
+            placeholder = { Text("Nairobi, Mombasa, Kisumu, Lagos") },
+            modifier = Modifier.fillMaxWidth()
+        )
+        OutlinedTextField(
+            value = targetPinLabel,
+            onValueChange = { targetPinLabel = it },
+            label = { Text("Street / Estate Pin (optional)") },
+            placeholder = { Text("e.g. Galana Road, Kilimani") },
+            modifier = Modifier.fillMaxWidth(),
+            supportingText = { Text("Matches viewers using approximate (~500m–1km) foreground area only — privacy & App Store safe.") }
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("1 km", "3 km", "5 km", "10 km", "City").forEach { r ->
+                FilterChip(
+                    selected = targetRadius == r,
+                    onClick = { targetRadius = r },
+                    label = { Text(r) }
+                )
+            }
         }
 
         errorMessage?.let {
@@ -237,7 +282,14 @@ private fun SponsoredContentCampaignForm(onSuccess: () -> Unit) {
                             endDate = (now + 30L * 24 * 60 * 60 * 1000).toString(),
                             targeting = SponsoredTargeting(
                                 ageMin = ageMin.toIntOrNull(),
-                                ageMax = ageMax.toIntOrNull()
+                                ageMax = ageMax.toIntOrNull(),
+                                gender = if (targetGender == "ALL") null else listOf(targetGender),
+                                countries = targetCountries.split(",").map { it.trim() }.filter { it.isNotBlank() }.ifEmpty { null },
+                                cities = listOf(targetCities, targetPinLabel)
+                                    .flatMap { it.split(",") }
+                                    .map { it.trim() }
+                                    .filter { it.isNotBlank() }
+                                    .ifEmpty { null }
                             )
                         )
                         api.createCampaign(request)

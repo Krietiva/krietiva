@@ -220,14 +220,8 @@ private fun CreateBottomSheet(onDismiss: () -> Unit) {
                     onDismiss()
                 }
                 CreateOption("Challenge", "🏆", Color(0xFFFFB300)) {
-                    navigator.push(com.krietiva.feature.boosts.presentation.screen.CreateModeWizardScreen())
+                    navigator.push(com.krietiva.feature.contests.presentation.screen.CreateContestScreen())
                     onDismiss()
-                }
-                if (isBrandOrAdmin) {
-                    CreateOption("Gig", "🚀", Color(0xFF00ACC1)) {
-                        navigator.push(com.krietiva.feature.boosts.presentation.screen.CreateModeWizardScreen(initialMode = com.krietiva.feature.boosts.presentation.screen.CreationMode.BOOST))
-                        onDismiss()
-                    }
                 }
                 CreateOption("Product", "🛍️", Color(0xFF43A047)) {
                     navigator.push(com.krietiva.feature.shop.presentation.screen.CreateListingScreen())

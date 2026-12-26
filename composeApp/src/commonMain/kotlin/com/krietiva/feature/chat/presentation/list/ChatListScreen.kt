@@ -274,9 +274,7 @@ class ChatListScreen : Screen {
                     }
 
                     val tabFilteredChats = when (selectedTab) {
-                        ChatTab.ALL -> allChats.filter {
-                            it is ChatListItem.RegularChat && !isDealChat(it.chat)
-                        }
+                        ChatTab.ALL -> allChats
                         ChatTab.DIRECT -> allChats.filter { 
                             it is ChatListItem.RegularChat && it.chat.type == ChatType.DIRECT && !isDealChat(it.chat)
                         }
@@ -288,7 +286,7 @@ class ChatListScreen : Screen {
                         }
                         ChatTab.UNREAD -> allChats.filter { item ->
                             when (item) {
-                                is ChatListItem.RegularChat -> item.chat.unreadCount > 0 && !isDealChat(item.chat)
+                                is ChatListItem.RegularChat -> item.chat.unreadCount > 0
                             }
                         }
                         ChatTab.ARCHIVED -> allChats.filter { false }
@@ -401,7 +399,7 @@ enum class ChatTab(val title: String) {
     ALL("All"),
     DIRECT("Direct"),
     GROUP("Groups"),
-    DEALS("Gigs & Deals"),
+    DEALS("Deals"),
     UNREAD("Unread"),
     ARCHIVED("Archived"),
     FAVORITES("Favorites")
@@ -425,6 +423,18 @@ fun ChatItem(
             ?: chat.participants.firstOrNull { it.userId != currentUserId }
     } else null
 
+    val isDeal = chat.description.orEmpty().startsWith("DEAL_SCOPED:") ||
+        chat.name.orEmpty().let {
+            it.startsWith("[Task]") || it.startsWith("[Deal]") || it.startsWith("[Campaign]") ||
+                it.startsWith("[Challenge]") || it.startsWith("[Amplify]")
+        }
+    val dealTypeLabel = when {
+        chat.description.orEmpty().contains("SERVICE_TASK") || chat.name.orEmpty().startsWith("[Task]") -> "Service Task"
+        chat.name.orEmpty().startsWith("[Campaign]") -> "Campaign"
+        chat.name.orEmpty().startsWith("[Challenge]") -> "Challenge"
+        chat.name.orEmpty().startsWith("[Amplify]") -> "Amplify"
+        else -> "Deal"
+    }
     val avatarUrl = if (chat.type == ChatType.GROUP) chat.avatarUrl else (otherParticipant?.user?.avatarUrl ?: chat.avatarUrl)
     val displayName = if (chat.type == ChatType.GROUP) (chat.name ?: "Group Chat") else (otherParticipant?.user?.displayName ?: chat.name ?: "Chat")
     val username = otherParticipant?.user?.username ?: ""
@@ -436,50 +446,96 @@ fun ChatItem(
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // Avatar with optional yellow story ring
-        Box(
-            modifier = Modifier
-                .size(52.dp)
-                .then(
-                    if (hasActiveStory) {
-                        Modifier.border(2.5.dp, storyRingColor, CircleShape)
-                    } else {
-                        Modifier
-                    }
-                )
-                .then(
-                    if (onAvatarClick != null) Modifier.clickable(onClick = onAvatarClick) else Modifier
-                ),
-            contentAlignment = Alignment.Center
-        ) {
-            Surface(
-                modifier = Modifier
-                    .size(if (hasActiveStory) 46.dp else 52.dp)
-                    .clip(CircleShape),
-                color = if (chat.type == ChatType.GROUP)
-                    MaterialTheme.colorScheme.secondaryContainer
-                else
-                    MaterialTheme.colorScheme.surfaceVariant
-            ) {
-                if (chat.type == ChatType.GROUP) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text("👥", fontSize = 24.sp)
-                    }
-                } else if (avatarUrl != null) {
-                    AsyncImage(
-                        model = avatarUrl,
-                        contentDescription = "$displayName avatar",
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize()
-                    )
-                } else {
-                    Box(contentAlignment = Alignment.Center) {
-                        Text(
-                            text = displayName.take(1).uppercase(),
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+        if (isDeal) {
+            // Dual overlapping avatars for Deals chats (task creator & requester)
+            val firstUser = chat.participants.getOrNull(0)?.user
+            val secondUser = chat.participants.getOrNull(1)?.user ?: firstUser
+            Box(modifier = Modifier.width(56.dp).height(52.dp)) {
+                Surface(
+                    modifier = Modifier.size(34.dp).align(Alignment.TopStart).clip(CircleShape),
+                    color = MaterialTheme.colorScheme.secondaryContainer
+                ) {
+                    if (firstUser?.avatarUrl != null) {
+                        AsyncImage(
+                            model = firstUser.avatarUrl,
+                            contentDescription = firstUser.displayName,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize()
                         )
+                    } else {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text((firstUser?.displayName ?: "C").take(1).uppercase(), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+                Surface(
+                    modifier = Modifier
+                        .size(34.dp)
+                        .align(Alignment.BottomEnd)
+                        .border(2.dp, MaterialTheme.colorScheme.background, CircleShape)
+                        .clip(CircleShape),
+                    color = MaterialTheme.colorScheme.primaryContainer
+                ) {
+                    if (secondUser?.avatarUrl != null) {
+                        AsyncImage(
+                            model = secondUser.avatarUrl,
+                            contentDescription = secondUser.displayName,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    } else {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text((secondUser?.displayName ?: "R").take(1).uppercase(), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            }
+        } else {
+            // Avatar with optional yellow story ring
+            Box(
+                modifier = Modifier
+                    .size(52.dp)
+                    .then(
+                        if (hasActiveStory) {
+                            Modifier.border(2.5.dp, storyRingColor, CircleShape)
+                        } else {
+                            Modifier
+                        }
+                    )
+                    .then(
+                        if (onAvatarClick != null) Modifier.clickable(onClick = onAvatarClick) else Modifier
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Surface(
+                    modifier = Modifier
+                        .size(if (hasActiveStory) 46.dp else 52.dp)
+                        .clip(CircleShape),
+                    color = if (chat.type == ChatType.GROUP)
+                        MaterialTheme.colorScheme.secondaryContainer
+                    else
+                        MaterialTheme.colorScheme.surfaceVariant
+                ) {
+                    if (chat.type == ChatType.GROUP) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text("👥", fontSize = 24.sp)
+                        }
+                    } else if (avatarUrl != null) {
+                        AsyncImage(
+                            model = avatarUrl,
+                            contentDescription = "$displayName avatar",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize()
+                        )
+                    } else {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(
+                                text = displayName.take(1).uppercase(),
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                 }
             }
@@ -522,14 +578,27 @@ fun ChatItem(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     modifier = Modifier.weight(1f)
                 ) {
-                    if (chat.type == ChatType.GROUP) {
+                    val lastMsg = chat.latestMessage
+                    if (lastMsg != null && lastMsg.senderId == currentUserId) {
+                        val (tick, tickColor) = when (lastMsg.status.lowercase()) {
+                            "read" -> "✓✓" to Color(0xFF64B5F6)
+                            "delivered" -> "✓✓" to Color(0xFFFFCC00)
+                            else -> "✓" to MaterialTheme.colorScheme.onSurfaceVariant
+                        }
+                        Text(tick, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = tickColor)
+                    }
+                    if (isDeal) {
                         Text(
-                            "👥",
-                            fontSize = 12.sp
+                            "$dealTypeLabel •",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = MaterialTheme.colorScheme.primary
                         )
+                    } else if (chat.type == ChatType.GROUP) {
+                        Text("👥", fontSize = 12.sp)
                     }
                     Text(
-                        text = chat.latestMessage?.payload ?: "Started a chat",
+                        text = lastMsg?.payload ?: "Started a chat",
                         fontSize = 14.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
