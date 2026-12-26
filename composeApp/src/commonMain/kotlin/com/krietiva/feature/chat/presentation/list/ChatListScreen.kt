@@ -262,17 +262,33 @@ class ChatListScreen : Screen {
                         }
                     }
 
+                    val isDealChat: (Chat) -> Boolean = { c ->
+                        val desc = c.description.orEmpty()
+                        val nm = c.name.orEmpty()
+                        desc.startsWith("DEAL_SCOPED:") ||
+                            nm.startsWith("[Task]") ||
+                            nm.startsWith("[Deal]") ||
+                            nm.startsWith("[Campaign]") ||
+                            nm.startsWith("[Challenge]") ||
+                            nm.startsWith("[Amplify]")
+                    }
+
                     val tabFilteredChats = when (selectedTab) {
-                        ChatTab.ALL -> allChats
+                        ChatTab.ALL -> allChats.filter {
+                            it is ChatListItem.RegularChat && !isDealChat(it.chat)
+                        }
                         ChatTab.DIRECT -> allChats.filter { 
-                            it is ChatListItem.RegularChat && it.chat.type == ChatType.DIRECT 
+                            it is ChatListItem.RegularChat && it.chat.type == ChatType.DIRECT && !isDealChat(it.chat)
                         }
                         ChatTab.GROUP -> allChats.filter { 
-                            it is ChatListItem.RegularChat && it.chat.type == ChatType.GROUP 
+                            it is ChatListItem.RegularChat && it.chat.type == ChatType.GROUP && !isDealChat(it.chat)
+                        }
+                        ChatTab.DEALS -> allChats.filter {
+                            it is ChatListItem.RegularChat && isDealChat(it.chat)
                         }
                         ChatTab.UNREAD -> allChats.filter { item ->
                             when (item) {
-                                is ChatListItem.RegularChat -> item.chat.unreadCount > 0
+                                is ChatListItem.RegularChat -> item.chat.unreadCount > 0 && !isDealChat(item.chat)
                             }
                         }
                         ChatTab.ARCHIVED -> allChats.filter { false }
@@ -307,6 +323,7 @@ class ChatListScreen : Screen {
                                         ChatTab.ALL -> "No chats found"
                                         ChatTab.DIRECT -> "No direct chats found"
                                         ChatTab.GROUP -> "No groups found"
+                                        ChatTab.DEALS -> "No active Gig, Campaign or Challenge chats yet"
                                         ChatTab.UNREAD -> "No unread chats"
                                         ChatTab.ARCHIVED -> "No archived chats"
                                         ChatTab.FAVORITES -> "No favorite chats"
@@ -384,6 +401,7 @@ enum class ChatTab(val title: String) {
     ALL("All"),
     DIRECT("Direct"),
     GROUP("Groups"),
+    DEALS("Gigs & Deals"),
     UNREAD("Unread"),
     ARCHIVED("Archived"),
     FAVORITES("Favorites")

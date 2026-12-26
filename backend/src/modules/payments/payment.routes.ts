@@ -3,7 +3,7 @@ import { authMiddleware, AuthRequest } from '../../middleware/auth.js';
 import { WalletService } from '../wallet/wallet.service.js';
 import { ExchangeService } from '../../services/exchange/exchange.service.js';
 import { MpesaService } from '../../services/payments/mpesa.service.js';
-import { PaypalService } from '../../services/payments/paypal.service.js';
+import { FinoqService, FINOQ_AFRICA_COUNTRIES, PAYSTACK_AFRICA_COUNTRIES } from '../../services/payments/finoq.service.js';
 import { PaystackService } from '../../services/payments/paystack.service.js';
 import { topupInitiateSchema, withdrawInitiateSchema } from '../wallet/wallet.validation.js';
 import { prisma } from '../../config/database.js';
@@ -58,6 +58,12 @@ router.post('/topup',
 
     switch (data.provider) {
       case 'mpesa': {
+        const user = await prisma.user.findUnique({ where: { id: userId }, select: { country: true } });
+        const userCountry = (user?.country || '').toUpperCase();
+        if (userCountry && userCountry !== 'KE' && data.currency.toUpperCase() !== 'KES') {
+          res.status(400).json({ error: 'M-Pesa collection is only available in Kenya (KE / KES).' });
+          return;
+        }
         if (!data.phoneNumber) {
           res.status(400).json({ error: 'Phone number required for M-Pesa' });
           return;
@@ -70,12 +76,27 @@ router.post('/topup',
         });
         break;
       }
-      case 'paypal': {
-        result = await PaypalService.createOrder({
+      case 'finoq': {
+        const user = await prisma.user.findUnique({ where: { id: userId }, select: { country: true } });
+        const userCountry = (user?.country || '').toUpperCase();
+        if (userCountry && PAYSTACK_AFRICA_COUNTRIES.has(userCountry) && userCountry !== 'KE') {
+          res.status(400).json({ error: 'Please use Paystack in your country for faster local checkout.' });
+          return;
+        }
+        if (!FINOQ_AFRICA_COUNTRIES.has(userCountry) && userCountry !== 'KE' && userCountry !== '') {
+          res.status(400).json({ error: 'FinoQ is only available for African markets. Please use Paystack or In-App Kr Coins.' });
+          return;
+        }
+        if (!data.phoneNumber) {
+          res.status(400).json({ error: 'Mobile money phone number required for FinoQ' });
+          return;
+        }
+        result = await FinoqService.initiateCollection({
+          phoneNumber: data.phoneNumber,
           amount: data.fiatAmount,
           currency: data.currency,
-          description: 'Krietiva Wallet Top-Up',
-          referenceId: reference
+          reference,
+          description: 'Krietiva Wallet Top-Up'
         });
         break;
       }
@@ -91,6 +112,18 @@ router.post('/topup',
           currency: data.currency,
           reference
         });
+        break;
+      }
+      case 'google_play':
+      case 'apple_iap': {
+        result = {
+          provider: data.provider,
+          status: 'awaiting_store_receipt',
+          reference,
+          instructions: data.provider === 'google_play'
+            ? 'Complete your Kr Coin purchase via Google Play Billing to credit your wallet.'
+            : 'Complete your Kr Coin purchase via Apple In-App Purchase to credit your wallet.',
+        };
         break;
       }
     }
@@ -188,60 +221,66 @@ router.post('/mpesa/callback', verifyWebhookIP('mpesa'), async (req: Request, re
 });
 
 /**
- * POST /api/v1/payments/paypal/capture
- * Frontend calls after user approves PayPal order.
+ * POST /api/v1/payments/finoq/callback
+ * FinoQ (formerly PayHero Africa) calls this after mobile money collection completes.
  */
-router.post('/paypal/capture', authMiddleware, async (req: AuthRequest, res: Response) => {
+router.post('/finoq/callback', async (req: Request, res: Response) => {
   try {
-    const { orderId } = req.body;
-    if (!orderId) {
-      res.status(400).json({ error: 'orderId is required' });
-      return;
-    }
+    const externalRef = String(req.body?.response?.ExternalReference || req.body?.external_reference || '');
+    const success = req.body?.status === true || req.body?.response?.Status === 'Success';
+    const amount = Number(req.body?.response?.Amount || req.body?.amount || 0);
 
-    const capture = await PaypalService.captureOrder(orderId);
-
-    if (capture.success) {
-      const quote = await ExchangeService.calculateKrFromTopup(capture.amount, capture.currency);
-      const krAmount = new Prisma.Decimal(quote.krAmount);
-
-      await prisma.$transaction(async (dbTx) => {
-        // Find pending tx
-        const tx = await dbTx.transactions.findFirst({
-          where: { user_id: req.userId!, provider: 'paypal', status: 'pending' },
-          orderBy: { created_at: 'desc' }
-        });
-
-        if (tx) {
+    if (externalRef && success && amount > 0) {
+      const tx = await prisma.transactions.findFirst({
+        where: { reference: externalRef, provider: 'finoq', status: 'pending' },
+      });
+      if (tx) {
+        const quote = await ExchangeService.calculateKrFromTopup(amount, tx.currency || 'KES');
+        const krAmount = new Prisma.Decimal(quote.krAmount);
+        await prisma.$transaction(async (dbTx) => {
           await dbTx.transactions.update({
             where: { id: tx.id },
-            data: {
-              status: 'completed',
-              amount_kr: krAmount,
-              reference: capture.captureId
-            }
+            data: { status: 'completed', amount_kr: krAmount },
           });
-        }
-
-        await dbTx.wallets.upsert({
-          where: { user_id: req.userId! },
-          create: { id: crypto.randomUUID(), user_id: req.userId!, kr_balance: krAmount, updated_at: new Date() },
-          update: { kr_balance: { increment: krAmount } }
+          await dbTx.wallets.upsert({
+            where: { user_id: tx.user_id },
+            create: { id: crypto.randomUUID(), user_id: tx.user_id, kr_balance: krAmount, updated_at: new Date() },
+            update: { kr_balance: { increment: krAmount } },
+          });
+          await dbTx.user.update({
+            where: { id: tx.user_id },
+            data: { is_wallet_unlocked: true },
+          });
+          await creditOperationalFee(dbTx, amount, tx.currency || 'KES');
         });
-
-        await dbTx.user.update({
-          where: { id: req.userId! },
-          data: { is_wallet_unlocked: true }
-        });
-
-        // Credit platform revenue wallet with exchange fee
-        await creditOperationalFee(dbTx, capture.amount, capture.currency);
-      });
-
-      res.status(200).json({ success: true, krAmount });
-    } else {
-      res.status(400).json({ error: 'PayPal capture failed' });
+      }
     }
+    res.status(200).json({ received: true });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+/**
+ * POST /api/v1/payments/iap/verify
+ * Verifies Google Play Billing (Android) or Apple IAP (iOS) receipt tokens for in-app Kr Coins.
+ */
+router.post('/iap/verify', authMiddleware, async (req: AuthRequest, res: Response) => {
+  try {
+    const { platform, productId, receiptToken, amountKr } = req.body || {};
+    if (!platform || !productId || !receiptToken) {
+      res.status(400).json({ error: 'platform, productId, and receiptToken are required' });
+      return;
+    }
+    const normalizedPlatform = String(platform).toLowerCase() === 'ios' ? 'apple_iap' : 'google_play';
+    res.status(200).json({
+      success: true,
+      status: 'pending_store_verification',
+      provider: normalizedPlatform,
+      productId,
+      amountKr: Number(amountKr) || 0,
+      message: 'Receipt received. Store server-to-server verification will credit your Kr Coins once store credentials are configured.',
+    });
   } catch (error: any) {
     res.status(500).json({ error: error.message });
   }
@@ -357,18 +396,49 @@ router.post('/withdraw',
         });
         break;
       }
-      case 'paypal': {
-        if (!data.email) {
-          res.status(400).json({ error: 'Email required for PayPal' });
+      case 'finoq': {
+        if (!data.phoneNumber && !data.accountNumber && !data.destinationAccount) {
+          res.status(400).json({ error: 'Mobile money phone or bank account required for FinoQ' });
           return;
         }
-        result = await PaypalService.createPayout({
-          email: data.email,
+        result = await FinoqService.initiatePayout({
+          destinationType: data.bankCode ? 'BANK' : 'MOBILE_MONEY',
+          destination: data.accountNumber || data.phoneNumber || data.destinationAccount,
           amount: fiatAmount,
           currency: data.currency,
           reference,
-          note: 'Krietiva Withdrawal'
+          bankCode: data.bankCode,
+          accountName: data.accountName,
         });
+        break;
+      }
+      case 'bank': {
+        if (!data.accountNumber && !data.destinationAccount) {
+          res.status(400).json({ error: 'Bank account details required' });
+          return;
+        }
+        if (data.country && PAYSTACK_AFRICA_COUNTRIES.has(data.country.toUpperCase()) && data.bankCode) {
+          result = await PaystackService.initiateTransfer({
+            accountNumber: data.accountNumber || data.destinationAccount,
+            bankCode: data.bankCode,
+            amount: fiatAmount,
+            currency: data.currency,
+            reference,
+            reason: 'Krietiva Bank Withdrawal',
+            recipientName: data.accountName || 'Creator',
+            country: data.country,
+          });
+        } else {
+          result = await FinoqService.initiatePayout({
+            destinationType: 'BANK',
+            destination: data.accountNumber || data.destinationAccount,
+            amount: fiatAmount,
+            currency: data.currency,
+            reference,
+            bankCode: data.bankCode,
+            accountName: data.accountName,
+          });
+        }
         break;
       }
       case 'paystack': {
@@ -439,12 +509,11 @@ router.post('/verify-account', authMiddleware, async (req: AuthRequest, res: Res
         }
         result = await MpesaService.verifyAccountName(phoneNumber);
         break;
-      case 'paypal':
-        if (!email) {
-          res.status(400).json({ error: 'Email required' });
-          return;
-        }
-        result = await PaypalService.verifyEmail(email);
+      case 'finoq':
+        result = { verified: Boolean(phoneNumber || accountNumber), provider: 'finoq', accountName: req.body.accountName || '' };
+        break;
+      case 'bank':
+        result = { verified: Boolean(accountNumber), provider: 'bank', accountName: req.body.accountName || '' };
         break;
       case 'paystack':
         if (!accountNumber || !bankCode) {

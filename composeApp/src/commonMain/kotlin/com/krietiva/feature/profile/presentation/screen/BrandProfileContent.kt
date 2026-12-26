@@ -74,7 +74,7 @@ data class BrandOpportunityDto(
 data class BrandTrustScorecardDto(
     val escrowReliabilityPct: Int = 100,
     val totalKrPaidOut: Double = 0.0,
-    val avgApprovalHours: Int = 6
+    val avgApprovalHours: Int? = null
 )
 
 @Serializable
@@ -350,7 +350,10 @@ internal fun BrandProfileContent(
                     ) {
                         TrustStatColumn("Escrow Reliability", "${trust.escrowReliabilityPct}% Funded")
                         TrustStatColumn("Total Paid Out", KrCurrencyFormatter.formatKr(trust.totalKrPaidOut))
-                        TrustStatColumn("Approval Speed", "Avg. ${trust.avgApprovalHours} hrs")
+                        TrustStatColumn(
+                            "Approval Speed",
+                            trust.avgApprovalHours?.let { "Avg. $it hrs" } ?: "New"
+                        )
                     }
                 }
 

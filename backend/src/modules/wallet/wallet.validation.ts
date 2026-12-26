@@ -3,16 +3,18 @@
 export const topupInitiateSchema = z.object({
   fiatAmount: z.number().int('Amount must be a whole number').positive('Amount must be positive'),
   currency: z.string().length(3),
-  provider: z.enum(['paypal', 'paystack', 'mpesa']),
+  provider: z.enum(['mpesa', 'finoq', 'paystack', 'google_play', 'apple_iap']),
   phoneNumber: z.string().optional(),
   email: z.string().email('Invalid email address').optional(),
+  receiptToken: z.string().optional(),
+  productId: z.string().optional(),
 });
 
 export const withdrawInitiateSchema = z.object({
   krAmount: z.number().positive('Amount must be positive'),
   fiatAmount: z.number().int('Amount must be a whole number').positive('Amount must be positive'),
   currency: z.string().length(3),
-  provider: z.enum(['mpesa', 'payoneer', 'paypal', 'paystack']),
+  provider: z.enum(['mpesa', 'finoq', 'paystack', 'bank']),
   destinationAccount: z.string().min(1, 'Destination account details required'),
   phoneNumber: z.string().optional(),
   email: z.string().email('Invalid email address').optional(),

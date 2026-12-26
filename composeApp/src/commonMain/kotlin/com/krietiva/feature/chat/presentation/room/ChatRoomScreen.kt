@@ -100,14 +100,25 @@ class ChatRoomScreen(private val chatId: String, private val chatTitle: String) 
         val httpClient = org.koin.compose.koinInject<io.ktor.client.HttpClient>()
         val currencyProvider = org.koin.compose.koinInject<com.krietiva.com.core.location.UserCurrencyProvider>()
         val lockJson = remember { kotlinx.serialization.json.Json { ignoreUnknownKeys = true; isLenient = true } }
+        val isDealScopedChat = remember(state.chat?.description, chatTitle) {
+            val desc = state.chat?.description.orEmpty()
+            desc.startsWith("DEAL_SCOPED:") ||
+                chatTitle.startsWith("[Task]") ||
+                chatTitle.startsWith("[Deal]") ||
+                chatTitle.startsWith("[Campaign]") ||
+                chatTitle.startsWith("[Challenge]") ||
+                chatTitle.startsWith("[Amplify]")
+        }
         var chatLockRequired by remember { mutableStateOf(false) }
         var chatLockAmountKr by remember { mutableStateOf(0.0) }
         var chatLockDuration by remember { mutableStateOf("MONTH") }
         var chatLockBusy by remember { mutableStateOf(false) }
         var chatLockError by remember { mutableStateOf<String?>(null) }
+        var chatLockNeedsTopUp by remember { mutableStateOf(false) }
 
-        LaunchedEffect(otherUserId, state.currentUserId) {
-            if (otherUserId != null && otherUserId != state.currentUserId) {
+        LaunchedEffect(otherUserId, state.currentUserId, isDealScopedChat) {
+            // Deal-scoped chats (Gigs, Amplify, Service Tasks, Campaigns, Challenges) bypass personal chat lock
+            if (!isDealScopedChat && otherUserId != null && otherUserId != state.currentUserId) {
                 try {
                     val raw = httpClient.get(
                         "${com.krietiva.com.core.network.ApiConstants.BASE_URL}${com.krietiva.com.core.network.ApiConstants.API_VERSION}/chat/lock-settings?userId=$otherUserId"
@@ -298,12 +309,21 @@ class ChatRoomScreen(private val chatId: String, private val chatTitle: String) 
                                 chatLockError?.let { err ->
                                     Text(err, color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
                                 }
+                                if (chatLockNeedsTopUp) {
+                                    OutlinedButton(
+                                        onClick = { navigator.push(com.krietiva.feature.wallet.presentation.screen.WalletScreen()) },
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Text("Top Up Wallet", fontWeight = FontWeight.Bold)
+                                    }
+                                }
                                 Button(
                                     enabled = !chatLockBusy,
                                     onClick = {
                                         coroutineScope.launch {
                                             chatLockBusy = true
                                             chatLockError = null
+                                            chatLockNeedsTopUp = false
                                             try {
                                                 val resp = httpClient.post(
                                                     "${com.krietiva.com.core.network.ApiConstants.BASE_URL}${com.krietiva.com.core.network.ApiConstants.API_VERSION}/chat/lock-unlock"
@@ -313,8 +333,11 @@ class ChatRoomScreen(private val chatId: String, private val chatTitle: String) 
                                                 }
                                                 if (resp.status.value in 200..299) {
                                                     chatLockRequired = false
+                                                } else if (resp.status.value == 402) {
+                                                    chatLockNeedsTopUp = true
+                                                    chatLockError = "Insufficient Kr balance. Top up your wallet to unlock this chat."
                                                 } else {
-                                                    chatLockError = "Payment failed. Check your Kr balance or top up."
+                                                    chatLockError = "Payment failed. Please try again."
                                                 }
                                             } catch (e: Exception) {
                                                 chatLockError = e.message ?: "Unable to unlock chat."
@@ -367,12 +390,26 @@ class ChatRoomScreen(private val chatId: String, private val chatTitle: String) 
                     }
                 }
                 else -> {
-                    LazyColumn(
-                        state = listState,
-                        modifier = Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp),
-                        reverseLayout = true,
-                        contentPadding = PaddingValues(vertical = 16.dp)
-                    ) {
+                    Column(modifier = Modifier.fillMaxSize().padding(padding)) {
+                        if (isDealScopedChat) {
+                            Surface(
+                                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(
+                                    text = "🛡️ Keep all drafts, negotiations, and approvals inside Krietiva to stay covered by Protected Escrow.",
+                                    fontSize = 11.sp,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                                )
+                            }
+                        }
+                        LazyColumn(
+                            state = listState,
+                            modifier = Modifier.fillMaxWidth().weight(1f).padding(horizontal = 16.dp),
+                            reverseLayout = true,
+                            contentPadding = PaddingValues(vertical = 16.dp)
+                        ) {
                         items(state.messages, key = { it.id }) { message ->
                             val isMine = message.senderId == state.currentUserId
                             ChatBubble(
@@ -391,6 +428,7 @@ class ChatRoomScreen(private val chatId: String, private val chatTitle: String) 
                                 }
                             )
                         }
+                    }
                     }
                 }
             }

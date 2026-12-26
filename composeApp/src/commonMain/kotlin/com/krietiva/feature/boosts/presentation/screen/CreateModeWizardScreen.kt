@@ -268,7 +268,13 @@ class CreateModeWizardScreen(
                     modifier = Modifier.fillMaxWidth().height(50.dp),
                     onClick = {
                         when (step) {
-                            1 -> step = 2
+                            1 -> {
+                                when (mode) {
+                                    CreationMode.CAMPAIGN -> navigator.push(com.krietiva.feature.contests.presentation.screen.CreateContestScreen())
+                                    CreationMode.GIG -> navigator.push(com.krietiva.feature.marketplace.presentation.screen.CreateCampaignScreen())
+                                    CreationMode.BOOST -> step = 2
+                                }
+                            }
                             2 -> {
                                 if (title.isBlank() || brief.isBlank()) {
                                     error = "Title and brief/caption are required."
@@ -320,7 +326,12 @@ class CreateModeWizardScreen(
                     if (isSubmitting) {
                         CircularProgressIndicator(modifier = Modifier.size(20.dp), color = Color.White, strokeWidth = 2.dp)
                     } else {
-                        Text(if (step < 4) "Continue" else "Publish ${mode.label}", fontWeight = FontWeight.Bold)
+                        Text(
+                            if (step == 1 && mode != CreationMode.BOOST) "Open ${mode.label} Form"
+                            else if (step < 4) "Continue"
+                            else "Publish ${mode.label}",
+                            fontWeight = FontWeight.Bold
+                        )
                     }
                 }
             }

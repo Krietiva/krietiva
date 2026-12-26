@@ -115,7 +115,7 @@ router.get('/:id', optionalAuth, async (req: AuthRequest, res: Response) => {
   }
 });
 
-// POST /api/v1/gigs/tasks/:id/request — Initiate task request & open in-task chat (supports self-request)
+// POST /api/v1/gigs/tasks/:id/request — Create/open a dedicated deal-scoped task chat (bypasses personal chat lock)
 router.post('/:id/request', authMiddleware, async (req: AuthRequest, res: Response) => {
   try {
     const taskId = String(req.params.id);
@@ -125,27 +125,19 @@ router.post('/:id/request', authMiddleware, async (req: AuthRequest, res: Respon
       res.status(404).json({ error: 'Service task not found' });
       return;
     }
-    const proposedKr = Math.max(1, Number(req.body.proposedKr) || task.price_kr);
     const notes = String(req.body.notes || '').trim();
-    const isSelf = requesterId === task.creator_id;
+    if (!notes) {
+      res.status(400).json({ error: 'Details / brief for the creator is required.' });
+      return;
+    }
 
-    // Find or create direct chat between requester and task creator
+    const priceKr = task.price_kr;
+    const isSelf = requesterId === task.creator_id;
+    const dealTag = `DEAL_SCOPED:SERVICE_TASK:${task.id}:${requesterId}`;
+
+    // Always keep task/gig chats strictly separate from casual social DMs
     let chat = await prisma.chat.findFirst({
-      where: isSelf
-        ? {
-            type: 'DIRECT',
-            AND: [
-              { chat_participant: { some: { user_id: requesterId } } },
-              { chat_participant: { every: { user_id: requesterId } } },
-            ],
-          }
-        : {
-            type: 'DIRECT',
-            AND: [
-              { chat_participant: { some: { user_id: requesterId } } },
-              { chat_participant: { some: { user_id: task.creator_id } } },
-            ],
-          },
+      where: { description: dealTag },
     });
 
     if (!chat) {
@@ -153,11 +145,17 @@ router.post('/:id/request', authMiddleware, async (req: AuthRequest, res: Respon
       chat = await prisma.chat.create({
         data: {
           id: crypto.randomUUID(),
-          type: 'DIRECT',
+          type: 'GROUP',
+          name: `[Task] ${task.title}`,
+          description: dealTag,
           updated_at: new Date(),
           chat_participant: {
             createMany: {
-              data: participantIds.map((uid) => ({ id: crypto.randomUUID(), user_id: uid, role: 'member' })),
+              data: participantIds.map((uid) => ({
+                id: crypto.randomUUID(),
+                user_id: uid,
+                role: uid === task.creator_id ? 'admin' : 'member',
+              })),
             },
           },
         },
@@ -165,7 +163,7 @@ router.post('/:id/request', authMiddleware, async (req: AuthRequest, res: Respon
     }
 
     const expiresAt = new Date(Date.now() + 48 * 3600 * 1000);
-    const summaryText = `📋 Task Request: "${task.title}"\nProposed Price: ${proposedKr} Kr${notes ? `\nDetails: ${notes}` : ''}\nPayment Window: 48h (30% platform fee, 70% to creator)`;
+    const summaryText = `📋 Task Request: "${task.title}"\nTask Price: ${priceKr} Kr (30% platform fee • 70% to creator)\nBrief: ${notes}\n\nKeep all drafts, negotiations, and approvals inside Krietiva to stay covered by Protected Escrow. Unpaid requests expire in 48h after acceptance.`;
 
     await prisma.messages.create({
       data: {
@@ -183,13 +181,106 @@ router.post('/:id/request', authMiddleware, async (req: AuthRequest, res: Respon
       success: true,
       chatId: chat.id,
       taskId: task.id,
-      proposedKr,
-      platformFeeKr: Math.round(proposedKr * 0.3 * 100) / 100,
-      creatorNetKr: Math.round(proposedKr * 0.7 * 100) / 100,
+      priceKr,
+      platformFeeKr: Math.round(priceKr * 0.3 * 100) / 100,
+      creatorNetKr: Math.round(priceKr * 0.7 * 100) / 100,
       expiresAt: expiresAt.toISOString(),
     });
   } catch (e: any) {
     res.status(400).json({ error: e.message || 'Failed to request task' });
+  }
+});
+
+// POST /api/v1/gigs/tasks/:id/respond — Creator accepts or declines a task request inside the brief chat
+router.post('/:id/respond', authMiddleware, async (req: AuthRequest, res: Response) => {
+  try {
+    const taskId = String(req.params.id);
+    const decision = String(req.body.decision || '').toUpperCase();
+    const requesterId = String(req.body.requesterId || '');
+    const chatId = req.body.chatId ? String(req.body.chatId) : undefined;
+    const task = await prisma.service_task.findUnique({ where: { id: taskId } });
+    if (!task) {
+      res.status(404).json({ error: 'Service task not found' });
+      return;
+    }
+
+    const dealChat = chatId
+      ? await prisma.chat.findUnique({ where: { id: chatId } })
+      : await prisma.chat.findFirst({ where: { description: `DEAL_SCOPED:SERVICE_TASK:${task.id}:${requesterId}` } });
+
+    if (decision === 'DECLINE') {
+      if (dealChat) {
+        const msg = '❌ Task Request Declined by the creator.';
+        await prisma.messages.create({
+          data: { id: crypto.randomUUID(), chat_id: dealChat.id, sender_id: req.userId!, text: msg, payload: msg, status: 'sent', is_system_event: true },
+        });
+      }
+      res.status(200).json({ success: true, status: 'DECLINED' });
+      return;
+    }
+
+    // ACCEPT: Deduct & hold agreed task price from requester's wallet
+    const agreedKr = Math.max(1, Number(req.body.agreedKr) || task.price_kr);
+    const platformFeeKr = Math.round(agreedKr * 0.3 * 100) / 100;
+    const creatorNetKr = Math.round((agreedKr - platformFeeKr) * 100) / 100;
+    const expiresAt = new Date(Date.now() + 48 * 3600 * 1000);
+    const targetRequesterId = requesterId || req.userId!;
+
+    const payerWallet = await prisma.wallets.findUnique({ where: { user_id: targetRequesterId } });
+    const balance = Number(payerWallet?.kr_balance ?? 0);
+
+    if (!payerWallet || balance < agreedKr) {
+      if (dealChat) {
+        const msg = `⚠️ Insufficient balance (${balance} Kr / ${agreedKr} Kr required). Requester: please top up your wallet in this chat to proceed. Creator: not enough funds yet — we will let you know when the project is paid for before you proceed. This task will expire in 48h if not paid for.`;
+        await prisma.messages.create({
+          data: { id: crypto.randomUUID(), chat_id: dealChat.id, sender_id: req.userId!, text: msg, payload: msg, status: 'sent', is_system_event: true },
+        });
+      }
+      res.status(402).json({
+        success: false,
+        status: 'AWAITING_TOPUP',
+        error: `Insufficient balance. Need ${agreedKr} Kr (you have ${balance} Kr). This task will expire in 48h if not paid for.`,
+        requiredKr: agreedKr,
+        currentBalanceKr: balance,
+        expiresAt: expiresAt.toISOString(),
+      });
+      return;
+    }
+
+    const releaseCode = `KR-${Math.floor(100000 + Math.random() * 900000)}`;
+    await prisma.$transaction(async (tx) => {
+      await tx.wallets.update({
+        where: { user_id: targetRequesterId },
+        data: { kr_balance: { decrement: agreedKr }, updated_at: new Date() },
+      });
+      await tx.wallets.upsert({
+        where: { user_id: task.creator_id },
+        update: { kr_balance: { increment: creatorNetKr }, updated_at: new Date() },
+        create: {
+          id: crypto.randomUUID(),
+          user_id: task.creator_id,
+          kr_balance: creatorNetKr,
+          updated_at: new Date(),
+        },
+      });
+      if (dealChat) {
+        const msg = `🔒 Task Accepted — ${agreedKr} Kr Deducted & Protected in Escrow (30% fee: ${platformFeeKr} Kr • Creator payout: ${creatorNetKr} Kr).\nRequester Release Code: ${releaseCode} (share/enter this code once the task is complete to confirm completion).`;
+        await tx.messages.create({
+          data: { id: crypto.randomUUID(), chat_id: dealChat.id, sender_id: req.userId!, text: msg, payload: msg, status: 'sent', is_system_event: true },
+        });
+      }
+    });
+
+    res.status(200).json({
+      success: true,
+      status: 'FUNDED',
+      releaseCode,
+      agreedKr,
+      platformFeeKr,
+      creatorNetKr,
+    });
+  } catch (e: any) {
+    res.status(400).json({ error: e.message || 'Failed to respond to task request' });
   }
 });
 

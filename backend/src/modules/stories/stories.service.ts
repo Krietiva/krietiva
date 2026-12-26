@@ -58,13 +58,15 @@ export class StoriesService {
     const admiredIds = admires.map((c: any) => c.admired_id);
     const lovedIds = admires.filter((c: any) => c.is_lovers).map((c: any) => c.admired_id);
 
-    // Fetch active stories from these users (or public stories)
+    // Fetch active stories strictly from self, people the user admires, or lovers
+    const allowedCreatorIds = Array.from(new Set([userId, ...admiredIds, ...lovedIds]));
     const activeStories = await prisma.story.findMany({
       where: {
         expires_at: { gt: now },
+        creator_id: { in: allowedCreatorIds },
         OR: [
           { creator_id: userId }, // Own stories
-          { privacy: StoryPrivacy.PUBLIC },
+          { privacy: StoryPrivacy.PUBLIC, creator_id: { in: [...admiredIds, ...lovedIds] } },
           {
             privacy: StoryPrivacy.ADMIRERS,
             creator_id: { in: admiredIds },
@@ -73,9 +75,10 @@ export class StoriesService {
             privacy: StoryPrivacy.LOVERS,
             creator_id: { in: lovedIds },
           },
-          // Specific users logic:
+          // Specific users logic (still restricted to admiring/lovers):
           {
             privacy: StoryPrivacy.SPECIFIC_USERS,
+            creator_id: { in: [...admiredIds, ...lovedIds] },
             user: {
               story_viewer_preference: {
                 some: { preferredViewerId: userId },

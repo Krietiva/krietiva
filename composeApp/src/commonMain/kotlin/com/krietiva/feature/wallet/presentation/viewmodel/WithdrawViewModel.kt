@@ -23,7 +23,9 @@ import kotlin.uuid.Uuid
 
 enum class WithdrawProvider(val displayName: String) {
     MPESA("M-Pesa"),
-    PAYONEER("Payoneer")
+    FINOQ("FinoQ"),
+    PAYSTACK("Paystack"),
+    BANK("Bank")
 }
 
 data class WithdrawState(

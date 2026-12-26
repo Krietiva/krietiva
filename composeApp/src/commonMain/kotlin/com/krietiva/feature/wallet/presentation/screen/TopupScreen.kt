@@ -112,33 +112,42 @@ class TopupScreen : Screen {
                     }
                 )
 
-                // Phone Number for M-Pesa
-                if (state.selectedProvider == PaymentProvider.MPESA) {
+                // Phone Number for M-Pesa / FinoQ
+                if (state.selectedProvider == PaymentProvider.MPESA || state.selectedProvider == PaymentProvider.FINOQ) {
                     Spacer(modifier = Modifier.height(16.dp))
                     OutlinedTextField(
                         value = state.phoneNumber,
                         onValueChange = { viewModel.onPhoneNumberChanged(it) },
                         modifier = Modifier.fillMaxWidth(),
-                        label = { Text("M-Pesa Phone Number") },
-                        placeholder = { Text("254712345678") },
+                        label = { Text(if (state.selectedProvider == PaymentProvider.MPESA) "M-Pesa Phone Number (Kenya)" else "Mobile Money Number (FinoQ Africa)") },
+                        placeholder = { Text(if (state.selectedProvider == PaymentProvider.MPESA) "254712345678" else "+255 / +256 / +250...") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                         singleLine = true,
                         enabled = !state.isProcessing
                     )
                 }
 
-                // Email for PayPal/Paystack
-                if (state.selectedProvider == PaymentProvider.PAYPAL || state.selectedProvider == PaymentProvider.PAYSTACK) {
+                // Email for Paystack
+                if (state.selectedProvider == PaymentProvider.PAYSTACK) {
                     Spacer(modifier = Modifier.height(16.dp))
                     OutlinedTextField(
                         value = state.email,
                         onValueChange = { viewModel.onEmailChanged(it) },
                         modifier = Modifier.fillMaxWidth(),
-                        label = { Text("Email Address") },
+                        label = { Text("Email Address (Global Cards & Paystack)") },
                         placeholder = { Text("your@email.com") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                         singleLine = true,
                         enabled = !state.isProcessing
+                    )
+                }
+
+                if (state.selectedProvider == PaymentProvider.IN_APP) {
+                    Spacer(modifier = Modifier.height(16.dp))
+                    Text(
+                        "Uses Google Play Billing (Android) or Apple In-App Purchase (iOS) for tipping, unlocking shorts, stories, chats & groups.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
 

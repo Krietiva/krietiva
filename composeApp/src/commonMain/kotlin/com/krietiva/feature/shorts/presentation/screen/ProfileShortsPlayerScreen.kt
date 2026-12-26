@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -276,7 +277,7 @@ private fun ProfileShortPage(
                 initialPage = 0,
                 pageCount = { imageUrls.size }
             )
-            androidx.compose.foundation.pager.HorizontalPager(
+            androidx.compose.foundation.pager.VerticalPager(
                 state = pagerState,
                 modifier = Modifier.fillMaxSize()
             ) { page ->
@@ -298,19 +299,25 @@ private fun ProfileShortPage(
                 }
             }
             if (imageUrls.size > 1) {
-                Box(
+                Column(
                     modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(top = 64.dp, end = 16.dp)
-                        .background(Color.Black.copy(alpha = 0.6f), RoundedCornerShape(12.dp))
-                        .padding(horizontal = 10.dp, vertical = 4.dp)
+                        .align(Alignment.CenterStart)
+                        .padding(start = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text(
-                        text = "${pagerState.currentPage + 1}/${imageUrls.size}",
-                        color = Color.White,
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
+                    repeat(imageUrls.size) { index ->
+                        val selected = pagerState.currentPage == index
+                        Box(
+                            modifier = Modifier
+                                .width(if (selected) 5.dp else 4.dp)
+                                .height(if (selected) 18.dp else 6.dp)
+                                .background(
+                                    if (selected) Color.White else Color.White.copy(alpha = 0.45f),
+                                    RoundedCornerShape(3.dp)
+                                )
+                        )
+                    }
                 }
             }
         } else {

@@ -416,6 +416,32 @@ router.get('/:id/brand-profile', async (req: AuthRequest, res: Response) => {
     const totalVerifiedViews = 0; // Populated live as verified submissions roll in
     const effectiveCpmKr = totalVerifiedViews > 0 ? Math.round((totalKrPaidOut / (totalVerifiedViews / 1000)) * 100) / 100 : 0;
 
+    // Dynamically calculate average approval speed (hours) from reviewed/approved Amplify slots
+    const brandGigIds = (allGigs as any[]).map((g: any) => g.id);
+    let avgApprovalHours: number | null = null;
+    if (brandGigIds.length > 0) {
+      const reviewedSlots = await prisma.gig_slot.findMany({
+        where: {
+          gig_id: { in: brandGigIds },
+          status: { in: ['APPROVED', 'PAID', 'CLEARING', 'COMPLETED'] },
+          clearance_release_at: { not: null },
+        },
+        select: { claimed_at: true, clearance_release_at: true },
+        take: 100,
+      }).catch(() => [] as any[]);
+
+      if (reviewedSlots.length > 0) {
+        const totalHours = (reviewedSlots as any[]).reduce((sum: number, s: any) => {
+          const claimedMs = new Date(s.claimed_at).getTime();
+          // clearance_release_at is set to approvalTime + 72h hold
+          const approvalMs = new Date(s.clearance_release_at).getTime() - 72 * 3600 * 1000;
+          const diffHours = Math.max(0.5, (approvalMs - claimedMs) / (3600 * 1000));
+          return sum + diffHours;
+        }, 0);
+        avgApprovalHours = Math.max(1, Math.round(totalHours / reviewedSlots.length));
+      }
+    }
+
     res.status(200).json({
       brandId: brandUser.id,
       businessName: brandUser.display_name || `${brandUser.first_name ?? ''} ${brandUser.last_name ?? ''}`.trim() || brandUser.username,
@@ -430,7 +456,7 @@ router.get('/:id/brand-profile', async (req: AuthRequest, res: Response) => {
       trustScorecard: {
         escrowReliabilityPct: 100,
         totalKrPaidOut,
-        avgApprovalHours: 6,
+        avgApprovalHours,
       },
       opportunities,
       analytics: {

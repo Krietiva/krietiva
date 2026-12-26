@@ -649,9 +649,17 @@ class ShortsScreen(private val feedType: ShortsFeedType = ShortsFeedType.DISCOVE
                     initialPage = 0,
                     pageCount = { imageUrls.size }
                 )
-                androidx.compose.foundation.pager.HorizontalPager(
+                androidx.compose.foundation.pager.VerticalPager(
                     state = pagerState,
-                    modifier = Modifier.fillMaxSize()
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .clickable(
+                            indication = null,
+                            interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+                        ) {
+                            isPlaying = !isPlaying
+                            showPlayPauseIcon = false
+                        }
                 ) { page ->
                     val imgUrl = imageUrls[page]
                     Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
@@ -671,36 +679,23 @@ class ShortsScreen(private val feedType: ShortsFeedType = ShortsFeedType.DISCOVE
                     }
                 }
                 if (imageUrls.size > 1) {
-                    // 1/N pill badge in top-right corner
-                    Box(
+                    // Vertical page indicator dots on the far left middle
+                    Column(
                         modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .padding(top = 88.dp, end = 16.dp)
-                            .background(Color.Black.copy(alpha = 0.6f), RoundedCornerShape(12.dp))
-                            .padding(horizontal = 10.dp, vertical = 4.dp)
-                    ) {
-                        Text(
-                            text = "${pagerState.currentPage + 1}/${imageUrls.size}",
-                            color = Color.White,
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-                    // Page indicator dots underneath
-                    Row(
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .padding(bottom = 112.dp),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            .align(Alignment.CenterStart)
+                            .padding(start = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         repeat(imageUrls.size) { index ->
                             val selected = pagerState.currentPage == index
                             Box(
                                 modifier = Modifier
-                                    .size(if (selected) 8.dp else 6.dp)
+                                    .width(if (selected) 5.dp else 4.dp)
+                                    .height(if (selected) 18.dp else 6.dp)
                                     .background(
                                         if (selected) Color.White else Color.White.copy(alpha = 0.45f),
-                                        CircleShape
+                                        RoundedCornerShape(3.dp)
                                     )
                             )
                         }

@@ -15,8 +15,9 @@ import kotlinx.coroutines.launch
 
 enum class PaymentProvider(val displayName: String) {
     MPESA("M-Pesa"),
-    PAYPAL("PayPal"),
-    PAYSTACK("Paystack")
+    FINOQ("FinoQ"),
+    PAYSTACK("Paystack"),
+    IN_APP("Kr Coins (Store)")
 }
 
 data class TopupState(
@@ -153,10 +154,10 @@ class TopupViewModel(
                 val provider = _state.value.selectedProvider.name.lowercase()
                 
                 // Validate required fields based on provider
-                val phoneNumber = if (provider == "mpesa") {
+                val phoneNumber = if (provider == "mpesa" || provider == "finoq") {
                     if (_state.value.phoneNumber.isBlank()) {
                         _state.value = _state.value.copy(
-                            error = "Phone number required for M-Pesa",
+                            error = "Phone number required for ${_state.value.selectedProvider.displayName}",
                             isProcessing = false
                         )
                         return@launch
@@ -164,7 +165,7 @@ class TopupViewModel(
                     _state.value.phoneNumber
                 } else null
 
-                val email = if (provider == "paypal" || provider == "paystack") {
+                val email = if (provider == "paystack") {
                     if (_state.value.email.isBlank()) {
                         _state.value = _state.value.copy(
                             error = "Email required for ${_state.value.selectedProvider.displayName}",

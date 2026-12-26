@@ -132,13 +132,19 @@ class WithdrawScreen : Screen {
                     modifier = Modifier.fillMaxWidth(),
                     label = {
                         Text(
-                            if (state.selectedProvider == WithdrawProvider.MPESA) "M-Pesa Phone Number"
-                            else "Payoneer Email"
+                            when (state.selectedProvider) {
+                                WithdrawProvider.MPESA -> "M-Pesa Phone Number (Kenya)"
+                                WithdrawProvider.FINOQ -> "FinoQ Mobile Money / Bank Account"
+                                WithdrawProvider.PAYSTACK -> "Paystack Recipient Phone / Account"
+                                WithdrawProvider.BANK -> "Bank Account Number & Bank Name"
+                            }
                         )
                     },
                     keyboardOptions = KeyboardOptions(
-                        keyboardType = if (state.selectedProvider == WithdrawProvider.MPESA) KeyboardType.Phone
-                        else KeyboardType.Email
+                        keyboardType = when (state.selectedProvider) {
+                            WithdrawProvider.MPESA, WithdrawProvider.FINOQ -> KeyboardType.Phone
+                            else -> KeyboardType.Text
+                        }
                     ),
                     singleLine = true,
                     enabled = !state.isProcessing

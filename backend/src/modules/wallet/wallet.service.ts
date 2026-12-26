@@ -2,7 +2,7 @@ import { prisma } from '../../config/database.js';
 import { ExchangeService } from '../../services/exchange/exchange.service.js';
 import { Prisma } from '@prisma/client';
 import crypto from 'crypto';
-import { PaypalService } from '../../services/payments/paypal.service.js';
+import { FinoqService } from '../../services/payments/finoq.service.js';
 import { PaystackService } from '../../services/payments/paystack.service.js';
 import { MpesaService } from '../../services/payments/mpesa.service.js';
 import { lockWalletForUpdate, lockWalletsForUpdate, withDeadlockRetry } from '../../utils/databaseLocks.js';
@@ -313,7 +313,7 @@ export class WalletService {
     userId: string,
     fiatAmount: number,
     currency: string,
-    provider: 'paypal' | 'paystack' | 'mpesa',
+    provider: 'mpesa' | 'finoq' | 'paystack' | 'google_play' | 'apple_iap',
     phoneNumber?: string,
     email?: string,
     ipAddress?: string
@@ -335,7 +335,7 @@ export class WalletService {
     }
 
     // SECURITY: Validate provider
-    if (!['paypal', 'paystack', 'mpesa'].includes(provider)) {
+    if (!['mpesa', 'finoq', 'paystack', 'google_play', 'apple_iap'].includes(provider)) {
       throw new Error('Invalid payment provider');
     }
 
@@ -347,7 +347,7 @@ export class WalletService {
     }
 
     // SECURITY: Validate email format
-    if ((provider === 'paypal' || provider === 'paystack') && email) {
+    if (provider === 'paystack' && email) {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         throw new Error('Invalid email format');
       }
@@ -472,43 +472,45 @@ export class WalletService {
         }
         break;
 
-      case 'paypal':
-        if (!email) {
-          throw new Error('Email required for PayPal');
+      case 'finoq':
+        if (!phoneNumber) {
+          throw new Error('Phone number required for FinoQ');
         }
         try {
-          const paypalOrder = await PaypalService.createOrder({ 
-            amount: fiatAmount, 
-            currency, 
-            description: `Krietiva Wallet Top-up - ${krAmount} Rc`, 
-            referenceId: reference 
-          });
-          paymentInstructions = {
-            provider: 'paypal',
+          const finoqRes = await FinoqService.initiateCollection({
+            phoneNumber,
             amount: fiatAmount,
             currency,
-            paymentUrl: paypalOrder.approvalUrl,
-            order_id: paypalOrder.order_id,
-            instructions: 'Click "Continue to Payment" to complete your payment via PayPal. You can pay with your PayPal balance, linked bank account, or credit/debit card.'
-          };
-          
-          // Store PayPal order ID in metadata
-          await prisma.transactions.update({
-            where: { id: transaction.id },
-            data: {
-              metadata: { 
-                ...transaction.metadata as any,
-                paypalOrderId: paypalOrder.order_id
-              }
-            }
+            reference: transaction.reference || transaction.id,
+            description: `Krietiva Wallet Top-up - ${krAmount} Kr`,
           });
+          paymentInstructions = {
+            provider: 'finoq',
+            amount: fiatAmount,
+            currency,
+            reference: finoqRes.reference,
+            instructions: finoqRes.instructions,
+          };
         } catch (error: any) {
           await prisma.transactions.update({
             where: { id: transaction.id },
-            data: { status: 'failed' }
+            data: { status: 'failed' },
           });
-          throw new Error(`PayPal integration error: ${error.message}`);
+          throw new Error(`FinoQ integration error: ${error.message}`);
         }
+        break;
+
+      case 'google_play':
+      case 'apple_iap':
+        paymentInstructions = {
+          provider,
+          amount: fiatAmount,
+          currency,
+          reference: transaction.reference || transaction.id,
+          instructions: provider === 'google_play'
+            ? 'Complete your Kr Coin purchase via Google Play Billing.'
+            : 'Complete your Kr Coin purchase via Apple In-App Purchase.',
+        };
         break;
 
       case 'paystack':

@@ -327,37 +327,6 @@ class ExploreScreen : Screen {
                                 onClick = { navigator.push(com.krietiva.feature.boosts.presentation.screen.GigsHubScreen()) }
                             )
                         }
-                        Spacer(Modifier.height(16.dp))
-                        val httpClientForExplore = org.koin.compose.koinInject<io.ktor.client.HttpClient>()
-                        var showJudgingPortal by remember { mutableStateOf(false) }
-                        LaunchedEffect(Unit) {
-                            try {
-                                val text = httpClientForExplore
-                                    .get("${com.krietiva.com.core.network.ApiConstants.USERS_ME}/judging-access")
-                                    .bodyAsText()
-                                showJudgingPortal = text.contains("\"hasAccess\":true")
-                            } catch (_: Exception) {
-                                showJudgingPortal = false
-                            }
-                        }
-                        if (showJudgingPortal) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp),
-                                horizontalArrangement = Arrangement.spacedBy(16.dp)
-                            ) {
-                                ExploreCard(
-                                    emoji = "⚖️",
-                                    title = "Judging Portal",
-                                    subtitle = "Challenges, Gigs & Campaigns",
-                                    gradient = listOf(androidx.compose.ui.graphics.Color(0xFF3949AB), androidx.compose.ui.graphics.Color(0xFF283593)),
-                                    modifier = Modifier.weight(1f),
-                                    onClick = { navigator.push(com.krietiva.feature.boosts.presentation.screen.JudgingPortalScreen()) }
-                                )
-                                Spacer(Modifier.weight(1f))
-                            }
-                        }
                     }
                 }
             } else if (isSearching) {

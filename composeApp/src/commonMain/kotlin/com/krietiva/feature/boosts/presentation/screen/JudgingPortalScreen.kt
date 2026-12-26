@@ -16,6 +16,8 @@ import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator
 import cafe.adriel.voyager.navigator.currentOrThrow
 import com.krietiva.com.core.theme.KrietivaColors
+import io.ktor.client.request.get
+import io.ktor.client.statement.bodyAsText
 import org.jetbrains.compose.resources.painterResource
 
 class JudgingPortalScreen : Screen {
@@ -23,8 +25,25 @@ class JudgingPortalScreen : Screen {
     @Composable
     override fun Content() {
         val navigator = LocalNavigator.currentOrThrow
+        val httpClient = org.koin.compose.koinInject<io.ktor.client.HttpClient>()
+        var isBrandOrAdmin by remember { mutableStateOf(false) }
+
+        LaunchedEffect(Unit) {
+            try {
+                val settings = httpClient
+                    .get("${com.krietiva.com.core.network.ApiConstants.USERS_ME}/settings")
+                    .bodyAsText()
+                isBrandOrAdmin = settings.contains("\"accountType\":\"BUSINESS\"") ||
+                    settings.contains("\"accountType\":\"SUPER_ADMIN\"") ||
+                    settings.contains("\"isAdmin\":true")
+            } catch (_: Exception) {
+                isBrandOrAdmin = false
+            }
+        }
+
+        val tabs = if (isBrandOrAdmin) listOf("Challenges", "Amplify", "Campaigns") else listOf("Challenges")
         var selectedTab by remember { mutableStateOf(0) }
-        val tabs = listOf("Challenges", "Gigs", "Campaigns")
+        if (selectedTab >= tabs.size) selectedTab = 0
 
         Scaffold(
             containerColor = KrietivaColors.Background,

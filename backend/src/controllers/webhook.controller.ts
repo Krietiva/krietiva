@@ -1,6 +1,5 @@
 import { Request, Response } from 'express';
 import { WalletService } from '../modules/wallet/wallet.service.js';
-import { PaypalService } from '../services/payments/paypal.service.js';
 import { PaystackService } from '../services/payments/paystack.service.js';
 import { MpesaService } from '../services/payments/mpesa.service.js';
 import { prisma } from '../config/database.js';
@@ -9,134 +8,10 @@ import { logger } from '../shared/services/logger.service.js';
 
 export class WebhookController {
   /**
-   * PayPal webhook handler with strict security
+   * Deprecated: PayPal has been replaced by FinoQ & Paystack.
    */
-  static async handlePayPalWebhook(req: Request, res: Response): Promise<void> {
-    try {
-      // SECURITY: Verify webhook signature
-      const isValid = await PaypalService.verifyWebhook(req.headers, req.body);
-      
-      if (!isValid) {
-        logger.error('Invalid PayPal webhook signature');
-        res.status(401).json({ error: 'Invalid signature' });
-        return;
-      }
-
-      const event = req.body;
-      const eventType = event.event_type;
-
-      logger.info(`PayPal webhook received: ${eventType}`);
-
-      // SECURITY: Only process payment capture completed events
-      if (eventType === 'PAYMENT.CAPTURE.COMPLETED') {
-        const resource = event.resource;
-        const orderId = resource.supplementary_data?.related_ids?.order_id;
-        const captureId = resource.id;
-        const amount = parseFloat(resource.amount?.value || '0');
-        const currency = resource.amount?.currency_code;
-
-        // SECURITY: Find transaction by PayPal order ID
-        const transaction = await prisma.transactions.findFirst({
-          where: {
-            metadata: {
-              path: ['paypalOrderId'],
-              equals: orderId
-            },
-            status: 'pending',
-            provider: 'paypal',
-            type: 'topup'
-          }
-        });
-
-        if (!transaction) {
-          logger.error('Transaction not found for PayPal order:', orderId);
-          res.status(200).json({ received: true });
-          return;
-        }
-
-        // SECURITY: Verify amount matches
-        const transactionAmount = typeof transaction.amount_fiat === 'number' ? transaction.amount_fiat : 0;
-        const amountMatch = Math.abs(amount - transactionAmount) < 0.01;
-        if (!amountMatch) {
-          logger.error(`PayPal amount mismatch: Expected ${transaction.amount_fiat}, got ${amount}`);
-          await prisma.transactions.update({
-            where: { id: transaction.id },
-            data: { 
-              status: 'failed',
-              metadata: {
-                ...(transaction.metadata as any),
-                error: 'Amount mismatch',
-                expectedAmount: transaction.amount_fiat,
-                receivedAmount: amount
-              }
-            }
-          });
-          res.status(200).json({ received: true });
-          return;
-        }
-
-        // SECURITY: Verify currency matches
-        if (currency !== transaction.currency) {
-          logger.error(`PayPal currency mismatch: Expected ${transaction.currency}, got ${currency}`);
-          await prisma.transactions.update({
-            where: { id: transaction.id },
-            data: { 
-              status: 'failed',
-              metadata: {
-                ...(transaction.metadata as any),
-                error: 'Currency mismatch'
-              }
-            }
-          });
-          res.status(200).json({ received: true });
-          return;
-        }
-
-        await WalletService.confirmTopup(
-          transaction.user_id, 
-          transaction.id, 
-          captureId,
-          amount,
-          currency
-        );
-        logger.info(`✅ PayPal payment confirmed for transaction ${transaction.id}`);
-      }
-
-      // SECURITY: Handle payment capture denied/failed
-      if (eventType === 'PAYMENT.CAPTURE.DENIED' || eventType === 'PAYMENT.CAPTURE.DECLINED') {
-        const resource = event.resource;
-        const orderId = resource.supplementary_data?.related_ids?.order_id;
-
-        const transaction = await prisma.transactions.findFirst({
-          where: {
-            metadata: {
-              path: ['paypalOrderId'],
-              equals: orderId
-            },
-            status: 'pending',
-            provider: 'paypal'
-          }
-        });
-
-        if (transaction) {
-          await prisma.transactions.update({
-            where: { id: transaction.id },
-            data: { 
-              status: 'cancelled',
-              metadata: {
-                ...(transaction.metadata as any),
-                failureReason: eventType
-              }
-            }
-          });
-          }
-      }
-
-      res.status(200).json({ received: true });
-    } catch (error: any) {
-      console.error('PayPal webhook error:', error);
-      res.status(500).json({ error: error.message });
-    }
+  static async handlePayPalWebhook(_req: Request, res: Response): Promise<void> {
+    res.status(410).json({ error: 'PayPal has been deprecated. Please use FinoQ, Paystack, or M-Pesa.' });
   }
 
   /**
@@ -285,64 +160,17 @@ export class WebhookController {
   }
 
   /**
-   * PayPal success redirect handler with verification
+   * Deprecated: PayPal has been replaced by FinoQ & Paystack.
    */
-  static async handlePayPalSuccess(req: Request, res: Response): Promise<void> {
-    try {
-      const { token } = req.query; // PayPal order ID
-      
-      if (!token) {
-        res.status(400).send('Missing order ID');
-        return;
-      }
-
-      // SECURITY: Capture and verify the payment with PayPal
-      const captureResult = await PaypalService.captureOrder(token as string);
-      
-      if (captureResult.success) {
-        // SECURITY: Find transaction by PayPal order ID
-        const transaction = await prisma.transactions.findFirst({
-          where: {
-            metadata: {
-              path: ['paypalOrderId'],
-              equals: token
-            },
-            status: 'pending',
-            provider: 'paypal',
-            type: 'topup'
-          }
-        });
-
-        if (transaction) {
-          // SECURITY: Verify amount from PayPal response
-          const paidAmount = captureResult.amount;
-          const paidCurrency = captureResult.currency;
-
-          await WalletService.confirmTopup(
-            transaction.user_id, 
-            transaction.id, 
-            token as string,
-            paidAmount,
-            paidCurrency
-          );
-        }
-
-        // Redirect to app with success
-        res.redirect(`krietiva://topup/success?reference=${transaction?.reference}`);
-      } else {
-        res.redirect(`krietiva://topup/failed`);
-      }
-    } catch (error: any) {
-      console.error('PayPal success handler error:', error);
-      res.redirect(`krietiva://topup/failed`);
-    }
+  static async handlePayPalSuccess(_req: Request, res: Response): Promise<void> {
+    res.redirect('krietiva://topup/cancelled');
   }
 
   /**
-   * PayPal cancel redirect handler
+   * Deprecated: PayPal has been replaced by FinoQ & Paystack.
    */
-  static async handlePayPalCancel(req: Request, res: Response): Promise<void> {
-    res.redirect(`krietiva://topup/cancelled`);
+  static async handlePayPalCancel(_req: Request, res: Response): Promise<void> {
+    res.redirect('krietiva://topup/cancelled');
   }
 
   /**
