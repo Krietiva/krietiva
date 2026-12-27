@@ -135,7 +135,28 @@ class SettingsScreen : Screen {
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                Text("Account Mode", fontWeight = FontWeight.Bold, color = KrietivaColors.OnSurfaceVariant, fontSize = 13.sp)
+                Text("Appearance", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
+                Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.fillMaxWidth()) {
+                    val currentTheme by com.krietiva.com.core.theme.ThemeModeController.themeMode.collectAsState()
+                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            text = "Theme: ${currentTheme.label}",
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            com.krietiva.com.core.theme.ThemeMode.entries.forEach { mode ->
+                                FilterChip(
+                                    selected = currentTheme == mode,
+                                    onClick = { com.krietiva.com.core.theme.ThemeModeController.setThemeMode(mode) },
+                                    label = { Text(mode.label) }
+                                )
+                            }
+                        }
+                    }
+                }
+
+                Text("Account Mode", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 13.sp)
                 Surface(shape = RoundedCornerShape(14.dp), color = KrietivaColors.SurfaceVariant, modifier = Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(

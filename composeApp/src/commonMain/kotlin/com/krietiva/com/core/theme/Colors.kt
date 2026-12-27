@@ -3,70 +3,81 @@ package com.krietiva.com.core.theme
 import androidx.compose.ui.graphics.Color
 
 object KrietivaColors {
-    // Primary — High-Energy Yellow
-    val Primary = Color(0xFFFFCC00) // Electric Yellow
-    val PrimaryDark = Color(0xFFCC9900)
-    val PrimaryLight = Color(0xFFFFD633)
-    val PrimaryContainer = Color(0xFF332900)
-    val OnPrimary = Color(0xFF000000) // Black text on Yellow buttons looks insanely sharp
-    val OnPrimaryContainer = Color(0xFFFFE680)
+    // Brand Sky Blue (Primary — from Krietiva Logo)
+    val Primary = Color(0xFF03A9F4)
+    val PrimaryDark = Color(0xFF0288D1) // High-contrast Sky Blue for Light Mode buttons/text
+    val PrimaryLight = Color(0xFFB3E5FC)
+    val PrimaryContainer = Color(0xFF07324A)
+    val OnPrimary = Color(0xFFFFFFFF)
+    val OnPrimaryContainer = Color(0xFFB3E5FC)
 
-    // Secondary Colors
-    val SecondaryContainer = Color(0xFF2A2A2A)
-    val OnSecondaryContainer = Color(0xFFE0E0E0)
+    // Brand Golden Yellow (Secondary / Kr Coin & Rewards Accent — from Krietiva Logo)
+    val Secondary = Color(0xFFFDE014)
+    val SecondaryRich = Color(0xFFEAB308)
+    val SecondaryContainer = Color(0xFF3A3100)
+    val OnSecondary = Color(0xFF111827)
+    val OnSecondaryContainer = Color(0xFFFEF08A)
 
-    // Accent — Aggressive Red (For important actions / notifications)
-    val Accent = Color(0xFFE60000) // Racing Red
-    val AccentDark = Color(0xFF990000)
-    val AccentLight = Color(0xFFFF3333)
-    val AccentContainer = Color(0xFF330000)
+    // Accent — Vibrant Red (Alerts / Destructive actions)
+    val Accent = Color(0xFFE53935)
+    val AccentDark = Color(0xFFB71C1C)
+    val AccentLight = Color(0xFFFFCDD2)
+    val AccentContainer = Color(0xFF3B0D0D)
     val OnAccent = Color(0xFFFFFFFF)
-    val OnAccentContainer = Color(0xFFFF9999)
+    val OnAccentContainer = Color(0xFFFFB4AB)
 
-    // Surface / Background — Pure Black & Charcoal
-    val Background = Color(0xFF050505) // Near Pure Black
-    val BackgroundElevated = Color(0xFF111111) // Very Dark Charcoal 
-    val Surface = Color(0xFF161616)
-    val SurfaceVariant = Color(0xFF1E1E1E)
-    val SurfaceHigh = Color(0xFF262626)
-    
-    // Text remain Grey-scales for supreme legibility against Black!
-    val OnBackground = Color(0xFFE1E1E1)
-    val OnSurface = Color(0xFFD4D4D4)
-    val OnSurfaceVariant = Color(0xFFA0A0A0)
+    // Dark Mode Surfaces (Default Cinematic Dark)
+    val Background = Color(0xFF090D16)
+    val BackgroundElevated = Color(0xFF111827)
+    val Surface = Color(0xFF111827)
+    val SurfaceVariant = Color(0xFF1C2434)
+    val SurfaceHigh = Color(0xFF253046)
 
-    // Status Colors (Aligned slightly to match the intense new theme)
-    val Success = Color(0xFF34C759)
-    val SuccessContainer = Color(0xFF0A2912)
-    val OnSuccess = Color(0xFF003920)
-    val Error = Color(0xFFFF3B30) // Vibrant iOS Red
-    val ErrorContainer = Color(0xFF330C0A)
-    val OnError = Color(0xFF410002)
-    val Warning = Color(0xFFFF9F0A)
-    val WarningContainer = Color(0xFF332002)
-    val Info = Color(0xFF0A84FF)
-    val InfoContainer = Color(0xFF021A33)
+    // Dark Mode Text
+    val OnBackground = Color(0xFFF8FAFC)
+    val OnSurface = Color(0xFFF1F5F9)
+    val OnSurfaceVariant = Color(0xFF94A3B8)
 
-    // Kr Currency — Blends organically with the Yellow primary now
-    val KrGold = Color(0xFFFFD700) 
-    val KrGoldDim = Color(0xFFCCAA00)
+    // Cinematic dark container for full-screen Shorts & Stories in BOTH Light & Dark modes
+    val MediaStageBackground = Color(0xFF090D16)
+
+    // Status Colors
+    val Success = Color(0xFF22C55E)
+    val SuccessContainer = Color(0xFF052E16)
+    val OnSuccess = Color(0xFFFFFFFF)
+    val Error = Color(0xFFEF4444)
+    val ErrorContainer = Color(0xFF450A0A)
+    val OnError = Color(0xFFFFFFFF)
+    val Warning = Color(0xFFF59E0B)
+    val WarningContainer = Color(0xFF451A03)
+    val Info = Color(0xFF03A9F4)
+    val InfoContainer = Color(0xFF082F49)
+
+    // Kr Currency — Brand Golden Yellow
+    val KrGold = Color(0xFFFDE014)
+    val KrGoldDim = Color(0xFFEAB308)
 
     // Overlay
     val Scrim = Color(0x99000000)
-    val BottomSheetHandle = Color(0xFF3A4745)
+    val BottomSheetHandle = Color(0xFF475569)
 
     // Outline
-    val Outline = Color(0xFF2E3B38)
-    val OutlineVariant = Color(0xFF1E2826)
+    val Outline = Color(0xFF2D3A4E)
+    val OutlineVariant = Color(0xFF1E293B)
 
     // Light Theme Overrides
     object Light {
-        val Background = Color(0xFFF5FAF8)
+        val Background = Color(0xFFF8FAFC)
         val Surface = Color(0xFFFFFFFF)
-        val SurfaceVariant = Color(0xFFEDF3F0)
-        val OnBackground = Color(0xFF0A0E0D)
-        val OnSurface = Color(0xFF161D1B)
-        val OnSurfaceVariant = Color(0xFF4A5652)
-        val Outline = Color(0xFFCCD5D2)
+        val SurfaceVariant = Color(0xFFEFF6FF)
+        val OnBackground = Color(0xFF0F172A)
+        val OnSurface = Color(0xFF0F172A)
+        val OnSurfaceVariant = Color(0xFF475569)
+        val Outline = Color(0xFFCBD5E1)
+        val OutlineVariant = Color(0xFFE2E8F0)
+        val PrimaryContainer = Color(0xFFE0F2FE)
+        val OnPrimaryContainer = Color(0xFF0C4A6E)
+        val SecondaryContainer = Color(0xFFFEF9C3)
+        val OnSecondaryContainer = Color(0xFF713F12)
     }
 }

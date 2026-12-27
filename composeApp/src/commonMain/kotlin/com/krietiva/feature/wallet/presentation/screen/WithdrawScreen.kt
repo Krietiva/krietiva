@@ -133,10 +133,10 @@ class WithdrawScreen : Screen {
                     label = {
                         Text(
                             when (state.selectedProvider) {
-                                WithdrawProvider.MPESA -> "M-Pesa Phone Number (Kenya)"
-                                WithdrawProvider.FINOQ -> "FinoQ Mobile Money / Bank Account"
-                                WithdrawProvider.PAYSTACK -> "Paystack Recipient Phone / Account"
-                                WithdrawProvider.BANK -> "Bank Account Number & Bank Name"
+                                WithdrawProvider.MPESA -> "M-Pesa Phone Number (e.g. 0712 345 678)"
+                                WithdrawProvider.FINOQ -> "Mobile Money Number (Airtel / MTN / Tigo / Orange)"
+                                WithdrawProvider.PAYSTACK -> "Business / Till or Paybill Number"
+                                WithdrawProvider.BANK -> "Bank Name, Account No. (or IBAN / Routing / SWIFT)"
                             }
                         )
                     },

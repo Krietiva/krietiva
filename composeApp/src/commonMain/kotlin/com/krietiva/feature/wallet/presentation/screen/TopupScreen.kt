@@ -112,14 +112,14 @@ class TopupScreen : Screen {
                     }
                 )
 
-                // Phone Number for M-Pesa / FinoQ
+                // Phone Number for Mobile Money (routed automatically by country on backend)
                 if (state.selectedProvider == PaymentProvider.MPESA || state.selectedProvider == PaymentProvider.FINOQ) {
                     Spacer(modifier = Modifier.height(16.dp))
                     OutlinedTextField(
                         value = state.phoneNumber,
                         onValueChange = { viewModel.onPhoneNumberChanged(it) },
                         modifier = Modifier.fillMaxWidth(),
-                        label = { Text(if (state.selectedProvider == PaymentProvider.MPESA) "M-Pesa Phone Number (Kenya)" else "Mobile Money Number (FinoQ Africa)") },
+                        label = { Text(if (state.selectedProvider == PaymentProvider.MPESA) "M-Pesa / Mobile Money Number" else "Mobile Money Number (Airtel / MTN / Tigo / Orange)") },
                         placeholder = { Text(if (state.selectedProvider == PaymentProvider.MPESA) "254712345678" else "+255 / +256 / +250...") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                         singleLine = true,
@@ -127,14 +127,14 @@ class TopupScreen : Screen {
                     )
                 }
 
-                // Email for Paystack
+                // Email for Card (Visa / Mastercard)
                 if (state.selectedProvider == PaymentProvider.PAYSTACK) {
                     Spacer(modifier = Modifier.height(16.dp))
                     OutlinedTextField(
                         value = state.email,
                         onValueChange = { viewModel.onEmailChanged(it) },
                         modifier = Modifier.fillMaxWidth(),
-                        label = { Text("Email Address (Global Cards & Paystack)") },
+                        label = { Text("Email Address (Card Receipt)") },
                         placeholder = { Text("your@email.com") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                         singleLine = true,

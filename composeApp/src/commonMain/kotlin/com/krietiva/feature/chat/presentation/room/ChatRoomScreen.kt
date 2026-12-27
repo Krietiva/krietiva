@@ -54,7 +54,14 @@ class ChatRoomScreen(private val chatId: String, private val chatTitle: String) 
         val viewModel = koinScreenModel<ChatRoomViewModel> { parametersOf(chatId) }
         val state by viewModel.state.collectAsState()
         
-        var messageText by remember { mutableStateOf("") }
+        var messageText by remember(chatId) {
+            mutableStateOf(com.krietiva.feature.chat.presentation.ChatDraftStore.getDraft(chatId))
+        }
+        DisposableEffect(chatId) {
+            onDispose {
+                com.krietiva.feature.chat.presentation.ChatDraftStore.saveDraft(chatId, messageText)
+            }
+        }
         var showMediaPicker by remember { mutableStateOf(false) }
         val listState = rememberLazyListState()
         val coroutineScope = rememberCoroutineScope()
@@ -161,6 +168,15 @@ class ChatRoomScreen(private val chatId: String, private val chatTitle: String) 
         } else {
             chatTitle
         }
+        val dealPeerSubtitle = remember(isDealScopedChat, state.chat?.participants, state.currentUserId) {
+            if (!isDealScopedChat) null
+            else {
+                val peer = state.chat?.participants?.firstOrNull {
+                    it.userId != state.currentUserId && it.user?.id != state.currentUserId
+                }?.user
+                peer?.let { "with ${it.displayName.ifBlank { it.username }}" }
+            }
+        }
 
         Scaffold(
             topBar = {
@@ -184,7 +200,7 @@ class ChatRoomScreen(private val chatId: String, private val chatTitle: String) 
                                 Spacer(modifier = Modifier.width(12.dp))
                             }
                             Column {
-                                Text(displayTitle, fontWeight = FontWeight.Bold)
+                                Text(displayTitle, fontWeight = FontWeight.Bold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                                 if (state.typingUsers.isNotEmpty()) {
                                     Text(
                                         text = when (state.typingUsers.size) {
@@ -194,6 +210,14 @@ class ChatRoomScreen(private val chatId: String, private val chatTitle: String) 
                                         },
                                         fontSize = 12.sp,
                                         color = MaterialTheme.colorScheme.primary
+                                    )
+                                } else if (dealPeerSubtitle != null) {
+                                    Text(
+                                        text = dealPeerSubtitle,
+                                        fontSize = 12.sp,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                     )
                                 } else if (state.chatType == com.krietiva.feature.chat.domain.model.ChatType.DIRECT && otherParticipant?.user?.username != null) {
                                     Text(
@@ -394,11 +418,13 @@ class ChatRoomScreen(private val chatId: String, private val chatTitle: String) 
                             text = messageText,
                             onTextChange = {
                                 messageText = it
+                                com.krietiva.feature.chat.presentation.ChatDraftStore.saveDraft(chatId, it)
                                 viewModel.onTextChanged(it)
                             },
                             onSend = {
                                 viewModel.sendMessage(messageText)
                                 messageText = ""
+                                com.krietiva.feature.chat.presentation.ChatDraftStore.clearDraft(chatId)
                             },
                             onAttachClick = { showMediaPicker = true },
                             enabled = true

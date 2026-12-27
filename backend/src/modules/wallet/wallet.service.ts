@@ -4,7 +4,6 @@ import { Prisma } from '@prisma/client';
 import crypto from 'crypto';
 import { FinoqService } from '../../services/payments/finoq.service.js';
 import { PaystackService } from '../../services/payments/paystack.service.js';
-import { MpesaService } from '../../services/payments/mpesa.service.js';
 import { lockWalletForUpdate, lockWalletsForUpdate, withDeadlockRetry } from '../../utils/databaseLocks.js';
 
 export class WalletService {
@@ -432,43 +431,32 @@ export class WalletService {
     switch (provider) {
       case 'mpesa':
         if (!phoneNumber) {
-          throw new Error('Phone number required for M-Pesa');
+          throw new Error('Phone number required for Mobile Money');
         }
         try {
-          const mpesaStk = await MpesaService.initiateStk({
-            phoneNumber,
-            amount: fiatAmount,
-            accountReference: reference,
-            transactionDesc: `Krietiva Wallet Top-up - ${krAmount} Rc`
-          });
-          
-          paymentInstructions = {
-            provider: 'mpesa',
+          // Smart routing: Daraja removed — route KE M-Pesa STK Push through FinoQ
+          const finoqStk = await FinoqService.initiateCollection({
             phoneNumber,
             amount: fiatAmount,
             currency,
-            instructions: `An M-Pesa prompt has been sent to ${phoneNumber}. Enter your PIN to complete the payment.`,
-            checkoutRequestId: mpesaStk.checkoutRequestId
-          };
-          
-          // Store M-Pesa checkout request ID in metadata
-          await prisma.transactions.update({
-            where: { id: transaction.id },
-            data: {
-              metadata: { 
-                ...transaction.metadata as any,
-                checkoutRequestId: mpesaStk.checkoutRequestId,
-                merchantRequestId: mpesaStk.merchantRequestId
-              }
-            }
+            reference,
+            description: `Krietiva Wallet Top-up - ${krAmount} Kr`
           });
+
+          paymentInstructions = {
+            provider: 'finoq',
+            phoneNumber,
+            amount: fiatAmount,
+            currency,
+            instructions: finoqStk.instructions,
+            reference: finoqStk.reference
+          };
         } catch (error: any) {
-          // Mark transaction as failed
           await prisma.transactions.update({
             where: { id: transaction.id },
             data: { status: 'failed' }
           });
-          throw new Error(`M-Pesa integration error: ${error.message}`);
+          throw new Error(`Mobile Money integration error: ${error.message}`);
         }
         break;
 

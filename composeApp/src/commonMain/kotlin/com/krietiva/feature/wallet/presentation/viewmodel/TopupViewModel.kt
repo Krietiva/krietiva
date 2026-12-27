@@ -14,10 +14,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 enum class PaymentProvider(val displayName: String) {
-    MPESA("M-Pesa"),
-    FINOQ("FinoQ"),
-    PAYSTACK("Paystack"),
-    IN_APP("Kr Coins (Store)")
+    MPESA("Mobile Money"),
+    FINOQ("Airtel / Other"),
+    PAYSTACK("Card"),
+    IN_APP("Google / Apple Pay")
 }
 
 data class TopupState(

@@ -22,6 +22,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
@@ -169,7 +170,7 @@ class StoryViewerScreen(
                         )
                     }
                 } else {
-                    Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
+                    Box(modifier = Modifier.fillMaxSize().background(Color(0xFF090D16))) {
                         if (currentStory.mediaType == "video") {
                             VideoPlayer(
                                 url = currentStory.mediaUrl,
@@ -177,10 +178,23 @@ class StoryViewerScreen(
                                 modifier = Modifier.fillMaxSize()
                             )
                         } else {
+                            // Blurred color-matched backdrop so square (1:1) & landscape (16:9) images
+                            // center cleanly without awkward zoom/cropping, while vertical images fill nicely.
+                            AsyncImage(
+                                model = currentStory.mediaUrl,
+                                contentDescription = null,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.fillMaxSize().blur(28.dp)
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(Color.Black.copy(alpha = 0.45f))
+                            )
                             AsyncImage(
                                 model = currentStory.mediaUrl,
                                 contentDescription = "Story Media",
-                                contentScale = ContentScale.Crop,
+                                contentScale = ContentScale.Fit,
                                 modifier = Modifier.fillMaxSize()
                             )
                         }

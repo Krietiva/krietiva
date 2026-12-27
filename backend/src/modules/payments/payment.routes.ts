@@ -2,7 +2,6 @@ import { Router, Request, Response } from 'express';
 import { authMiddleware, AuthRequest } from '../../middleware/auth.js';
 import { WalletService } from '../wallet/wallet.service.js';
 import { ExchangeService } from '../../services/exchange/exchange.service.js';
-import { MpesaService } from '../../services/payments/mpesa.service.js';
 import { FinoqService, FINOQ_AFRICA_COUNTRIES, PAYSTACK_AFRICA_COUNTRIES } from '../../services/payments/finoq.service.js';
 import { PaystackService } from '../../services/payments/paystack.service.js';
 import { topupInitiateSchema, withdrawInitiateSchema } from '../wallet/wallet.validation.js';
@@ -40,8 +39,124 @@ async function creditOperationalFee(tx: any, fiatAmount: number, currency: strin
 const router = Router();
 
 /**
+ * GET /api/v1/payments/topup-options?country=KE
+ * Returns user-facing top-up destinations (hides internal gateway names FinoQ / Paystack).
+ */
+router.get('/topup-options', authMiddleware, async (req: AuthRequest, res: Response) => {
+  try {
+    const user = await prisma.user.findUnique({ where: { id: req.userId! }, select: { country: true, currency: true } });
+    const country = String(req.query.country || user?.country || 'KE').toUpperCase();
+    const options: any[] = [];
+
+    if (country === 'KE') {
+      options.push({
+        id: 'mpesa',
+        label: 'Mobile Money (M-Pesa / Airtel)',
+        networks: ['M-Pesa', 'Airtel Money'],
+        fields: ['phoneNumber'],
+      });
+    } else if (FINOQ_AFRICA_COUNTRIES.has(country) || PAYSTACK_AFRICA_COUNTRIES.has(country)) {
+      const networks =
+        country === 'TZ' ? ['M-Pesa TZ', 'Tigo Pesa', 'Airtel Money', 'Halopesa']
+        : country === 'UG' ? ['MTN MoMo', 'Airtel Money']
+        : country === 'RW' ? ['MTN MoMo', 'Airtel Money']
+        : country === 'GH' ? ['MTN MoMo', 'Vodafone Cash', 'AirtelTigo']
+        : country === 'CI' ? ['Orange Money', 'MTN MoMo', 'Moov Money']
+        : country === 'SN' ? ['Orange Money', 'Wave', 'Free Money']
+        : ['Mobile Money', 'Airtel Money', 'MTN MoMo'];
+      options.push({
+        id: 'mobile_money',
+        label: 'Mobile Money',
+        networks,
+        fields: ['phoneNumber'],
+      });
+    }
+
+    options.push({
+      id: 'card',
+      label: 'Card (Visa / Mastercard)',
+      fields: ['email'],
+    });
+    options.push({
+      id: 'in_app',
+      label: 'Google Pay / Apple Pay',
+      fields: [],
+      digitalOnly: true,
+    });
+
+    res.status(200).json({ country, currency: user?.currency || 'KES', options });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+/**
+ * GET /api/v1/payments/payout-options?country=KE
+ * Returns user-facing withdrawal destinations (hides internal gateway names FinoQ / Paystack).
+ */
+router.get('/payout-options', authMiddleware, async (req: AuthRequest, res: Response) => {
+  try {
+    const user = await prisma.user.findUnique({ where: { id: req.userId! }, select: { country: true, currency: true } });
+    const country = String(req.query.country || user?.country || 'KE').toUpperCase();
+    const options: any[] = [];
+
+    if (country === 'KE') {
+      options.push({
+        id: 'mobile_money',
+        label: 'Mobile Money',
+        networks: ['M-Pesa (Instant)', 'Airtel Money'],
+        feeEstimate: 'KES 20',
+        fields: ['network', 'phoneNumber'],
+      });
+      options.push({
+        id: 'bank',
+        label: 'Bank Account (Kenyan Bank)',
+        feeEstimate: 'KES 40',
+        fields: ['bankName', 'accountNumber', 'accountName'],
+      });
+      options.push({
+        id: 'paybill_till',
+        label: 'M-Pesa Paybill / Till',
+        feeEstimate: 'KES 20',
+        fields: ['businessNumber', 'accountNumber'],
+      });
+    } else if (PAYSTACK_AFRICA_COUNTRIES.has(country) || FINOQ_AFRICA_COUNTRIES.has(country)) {
+      const networks =
+        country === 'TZ' ? ['M-Pesa TZ', 'Tigo Pesa', 'Airtel Money']
+        : country === 'UG' ? ['MTN MoMo', 'Airtel Money']
+        : country === 'RW' ? ['MTN MoMo', 'Airtel Money']
+        : country === 'GH' ? ['MTN MoMo', 'Vodafone Cash', 'AirtelTigo']
+        : country === 'CI' ? ['Orange Money', 'MTN MoMo', 'Moov Money']
+        : ['Mobile Money'];
+      options.push({
+        id: 'mobile_money',
+        label: 'Mobile Money',
+        networks,
+        fields: ['network', 'phoneNumber'],
+      });
+      options.push({
+        id: 'bank',
+        label: 'Local Bank Account',
+        fields: ['bankName', 'accountNumber', 'accountName'],
+      });
+    } else {
+      options.push({
+        id: 'bank',
+        label: 'International Bank Transfer (SWIFT / ACH / SEPA)',
+        manualWire: true,
+        fields: ['accountHolderName', 'bankName', 'accountNumber', 'routingOrSwift'],
+      });
+    }
+
+    res.status(200).json({ country, currency: user?.currency || 'KES', options });
+  } catch (error: any) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+/**
  * POST /api/v1/payments/topup
- * Initiates a top-up via user's chosen provider.
+ * Initiates a top-up via smart backend routing (FinoQ & Paystack only — Daraja removed).
  */
 router.post('/topup', 
   authMiddleware, 
@@ -65,14 +180,16 @@ router.post('/topup',
           return;
         }
         if (!data.phoneNumber) {
-          res.status(400).json({ error: 'Phone number required for M-Pesa' });
+          res.status(400).json({ error: 'Phone number required for Mobile Money' });
           return;
         }
-        result = await MpesaService.initiateStk({
+        // Smart routing: Daraja removed — route KE M-Pesa through FinoQ STK Push
+        result = await FinoqService.initiateCollection({
           phoneNumber: data.phoneNumber,
           amount: data.fiatAmount,
-          accountReference: reference,
-          transactionDesc: 'Krietiva Wallet Top-Up'
+          currency: data.currency,
+          reference,
+          description: 'Krietiva Wallet Top-Up'
         });
         break;
       }
@@ -154,70 +271,10 @@ router.post('/topup',
 
 /**
  * POST /api/v1/payments/mpesa/callback
- * Safaricom calls this after STK Push completes.
+ * Deprecated: Direct Daraja API removed. Mobile money callbacks are now handled by /finoq/callback.
  */
-router.post('/mpesa/callback', verifyWebhookIP('mpesa'), async (req: Request, res: Response) => {
-  try {
-    const parsed = MpesaService.parseCallback(req.body);
-
-    // Find the pending transaction
-    const tx = await prisma.transactions.findFirst({
-      where: {
-        provider: 'mpesa',
-        status: 'pending',
-        // M-Pesa doesn't give us our reference back in callback,
-        // so we match by the most recent pending mpesa tx
-      },
-      orderBy: { created_at: 'desc' }
-    });
-
-    if (!tx) {
-      res.status(200).json({ ResultCode: 0, ResultDesc: 'Accepted' });
-      return;
-    }
-
-    if (parsed.success && parsed.amount) {
-      const quote = await ExchangeService.calculateKrFromTopup(parsed.amount, 'KES');
-      const krAmount = new Prisma.Decimal(quote.krAmount);
-
-      await prisma.$transaction(async (dbTx) => {
-        await dbTx.transactions.update({
-          where: { id: tx.id },
-          data: {
-            status: 'completed',
-            amount_kr: krAmount,
-            reference: parsed.mpesaReceiptNumber || tx.reference
-          }
-        });
-
-        await dbTx.wallets.upsert({
-          where: { user_id: tx.user_id },
-          create: { id: crypto.randomUUID(), user_id: tx.user_id, kr_balance: krAmount, updated_at: new Date() },
-          update: { kr_balance: { increment: krAmount } }
-        });
-
-        // Unlock wallet identity on first inflow
-        await dbTx.user.update({
-          where: { id: tx.user_id },
-          data: { is_wallet_unlocked: true }
-        });
-
-        // Credit platform revenue wallet with exchange fee
-        await creditOperationalFee(dbTx, parsed.amount!, 'KES');
-      });
-    } else {
-      await prisma.transactions.update({
-        where: { id: tx.id },
-        data: { status: 'failed' }
-      });
-    }
-
-    // Always return success to Safaricom
-    res.status(200).json({ ResultCode: 0, ResultDesc: 'Accepted' });
-  } catch (error: any) {
-    console.error('M-Pesa callback error:', error.message);
-    res.status(200).json({ ResultCode: 0, ResultDesc: 'Accepted' });
-  }
+router.post('/mpesa/callback', (_req: Request, res: Response) => {
+  res.status(200).json({ ResultCode: 0, ResultDesc: 'Use /finoq/callback' });
 });
 
 /**
@@ -384,15 +441,18 @@ router.post('/withdraw',
 
     switch (data.provider) {
       case 'mpesa': {
-        if (!data.phoneNumber) {
-          res.status(400).json({ error: 'Phone number required for M-Pesa' });
+        if (!data.phoneNumber && !data.destinationAccount) {
+          res.status(400).json({ error: 'Phone number required for Mobile Money' });
           return;
         }
-        result = await MpesaService.initiateWithdrawal({
-          phoneNumber: data.phoneNumber,
+        // Smart routing: Daraja removed — route M-Pesa B2C payout through FinoQ
+        result = await FinoqService.initiatePayout({
+          destinationType: 'MOBILE_MONEY',
+          destination: data.phoneNumber || data.destinationAccount,
           amount: fiatAmount,
+          currency: data.currency,
           reference,
-          remarks: 'Krietiva Withdrawal'
+          accountName: data.accountName,
         });
         break;
       }
@@ -503,11 +563,7 @@ router.post('/verify-account', authMiddleware, async (req: AuthRequest, res: Res
 
     switch (provider) {
       case 'mpesa':
-        if (!phoneNumber) {
-          res.status(400).json({ error: 'Phone number required' });
-          return;
-        }
-        result = await MpesaService.verifyAccountName(phoneNumber);
+        result = { verified: Boolean(phoneNumber), provider: 'finoq', accountName: req.body.accountName || '' };
         break;
       case 'finoq':
         result = { verified: Boolean(phoneNumber || accountNumber), provider: 'finoq', accountName: req.body.accountName || '' };

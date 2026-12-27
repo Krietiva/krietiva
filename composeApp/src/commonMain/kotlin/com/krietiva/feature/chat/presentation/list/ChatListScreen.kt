@@ -356,11 +356,16 @@ class ChatListScreen : Screen {
                                         val peerStoryGroup = if (item.chat.type == ChatType.DIRECT && otherUserId != null && otherUserId != state.currentUserId) {
                                             storiesState.storyGroups.firstOrNull { it.creator.id == otherUserId }
                                         } else null
+                                        val hasUnviewedStory = peerStoryGroup?.stories?.any { !it.isViewed } == true
+                                        val draftsMap by com.krietiva.feature.chat.presentation.ChatDraftStore.drafts.collectAsState()
+                                        val chatDraft = draftsMap[item.chat.id]
 
                                         ChatItem(
                                             chat = item.chat,
                                             currentUserId = state.currentUserId,
                                             hasActiveStory = peerStoryGroup != null,
+                                            hasUnviewedStory = hasUnviewedStory,
+                                            draftText = chatDraft,
                                             onAvatarClick = if (peerStoryGroup != null) {
                                                 {
                                                     val allGroups = if (storiesState.myStories != null) {
@@ -414,10 +419,12 @@ fun ChatItem(
     chat: Chat,
     currentUserId: String,
     hasActiveStory: Boolean = false,
+    hasUnviewedStory: Boolean = false,
+    draftText: String? = null,
     onAvatarClick: (() -> Unit)? = null,
     onClick: () -> Unit
 ) {
-    val storyRingColor = Color(0xFFFFCC00) // Yellow ring for active stories
+    val storyRingColor = if (hasUnviewedStory) Color(0xFFFDE014) else Color(0xFF94A3B8) // Yellow if unviewed, grey if viewed
     val otherParticipant = if (chat.type == ChatType.DIRECT) {
         chat.participants.firstOrNull { it.userId != currentUserId && it.user?.id != currentUserId }
             ?: chat.participants.firstOrNull { it.userId != currentUserId }
@@ -597,13 +604,24 @@ fun ChatItem(
                     } else if (chat.type == ChatType.GROUP) {
                         Text("👥", fontSize = 12.sp)
                     }
-                    Text(
-                        text = lastMsg?.payload ?: "Started a chat",
-                        fontSize = 14.sp,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                    if (!draftText.isNullOrBlank()) {
+                        Text(
+                            text = "Draft: $draftText",
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.secondary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    } else {
+                        Text(
+                            text = lastMsg?.payload ?: "Started a chat",
+                            fontSize = 14.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
 
                 if (chat.unreadCount > 0) {

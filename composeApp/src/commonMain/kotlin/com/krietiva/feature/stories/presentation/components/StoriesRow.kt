@@ -31,6 +31,11 @@ fun StoriesRow(
     onAddStoryClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    // Sort unviewed story groups first, push fully-viewed story groups to the end
+    val sortedGroups = storyGroups.sortedBy { group ->
+        if (group.stories.any { !it.isViewed }) 0 else 1
+    }
+
     LazyRow(
         modifier = modifier.fillMaxWidth(),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
@@ -48,7 +53,7 @@ fun StoriesRow(
             }
         }
 
-        items(storyGroups, key = { it.creator.id }) { group ->
+        items(sortedGroups, key = { it.creator.id }) { group ->
             StoryAvatarItem(
                 group = group,
                 onClick = { onStoryGroupClick(group) }
@@ -62,6 +67,10 @@ fun MyStoryItem(
     myStories: StoryGroup,
     onClick: () -> Unit
 ) {
+    val hasUnseen = myStories.stories.any { !it.isViewed }
+    val ringColor = if (hasUnseen) Color(0xFFFDE014) else Color(0xFF94A3B8)
+    val latestStory = myStories.stories.maxByOrNull { it.createdAt } ?: myStories.stories.lastOrNull()
+
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier.width(64.dp).clickable(onClick = onClick)
@@ -69,13 +78,12 @@ fun MyStoryItem(
         Box(
             modifier = Modifier
                 .size(64.dp)
-                .border(2.dp, Color(0xFFFFCC00), CircleShape)
+                .border(2.5.dp, ringColor, CircleShape)
                 .padding(4.dp)
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.surfaceVariant),
             contentAlignment = Alignment.Center
         ) {
-            val latestStory = myStories.stories.lastOrNull()
             when {
                 latestStory?.mediaType == "text" -> {
                     Box(
@@ -144,16 +152,11 @@ fun StoryAvatarItem(
 ) {
     val hasUnseen = group.stories.any { !it.isViewed }
     val borderColor = if (hasUnseen) {
-        Brush.sweepGradient(
-            colors = listOf(
-                MaterialTheme.colorScheme.primary,
-                MaterialTheme.colorScheme.tertiary,
-                MaterialTheme.colorScheme.primary
-            )
-        )
+        SolidColor(Color(0xFFFDE014)) // Golden Yellow for unviewed
     } else {
-        SolidColor(Color.LightGray)
+        SolidColor(Color(0xFF94A3B8)) // Muted Grey for viewed
     }
+    val latestStory = group.stories.maxByOrNull { it.createdAt } ?: group.stories.lastOrNull()
 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -162,13 +165,12 @@ fun StoryAvatarItem(
         Box(
             modifier = Modifier
                 .size(64.dp)
-                .border(2.dp, borderColor, CircleShape)
+                .border(2.5.dp, borderColor, CircleShape)
                 .padding(4.dp) // Gap between border and image
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.surfaceVariant),
             contentAlignment = Alignment.Center
         ) {
-            val latestStory = group.stories.lastOrNull()
             when {
                 latestStory?.mediaType == "text" -> {
                     Box(

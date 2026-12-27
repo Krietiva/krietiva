@@ -1,7 +1,6 @@
 import { Request, Response } from 'express';
 import { WalletService } from '../modules/wallet/wallet.service.js';
 import { PaystackService } from '../services/payments/paystack.service.js';
-import { MpesaService } from '../services/payments/mpesa.service.js';
 import { prisma } from '../config/database.js';
 import { Prisma } from '@prisma/client';
 import { logger } from '../shared/services/logger.service.js';
@@ -222,104 +221,10 @@ export class WebhookController {
   }
 
   /**
-   * M-Pesa STK Push callback handler with strict security
+   * Deprecated: Direct Daraja API removed. Mobile money callbacks are now handled by FinoQ.
    */
-  static async handleMpesaCallback(req: Request, res: Response): Promise<void> {
-    try {
-      // SECURITY: Validate callback structure
-      if (!req.body?.Body?.stkCallback) {
-        console.error('Invalid M-Pesa callback structure');
-        res.status(400).json({ ResultCode: 1, ResultDesc: 'Invalid callback structure' });
-        return;
-      }
-
-      const callbackData = MpesaService.parseCallback(req.body);
-      
-      // SECURITY: Find transaction by checkout request ID with strict matching
-      const transaction = await prisma.transactions.findFirst({
-        where: {
-          metadata: {
-            path: ['checkoutRequestId'],
-            equals: callbackData.checkoutRequestId
-          },
-          status: 'pending',
-          provider: 'mpesa',
-          type: 'topup'
-        }
-      });
-
-      if (!transaction) {
-        console.error('Transaction not found for checkout request:', callbackData.checkoutRequestId);
-        res.status(200).json({ ResultCode: 0, ResultDesc: 'Accepted' });
-        return;
-      }
-
-      if (callbackData.success) {
-        // SECURITY: Verify amount matches (M-Pesa returns amount in callback)
-        if (callbackData.amount) {
-          const transactionAmount3 = typeof transaction.amount_fiat === 'number' ? transaction.amount_fiat : 0;
-          const amountMatch = Math.abs(callbackData.amount - transactionAmount3) < 0.01;
-          if (!amountMatch) {
-            console.error(`M-Pesa amount mismatch: Expected ${transaction.amount_fiat}, got ${callbackData.amount}`);
-            await prisma.transactions.update({
-              where: { id: transaction.id },
-              data: { 
-                status: 'failed',
-                metadata: {
-                  ...(transaction.metadata as any),
-                  error: 'Amount mismatch',
-                  expectedAmount: transaction.amount_fiat,
-                  receivedAmount: callbackData.amount
-                }
-              }
-            });
-            res.status(200).json({ ResultCode: 0, ResultDesc: 'Accepted' });
-            return;
-          }
-        }
-
-        // Update metadata with M-Pesa receipt
-        await prisma.transactions.update({
-          where: { id: transaction.id },
-          data: {
-            metadata: {
-              ...(transaction.metadata as any),
-              mpesaReceiptNumber: callbackData.mpesaReceiptNumber,
-              phoneNumber: callbackData.phoneNumber,
-              verifiedAmount: callbackData.amount
-            }
-          }
-        });
-
-        // SECURITY: Confirm with verified amount
-        await WalletService.confirmTopup(
-          transaction.user_id,
-          transaction.id,
-          callbackData.mpesaReceiptNumber ?? undefined,
-          callbackData.amount,
-          transaction.currency ?? undefined
-        );
-        } else {
-        // SECURITY: Mark transaction as cancelled, never credit wallet
-        await prisma.transactions.update({
-          where: { id: transaction.id },
-          data: { 
-            status: 'cancelled',
-            metadata: {
-              ...(transaction.metadata as any),
-              failureReason: 'User cancelled or payment failed'
-            }
-          }
-        });
-        }
-
-      // Acknowledge M-Pesa callback
-      res.status(200).json({ ResultCode: 0, ResultDesc: 'Accepted' });
-    } catch (error: any) {
-      console.error('M-Pesa callback error:', error);
-      // Always acknowledge to M-Pesa to prevent retries
-      res.status(200).json({ ResultCode: 0, ResultDesc: 'Accepted' });
-    }
+  static async handleMpesaCallback(_req: Request, res: Response): Promise<void> {
+    res.status(200).json({ ResultCode: 0, ResultDesc: 'Direct Daraja API removed. Use /finoq/callback.' });
   }
 }
 
